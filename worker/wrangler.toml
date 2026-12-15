@@ -14,6 +14,7 @@ BESTARI_EVENTS_URL = "https://perisian-kreatif.github.io/Kumpulan-Tadika-Islam-B
 BESTARI_BULLETINS_URL = "https://perisian-kreatif.github.io/Kumpulan-Tadika-Islam-Bestari/static-api/bulletins.json"
 BESTARI_JOBS_URL = "https://perisian-kreatif.github.io/Kumpulan-Tadika-Islam-Bestari/static-api/jobs.json"
 ALLOWED_ORIGIN = "*"
+GOOGLE_CLIENT_ID_PUBLIC = "393154880413-7rjp5jjafslmb16nplhpq1t5o0uqgts4.apps.googleusercontent.com"
 
 [observability]
 enabled = true

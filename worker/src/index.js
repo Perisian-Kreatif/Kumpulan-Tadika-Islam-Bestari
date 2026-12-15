@@ -284,12 +284,13 @@ async function handleAuth(request, env, origin, url) {
     return json({ ok: true, token, user: { id: user.id, email: user.email, name: user.name, role: user.role } }, 200, origin);
   }
   if (p === "/api/auth/google" && request.method === "POST") {
-    if (!env.GOOGLE_CLIENT_ID) return json({ ok: false, error: "Google Sign-In belum dikonfigurasi (GOOGLE_CLIENT_ID)." }, 503, origin);
+    const googleClientId = env.GOOGLE_CLIENT_ID_PUBLIC || env.GOOGLE_CLIENT_ID; // var awam diutamakan atas secret lama
+    if (!googleClientId) return json({ ok: false, error: "Google Sign-In belum dikonfigurasi (GOOGLE_CLIENT_ID)." }, 503, origin);
     let body = {}; try { body = await request.json(); } catch { return json({ ok: false, error: "JSON tidak sah" }, 400, origin); }
     const credential = String(body.credential || "");
     if (!credential) return json({ ok: false, error: "credential tiada" }, 400, origin);
     const info = await fetchJson(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
-    const emailOk = info && info.aud === env.GOOGLE_CLIENT_ID && String(info.email_verified) === "true" && info.iss?.includes("accounts.google.com");
+    const emailOk = info && info.aud === googleClientId && String(info.email_verified) === "true" && info.iss?.includes("accounts.google.com");
     if (!emailOk || !info.email) return json({ ok: false, error: "token Google tidak sah" }, 401, origin);
     const email = String(info.email).toLowerCase();
     let user = await firstOf(env, `SELECT * FROM users WHERE email=?`, email);
