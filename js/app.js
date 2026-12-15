@@ -12,7 +12,7 @@ addEventListener('unhandledrejection', e => apiPost('/api/log', { message: Strin
 // --- toast (micro-feedback)
 let toastTimer;
 function showToast(msg) {
-  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  const t = $('#toast'); if (!t) return; t.textContent = msg; t.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3600);
 }
 
@@ -30,7 +30,7 @@ else {
   const now = new Date();
   const ms = new Intl.DateTimeFormat('ms-MY', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(now);
   let hj = ''; try { hj = new Intl.DateTimeFormat('ms-MY-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' }).format(now); } catch {}
-  $('#today-date').textContent = `Kuala Langat — ${ms}${hj ? ' · ' + hj : ''}`;
+  const dEl = $('#today-date'); if (dEl) dEl.textContent = `Kuala Langat — ${ms}${hj ? ' · ' + hj : ''}`;
 })();
 apiGet('/api/stats', null).then(s => {
   if (!s) return;
@@ -40,11 +40,17 @@ apiGet('/api/stats', null).then(s => {
 
 // --- data cawangan & program (IndexedDB, disegerak dari JSON)
 const fromApi = await apiGet('/api/content', null);
-const data = fromApi?.branches?.length ? fromApi : await db.seed();
-const branches = fromApi?.branches?.length ? fromApi.branches : await db.all('branches');
-const programs = fromApi?.branches?.length ? fromApi.programs : await db.all('programs');
-if (fromApi?.branches?.length) for (const [s, list] of [['branches', branches], ['programs', programs]])
-  for (const v of list) db.put(s, v).catch(() => {}); // cermin ke IndexedDB untuk mod luar talian
+let data, branches, programs;
+if (fromApi?.branches?.length) {
+  data = fromApi; branches = fromApi.branches; programs = fromApi.programs;
+} else {
+  // Utamakan JSON terus (pantas & kalis IndexedDB Safari) — IndexedDB hanya cermin latar belakang
+  data = await fetch('data/branches.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .catch(() => ({ branches: [], programs: [], quotes: [], activities: [] }));
+  branches = data.branches || []; programs = data.programs || [];
+}
+for (const [s, list] of [['branches', branches], ['programs', programs]])
+  for (const v of list) db.put(s, v).catch(() => {}); // cermin ke IndexedDB untuk mod luar talian (jangan tunggu)
 if ($('#programs')) view.programs($('#programs'), programs);
 const sel = $('#review-branch');
 if (sel) for (const b of branches) { const o = document.createElement('option'); o.textContent = b.name; o.value = b.name; sel.append(o); }

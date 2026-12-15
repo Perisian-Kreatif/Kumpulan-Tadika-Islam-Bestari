@@ -1,0 +1,2 @@
+# Salin ke .dev.vars (jangan commit .dev.vars) untuk pembangunan lokal wrangler dev
+NVIDIA_API_KEY=nvapi-xxxx-paste-kunci-build-nvidia-di-sini

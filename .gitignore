@@ -36,6 +36,10 @@ Desktop.ini
 
 # Node (jika dipasang secara lokal kelak, cth. Astryx CLI)
 node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
 
 # Sijil & kunci peribadi — jangan sesekali push
 *.pem

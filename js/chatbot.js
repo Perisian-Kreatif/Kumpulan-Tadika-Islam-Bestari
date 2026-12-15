@@ -1,5 +1,5 @@
 // Chatbot Bestari — endpoint tempatan /api/chat (tanpa API luar).
-import { MCP_BASE } from './mcp-client.js';
+import { MCP_BASE, CHAT_API_BASE, timeoutSignal } from './mcp-client.js';
 
 const fab = document.querySelector('#chat-fab'), panel = document.querySelector('#chat-panel');
 const msgs = document.querySelector('#chat-msgs'), chips = document.querySelector('#chat-chips');
@@ -7,6 +7,22 @@ const form = document.querySelector('#chat-form'), input = document.querySelecto
 const sendBtn = document.querySelector('#chat-send'), dot = document.querySelector('#chat-dot');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let welcomed = false, busy = false, closeTimer = null;
+const history = [];
+async function ask(text) {
+  const bases = [...new Set([CHAT_API_BASE, MCP_BASE].filter(Boolean))]; // Worker AI dahulu, tempatan sandaran
+  for (const base of bases) {
+    try {
+      const r = await fetch(`${base}/api/chat`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text, history: history.slice(-6) }),
+        signal: timeoutSignal(15000),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (r.ok && data.reply) return data;
+    } catch { /* cuba asas seterusnya */ }
+  }
+  throw new Error('chat tidak dapat dihubungi');
+}
 
 const scrollDown = () => msgs.scrollTo({ top: msgs.scrollHeight, behavior: reduceMotion ? 'auto' : 'smooth' });
 const addMsg = (text, who = 'bot') => {
@@ -29,17 +45,15 @@ async function send(text) {
   if (!text.trim() || busy) return;
   busy = true; input.disabled = true; sendBtn.disabled = true;
   addMsg(text, 'user'); setChips([]);
+  history.push({ role: 'user', content: text });
   const typing = addMsg('', 'bot');
   const bubble = typing.querySelector('.bubble');
   bubble.classList.add('typing'); bubble.innerHTML = '<i></i><i></i><i></i>';
   try {
-    const r = await fetch(`${MCP_BASE}/api/chat`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: text }), signal: AbortSignal.timeout(5000),
-    });
-    const data = await r.json();
+    const data = await ask(text);
     typing.remove();
-    addMsg(data.reply || 'Maaf, saya tidak dapat menjawab sekarang.');
+    addMsg(data.reply);
+    history.push({ role: 'assistant', content: data.reply });
     setChips(data.suggestions || []);
   } catch {
     typing.remove();
@@ -72,7 +86,9 @@ function closeChat() {
   panel.classList.add('closing');
   closeTimer = setTimeout(done, 175); // selaras --dur-fast / --ease-exit
 }
-fab.addEventListener('click', () => panel.hidden ? openChat() : closeChat());
-document.querySelector('#chat-close').addEventListener('click', closeChat);
-panel.addEventListener('keydown', e => { if (e.key === 'Escape') closeChat(); });
-form.addEventListener('submit', e => { e.preventDefault(); send(input.value); input.value = ''; });
+if (fab && panel && form) {
+  fab.addEventListener('click', () => panel.hidden ? openChat() : closeChat());
+  document.querySelector('#chat-close')?.addEventListener('click', closeChat);
+  panel.addEventListener('keydown', e => { if (e.key === 'Escape') closeChat(); });
+  form.addEventListener('submit', e => { e.preventDefault(); send(input.value); input.value = ''; });
+}

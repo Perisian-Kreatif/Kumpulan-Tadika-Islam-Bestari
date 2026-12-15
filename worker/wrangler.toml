@@ -1,0 +1,17 @@
+# Cloudflare Worker — chatbot Bestari (model NVIDIA)
+# Kunci API TIDAK disimpan di sini. Tetapkan sebagai secret:
+#   npx wrangler secret put NVIDIA_API_KEY
+name = "bestari-chatbot"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+NVIDIA_MODEL = "meta/llama-3.1-8b-instruct"
+BESTARI_DATA_URL = "https://perisian-kreatif.github.io/Kumpulan-Tadika-Islam-Bestari/data/branches.json"
+BESTARI_EVENTS_URL = "https://perisian-kreatif.github.io/Kumpulan-Tadika-Islam-Bestari/static-api/events.json"
+BESTARI_BULLETINS_URL = "https://perisian-kreatif.github.io/Kumpulan-Tadika-Islam-Bestari/static-api/bulletins.json"
+BESTARI_JOBS_URL = "https://perisian-kreatif.github.io/Kumpulan-Tadika-Islam-Bestari/static-api/jobs.json"
+ALLOWED_ORIGIN = "*"
+
+[observability]
+enabled = true
