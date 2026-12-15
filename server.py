@@ -26,6 +26,7 @@ import admin_api
 
 # Password admin: BESTARI_ADMIN_PASSWORD dalam .env (boleh ditetapkan admin sendiri)
 ADMIN_TOKEN = os.environ.get("BESTARI_ADMIN_PASSWORD") or os.environ.get("BESTARI_ADMIN_TOKEN", "bestari-local")
+LOGIN_FAILS = {}  # ip -> [timestamp gagal] (had 5 kali / 5 minit, anti brute-force)
 STARTED = time.time()
 BLOCKED_SUFFIXES = (".py", ".db", ".log", ".pid", ".bat", ".sqlite", ".sqlite3", ".jsonl")
 BLOCKED_NAMES = {"server.py", "db.py", "gas.py", "chat.py", "grade.py", "admin_api.py",
@@ -145,7 +146,14 @@ class H(SimpleHTTPRequestHandler):
         body = s._body()
         if body is None: return s._send(400, {"error": "JSON tidak sah"})
         if p == "/api/admin/login":
+            ip = s.client_address[0]; now = time.time()
+            fails = [t for t in LOGIN_FAILS.get(ip, []) if now - t < 300]
+            LOGIN_FAILS[ip] = fails
+            if len(fails) >= 5:
+                return s._send(429, {"ok": False, "error": "Terlalu banyak percubaan log masuk. Cuba lagi dalam 5 minit."})
             ok = bool(ADMIN_TOKEN) and str(body.get("password", "")) == ADMIN_TOKEN
+            if ok: LOGIN_FAILS.pop(ip, None)
+            else: fails.append(now)
             return s._send(200 if ok else 401, {"ok": ok, "error": None if ok else "password tidak betul"})
         if p.startswith("/api/admin/"):
             if admin_api.handle_admin(s, p, body): return
