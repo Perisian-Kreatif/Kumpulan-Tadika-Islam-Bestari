@@ -1,10 +1,14 @@
 /* Chatbot Bestari — kelas boleh guna semula (widget sebenar + harness semakan).
    Skala konsisten: FAB 54px, panel radius 20px, bubble 16px, chips 34px, input/send 44px. */
-.chat-fab{position:fixed;right:var(--sp-3);bottom:calc(var(--sp-3) + env(safe-area-inset-bottom,0px));z-index:30;height:54px;padding:0 1.15rem;
+.chat-fab{position:fixed;right:var(--sp-3);bottom:calc(var(--sp-3) + env(safe-area-inset-bottom,0px));z-index:30;height:54px;padding:0 1.2rem;
   display:flex;align-items:center;justify-content:center;gap:.55rem;border:0;cursor:pointer;
-  background:var(--c-pink-dark);color:#fff;font:800 .95rem var(--f-body);border-radius:var(--r-pill);
-  box-shadow:var(--shadow-fab);transition:transform var(--dur-fast) var(--ease-standard),opacity var(--dur-fast) var(--ease-exit),visibility 0s}
-.chat-fab:hover{transform:translateY(-3px) scale(1.03)}
+  background:linear-gradient(135deg,#ad1457 0%,var(--c-pink) 48%,#ff6b9d 100%);color:#fff;font:800 .95rem var(--f-body);border-radius:var(--r-pill);
+  box-shadow:0 10px 26px rgba(233,30,99,.42),0 0 0 0 rgba(233,30,99,.28),inset 0 1px 0 rgba(255,255,255,.35);
+  animation:fab-glow 2.6s var(--ease-standard) infinite;
+  transition:transform var(--dur-fast) var(--ease-standard),opacity var(--dur-fast) var(--ease-exit),visibility 0s}
+@keyframes fab-glow{0%,100%{box-shadow:0 10px 26px rgba(233,30,99,.42),0 0 0 0 rgba(233,30,99,.28),inset 0 1px 0 rgba(255,255,255,.35)}
+  50%{box-shadow:0 12px 34px rgba(233,30,99,.58),0 0 0 7px rgba(233,30,99,.10),inset 0 1px 0 rgba(255,255,255,.35)}}
+.chat-fab:hover{transform:translateY(-3px) scale(1.03);animation-play-state:paused}
 .chat-fab:active{transform:scale(.95)}
 .chat-fab .dot{position:absolute;top:-2px;right:-2px;width:13px;height:13px;border-radius:50%;
   background:var(--c-pencil);border:2px solid #fff;animation:pulse 1.6s var(--ease-standard) infinite}
@@ -72,7 +76,6 @@ body.chat-open .chat-fab{opacity:0;transform:scale(.8);pointer-events:none;visib
 
 @media(max-width:560px){
   .chat-panel{left:var(--sp-2);right:var(--sp-2);bottom:calc(var(--sp-2) + env(safe-area-inset-bottom,0px));width:auto;height:min(600px,calc(100dvh - 2rem))}
-  .chat-fab{right:var(--sp-2);bottom:calc(var(--sp-2) + env(safe-area-inset-bottom,0px));width:54px;padding:0}
-  .chat-fab .fab-label{display:none}
+  .chat-fab{right:var(--sp-2);bottom:calc(var(--sp-2) + env(safe-area-inset-bottom,0px))}
   .toast{bottom:calc(var(--sp-3) + 64px)}
 }

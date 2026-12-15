@@ -8,8 +8,6 @@
 .stage.tall{min-height:520px;align-items:start}
 .chat-panel.is-static.h-sm{height:430px}
 .chat-panel.is-static.h-md{height:500px}
-.force-icon{width:54px;padding:0}
-.force-icon .fab-label{display:none}
 .stage.flush{padding:0;display:block}
 .mock-phone{width:390px;max-width:100%;margin:auto}
 .spec{display:flex;gap:.5rem;flex-wrap:wrap;margin:var(--sp-2) 0 var(--sp-3)}
