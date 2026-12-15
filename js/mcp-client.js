@@ -3,7 +3,7 @@ export const MCP_BASE = localStorage.getItem('mcpBase')
   || ((location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'http://localhost:6765');
 // Worker Cloudflare chatbot AI (NVIDIA) — tetapkan localStorage 'chatApiBase' selepas deploy,
 // atau lalai akan diisi URL workers.dev dalam kod. Kosong = guna endpoint tempatan server.py.
-export const CHAT_API_BASE = (localStorage.getItem('chatApiBase') || '').replace(/\/$/, '');
+export const CHAT_API_BASE = (localStorage.getItem('chatApiBase') || 'https://bestari-chatbot.bestari-perisian-2027.workers.dev').replace(/\/$/, '');
 // AbortSignal.timeout tidak tersedia pada Safari lama — fallback AbortController
 export const timeoutSignal = ms => {
   try { return AbortSignal.timeout(ms); }

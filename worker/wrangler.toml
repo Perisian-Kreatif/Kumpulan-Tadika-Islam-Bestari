@@ -4,6 +4,8 @@
 name = "bestari-chatbot"
 main = "src/index.js"
 compatibility_date = "2025-01-01"
+workers_dev = true
+preview_urls = false
 
 [vars]
 NVIDIA_MODEL = "meta/llama-3.1-8b-instruct"
