@@ -91,6 +91,7 @@ async function loadAll() {
   $('#ev-list').replaceChildren(...(st.events.length ? st.events.map(r => rowLine('events', r, `${r.event_date || '—'} · ${r.title}`)) : [h('p', { className: 'empty' }, 'Tiada event.')]));
   $('#bu-list').replaceChildren(...(st.bulletins.length ? st.bulletins.map(r => rowLine('bulletins', r, `${r.pinned ? 'PENTING · ' : ''}${r.title}`)) : [h('p', { className: 'empty' }, 'Tiada buletin.')]));
   $('#job-list').replaceChildren(...(st.jobs.length ? st.jobs.map(r => rowLine('jobs', r, r.title)) : [h('p', { className: 'empty' }, 'Tiada jawatan.')]));
+  $('#prog-list').replaceChildren(...((st.programs || []).length ? st.programs.map(r => rowLine('programs', r, `${r.title} (${r.age || '—'})`)) : [h('p', { className: 'empty' }, 'Tiada program.')]));
   // debug
   $('#err-list').replaceChildren(...(st.errors.length ? st.errors.map(r =>
     h('div', { className: 'check' }, h('span', {}, r.message), h('small', { className: 'hint' }, (r.created_at || '').slice(0, 16)))) : [h('p', { className: 'empty' }, 'Tiada ralat direkodkan. 🎉')]));

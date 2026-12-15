@@ -69,6 +69,9 @@ def chat_reply(message):
                 "dan tulis soalan anda — cawangan akan hubungi anda semula."), "contact", ["Cara mendaftar", "Senaraikan cawangan"]
     if any(k in t for k in ("cawangan", "alamat", "lokasi", "di mana", "branch", "senarai")):
         return "Cawangan kami:\n" + "\n".join(f"• {x['name']} — {x['address']}" for x in content()["branches"]), "branches", ["Cara mendaftar", "Umur Tadika & Taska"]
+    for p in content()["programs"]:  # program baharu dari DB/admin
+        if p["title"].lower() in t or p["id"].lower() in t:
+            return f"{p['title']} ({p['age']}): " + "; ".join(p["points"]), "program", ["Cara mendaftar", "Senaraikan cawangan"]
     dyn = match_dynamic(t)
     if dyn:
         return dyn, "dynamic", ["Cara mendaftar", "Senaraikan cawangan"]

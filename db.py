@@ -45,11 +45,11 @@ def init_db():
             active INTEGER DEFAULT 1, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
         """)
         for b in seed["branches"]:
-            con.execute("INSERT OR REPLACE INTO branches VALUES (?,?,?,?,?,?,?)",
+            con.execute("INSERT OR IGNORE INTO branches VALUES (?,?,?,?,?,?,?)",  # seed sekali sahaja; DB ialah sumber selepas itu
                         (b["id"], b["name"], json.dumps(b["types"]), b["address"],
                          b.get("reg", ""), b.get("since", 0), b.get("phone", "")))
         for p in seed["programs"]:
-            con.execute("INSERT OR REPLACE INTO programs VALUES (?,?,?,?,?)",
+            con.execute("INSERT OR IGNORE INTO programs VALUES (?,?,?,?,?)",
                         (p["id"], p["title"], p["age"], p["color"], json.dumps(p["points"])))
         for t in seed["quotes"]:
             con.execute("INSERT OR IGNORE INTO quotes(text) VALUES (?)", (t,))

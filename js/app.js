@@ -30,8 +30,12 @@ apiGet('/api/stats', null).then(s => {
 });
 
 // --- data cawangan & program (IndexedDB, disegerak dari JSON)
-const data = await db.seed();
-const branches = await db.all('branches'), programs = await db.all('programs');
+const fromApi = await apiGet('/api/content', null);
+const data = fromApi?.branches?.length ? fromApi : await db.seed();
+const branches = fromApi?.branches?.length ? fromApi.branches : await db.all('branches');
+const programs = fromApi?.branches?.length ? fromApi.programs : await db.all('programs');
+if (fromApi?.branches?.length) for (const [s, list] of [['branches', branches], ['programs', programs]])
+  for (const v of list) db.put(s, v).catch(() => {}); // cermin ke IndexedDB untuk mod luar talian
 view.programs($('#programs'), programs);
 const sel = $('#review-branch');
 for (const b of branches) { const o = document.createElement('option'); o.textContent = b.name; o.value = b.name; sel.append(o); }

@@ -86,13 +86,24 @@
         <label>Jawapan<textarea name="answer" rows="3" required></textarea></label>
         <button class="btn sm" type="submit">Simpan soalan</button>
       </form>
+      <form class="admin-form" data-endpoint="/api/admin/program">
+        <h3>Program baharu / kemas kini program</h3>
+        <label>ID program (kosongkan untuk auto dari tajuk)<input name="id" placeholder="contoh: tadika"></label>
+        <label>Tajuk<input name="title" required placeholder="Contoh: Tadika"></label>
+        <label>Umur<input name="age" placeholder="Contoh: 4 – 6 tahun"></label>
+        <label>Warna kad<select name="color"><option value="blue">Biru</option><option value="pink">Pink</option><option value="green">Hijau</option></select></label>
+        <label>Poin utama — satu baris untuk satu poin<textarea name="points" rows="4" required placeholder="Bahasa Inggeris dan Bahasa Malaysia&#10;Pendidikan Islam dan amalan harian"></textarea></label>
+        <button class="btn sm" type="submit">Simpan program</button>
+        <p class="hint">Menggunakan ID yang sama akan mengemas kini program sedia ada. Perubahan terus terpapar di laman selepas simpan.</p>
+      </form>
     </section>
 
     <section class="panel-sec"><h2 style="margin-bottom:var(--sp-3)">Ulasan menunggu kelulusan</h2><div id="rev-list"></div></section>
     <section class="panel-sec"><h2 style="margin-bottom:var(--sp-3)">Pertanyaan pendaftaran terkini</h2>
       <div style="overflow-x:auto"><table class="admin-table"><thead><tr><th>Tarikh</th><th>Nama</th><th>Telefon</th><th>Cawangan</th><th>Status</th><th></th></tr></thead><tbody id="enq-body"></tbody></table></div></section>
     <section class="panel-sec"><h2 style="margin-bottom:var(--sp-3)">Kandungan semasa</h2>
-      <h3>Event</h3><div id="ev-list"></div><h3 style="margin-top:var(--sp-3)">Buletin</h3><div id="bu-list"></div><h3 style="margin-top:var(--sp-3)">Jawatan</h3><div id="job-list"></div></section>
+      <h3>Program</h3><div id="prog-list"></div>
+      <h3 style="margin-top:var(--sp-3)">Event</h3><div id="ev-list"></div><h3 style="margin-top:var(--sp-3)">Buletin</h3><div id="bu-list"></div><h3 style="margin-top:var(--sp-3)">Jawatan</h3><div id="job-list"></div></section>
     <section class="panel-sec"><h2 style="margin-bottom:var(--sp-3)">Debug &amp; log</h2>
       <h3>Ralat pelayar terkini</h3><div id="err-list"></div>
       <h3 style="margin-top:var(--sp-3)">Soalan chatbot terkini</h3><div id="chat-list"></div></section>

@@ -1,10 +1,10 @@
 """Panel pantau/debug (admin) — status, kelulusan ulasan, CRUD kandungan, sync GAS."""
-import os, time
+import json, os, re, time
 from db import DB_PATH, db, rows
 from gas import GAS_URL, gas_pull_dashboard, gas_pull_qa, gas_push
 
 STARTED = time.time()
-DELETABLE = {"events", "bulletins", "jobs", "reviews", "qa_dynamic"}
+DELETABLE = {"events", "bulletins", "jobs", "reviews", "qa_dynamic", "programs"}
 
 def handle_admin(h, p, body):
     """Return True jika laluan admin telah dikendalikan."""
@@ -24,14 +24,16 @@ def handle_admin(h, p, body):
                                "reviews_approved": con.execute("SELECT COUNT(*) FROM reviews WHERE status='approved'").fetchone()[0],
                                "chat": cnt("chat_logs"), "errors": cnt("error_logs"), "qa_dynamic": cnt("qa_dynamic"),
                                "visits_total": cnt("visits"), "visits_today": vt,
-                               "events": cnt("events"), "bulletins": cnt("bulletins"), "jobs": cnt("jobs")},
+                               "events": cnt("events"), "bulletins": cnt("bulletins"), "jobs": cnt("jobs"),
+                               "programs": cnt("programs")},
                     "enquiries": rows("SELECT * FROM enquiries ORDER BY id DESC LIMIT 10"),
                     "pending_reviews": rows("SELECT * FROM reviews WHERE status='pending' ORDER BY id DESC LIMIT 10"),
                     "errors": rows("SELECT * FROM error_logs ORDER BY id DESC LIMIT 10"),
                     "chat_recent": rows("SELECT message,intent,created_at FROM chat_logs ORDER BY id DESC LIMIT 10"),
                     "events": rows("SELECT * FROM events ORDER BY event_date DESC LIMIT 10"),
                     "bulletins": rows("SELECT * FROM bulletins ORDER BY id DESC LIMIT 10"),
-                    "jobs": rows("SELECT * FROM jobs ORDER BY id DESC LIMIT 10")}
+                    "jobs": rows("SELECT * FROM jobs ORDER BY id DESC LIMIT 10"),
+                    "programs": rows("SELECT * FROM programs ORDER BY title")}
         h._send(200, data)
     elif p == "/api/admin/review":
         if body.get("action") not in ("approve", "reject") or not body.get("id"):
@@ -89,10 +91,22 @@ def handle_admin(h, p, body):
             cur = con.execute("INSERT INTO jobs(title,branch,employment_type,description,closing_date) VALUES (?,?,?,?,?)", row)
         gas_push("jawatan", dict(zip(("jawatan", "cawangan", "jenis", "keterangan", "tarikh_tutup"), row)))
         h._send(201, {"ok": True, "id": cur.lastrowid})
+    elif p == "/api/admin/program":
+        title = str(body.get("title", "")).strip()
+        if not title: h._send(400, {"error": "tajuk program diperlukan"}); return True
+        pid = str(body.get("id", "")).strip().lower() or re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+        points = [x.strip() for x in re.split(r"[\r\n]+", str(body.get("points", ""))) if x.strip()]
+        row = (pid[:60], title[:200], str(body.get("age", ""))[:80],
+               str(body.get("color", "blue"))[:20], json.dumps(points[:12]))
+        with db() as con:
+            con.execute("INSERT OR REPLACE INTO programs VALUES (?,?,?,?,?)", row)
+        gas_push("program", {"id": pid, "tajuk": title, "umur": row[2], "warna": row[3], "points": points})
+        h._send(201, {"ok": True, "id": pid})
     elif p == "/api/admin/delete":
         table, rid = body.get("table"), body.get("id")
         if table not in DELETABLE or not rid: h._send(400, {"error": "table/id tidak sah"}); return True
-        with db() as con: con.execute(f"DELETE FROM {table} WHERE id=?", (int(rid),))
+        val = int(rid) if str(rid).isdigit() else str(rid)  # program guna ID teks
+        with db() as con: con.execute(f"DELETE FROM {table} WHERE id=?", (val,))
         h._send(200, {"ok": True})
     else:
         h._send(404, {"error": "not found"})
