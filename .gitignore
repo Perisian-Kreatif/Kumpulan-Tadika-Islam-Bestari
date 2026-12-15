@@ -1,7 +1,42 @@
+# Rahsia & konfigurasi tempatan — JANGAN push
 .env
+.env.*
+!.env.example
+
+# Database tempatan (SQLite) — data runtime, bukan kod
 bestari.db
+bestari.db-journal
+bestari.db-wal
+bestari.db-shm
+*.sqlite
+*.sqlite3
+
+# Runtime pelayan & log
 server.log
+*.log
 .server.pid
+*.pid
+
+# Push sementara (askpass) & fail temp/backup
 .git-askpass.tmp.sh
+*.tmp
+*~
+
+# Python
 __pycache__/
 *.pyc
+*.pyo
+
+# Editor & sistem operasi
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Node (jika dipasang secara lokal kelak, cth. Astryx CLI)
+node_modules/
+
+# Sijil & kunci peribadi — jangan sesekali push
+*.pem
+*.key
