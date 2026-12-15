@@ -138,6 +138,7 @@ $('#account-login-form')?.addEventListener('submit', async e => {
     window.google.accounts.id.prompt(n => {
       if (n.isNotDisplayed() || n.isSkippedMoment()) {
         const box = $('#google-signin'); box.innerHTML = '';
+        const customBtn = $('#google-btn'); if (customBtn) customBtn.style.display = 'none'; // kekal satu butang Google sahaja pada skrin
         window.google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill' });
         msg('Pilih akaun Google anda pada butang rasmi di bawah.');
       }
