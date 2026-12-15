@@ -80,8 +80,29 @@ const lbEl = $('#latest-bulletin');
 if (lbEl) {
   let items = await apiGet('/api/bulletins', []);
   if (!items.length) items = await fetch('static-api/bulletins.json').then(r => r.ok ? r.json() : []).catch(() => []);
-  const first = Array.isArray(items) ? items[0] : items?.bulletins?.[0];
-  lbEl.textContent = first ? `${first.pinned ? 'PENTING · ' : ''}${first.title}` : 'Tiada buletin terkini — lihat Papan Pengumuman';
+  const list = (Array.isArray(items) ? items : items?.bulletins || []).filter(b => b?.title);
+  const prevBtn = $('#bulletin-prev'), nextBtn = $('#bulletin-next');
+  let idx = 0, timer = null, paused = false;
+  const show = (i, animate = true) => {
+    if (!list.length) { lbEl.textContent = 'Tiada buletin terkini — lihat Papan Pengumuman'; return; }
+    idx = (i + list.length) % list.length;
+    lbEl.textContent = `${list[idx].pinned ? 'PENTING · ' : ''}${list[idx].title}`;
+    if (animate && !reduceMotion) { lbEl.classList.remove('tick-in'); void lbEl.offsetWidth; lbEl.classList.add('tick-in'); }
+    if (prevBtn) prevBtn.disabled = list.length < 2;
+    if (nextBtn) nextBtn.disabled = list.length < 2;
+  };
+  const restart = () => {
+    clearInterval(timer);
+    if (list.length > 1 && !reduceMotion) timer = setInterval(() => { if (!paused && !document.hidden) show(idx + 1); }, 5000);
+  };
+  show(0, false); restart();
+  prevBtn?.addEventListener('click', e => { e.preventDefault(); show(idx - 1); restart(); });
+  nextBtn?.addEventListener('click', e => { e.preventDefault(); show(idx + 1); restart(); });
+  const bar = $('.bulletin-bar');
+  bar?.addEventListener('mouseenter', () => paused = true);
+  bar?.addEventListener('mouseleave', () => paused = false);
+  bar?.addEventListener('focusin', () => paused = true);
+  bar?.addEventListener('focusout', () => paused = false);
 }
 // Dashboard laman utama: hanya event & buletin terkini (1 + 2)
 if ($('#dash-event')) view.events($('#dash-event'), (await loadEvents()).slice(0, 1));
@@ -149,6 +170,22 @@ document.addEventListener('click', e => {
 
 // --- header shadow (reveal telah didaftarkan awal di atas)
 addEventListener('scroll', () => $('#topbar')?.classList.toggle('scrolled', scrollY > 8), { passive: true });
+// Hamburger mobil: expand/hide menu
+const navToggle = $('#nav-toggle'), mainNav = $('#main-nav');
+if (navToggle && mainNav) {
+  const setNav = open => {
+    mainNav.classList.toggle('open', open);
+    navToggle.classList.toggle('open', open);
+    navToggle.setAttribute('aria-expanded', String(open));
+    navToggle.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
+  };
+  navToggle.addEventListener('click', () => setNav(!mainNav.classList.contains('open')));
+  mainNav.addEventListener('click', e => { if (e.target.closest('a')) setNav(false); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && mainNav.classList.contains('open')) { setNav(false); navToggle.focus(); }
+  });
+}
+
 // Nav aktif ikut halaman semasa (tiada lagi pautan #)
 const currentPage = location.pathname.split('/').pop() || 'index.html';
 document.querySelectorAll('.nav a').forEach(a => {

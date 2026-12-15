@@ -9,6 +9,8 @@
 .chat-panel.is-static.h-sm{height:430px}
 .chat-panel.is-static.h-md{height:500px}
 .stage.flush{padding:0;display:block}
+.mock-menu .nav{display:flex;flex-direction:column;gap:.25rem;padding-bottom:.55rem}
+.mock-menu .nav a{padding:.75rem 1rem;font-size:1rem}
 .mock-phone{width:390px;max-width:100%;margin:auto}
 .spec{display:flex;gap:.5rem;flex-wrap:wrap;margin:var(--sp-2) 0 var(--sp-3)}
 .spec span{background:#fff;border:2px solid var(--c-pale);border-radius:var(--r-pill);padding:.2rem .8rem;font-weight:800;font-size:.85rem}

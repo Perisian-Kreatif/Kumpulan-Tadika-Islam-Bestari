@@ -5,6 +5,15 @@
 #live-clock{color:var(--c-pencil);font-weight:800;letter-spacing:.02em}
 .bulletin-bar{display:flex;align-items:center;gap:.55rem;background:var(--c-pale);color:var(--c-ink);text-decoration:none;font-weight:700;font-size:.88rem;padding:.45rem 1rem;border-top:1px solid rgba(255,255,255,.3)}
 .bulletin-bar:hover{background:#cfe9f7}
+.bulletin-main{flex:1;min-width:0;display:flex;align-items:center;gap:.55rem;color:var(--c-ink);text-decoration:none}
+.bulletin-nav{display:flex;align-items:center;gap:.35rem;flex:none}
+.bulletin-btn{width:32px;height:32px;display:grid;place-items:center;border:2px solid var(--c-sky-dark);border-radius:50%;background:#fff;color:var(--c-ink);font-size:1.15rem;font-weight:800;line-height:1;cursor:pointer;transition:transform var(--dur-fast) var(--ease-standard),background var(--dur-fast) var(--ease-standard)}
+.bulletin-btn:hover{background:var(--c-pale);transform:translateY(-1px)}
+.bulletin-btn:active{transform:scale(.92)}
+.bulletin-btn:disabled{opacity:.35;cursor:default;transform:none}
+.bulletin-all{color:var(--c-pink-dark);font-weight:900;text-decoration:none;padding:.2rem}
+#latest-bulletin.tick-in{animation:bulletin-in var(--dur-med) var(--ease-entrance)}
+@keyframes bulletin-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
 .bulletin-dot{width:9px;height:9px;border-radius:50%;background:var(--c-pink-dark);flex:none;animation:pulse 1.6s var(--ease-standard) infinite}
 .bulletin-label{background:var(--c-pink-dark);color:#fff;border-radius:var(--r-pill);padding:.12rem .65rem;font-size:.72rem;font-weight:800;flex:none}
 #latest-bulletin{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -18,6 +27,7 @@
 .top.scrolled{box-shadow:0 8px 24px rgba(15,76,117,.16)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);padding-block:.6rem;flex-wrap:wrap}
 .top img{height:44px}
+.nav-toggle{display:none}
 .nav{display:flex;gap:.3rem;flex-wrap:wrap}
 .nav a{position:relative;text-decoration:none;font-weight:800;padding:.35rem .7rem;border-radius:var(--r-pill)}
 .nav a::after{content:"";position:absolute;left:.9rem;right:.9rem;bottom:.15rem;height:3px;border-radius:var(--r-pill);
@@ -123,18 +133,26 @@ footer nav{display:flex;gap:var(--sp-2);flex-wrap:wrap;margin-bottom:var(--sp-2)
 @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
 @media(max-width:900px){
   .topbar{font-size:.82rem;line-height:1.35}
-  .top .wrap{flex-wrap:nowrap;padding-block:.45rem}
+  .top .wrap{flex-wrap:wrap;padding-block:.45rem}
   .top img{height:36px;width:auto}
   .top .brand-icon{width:40px;height:40px}
   .brand{flex:none}
   .brand-text strong{font-size:.88rem;white-space:nowrap}
   .brand-text small{display:none}
-  .nav{min-width:0}
   #today-date{min-width:0}
   .topbar .wrap{justify-content:flex-start}
-  .nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  .nav::-webkit-scrollbar{display:none}
-  .nav a{flex:0 0 auto;padding:.5rem .65rem;font-size:.92rem}
+  .nav-toggle{display:grid;place-items:center;width:44px;height:44px;flex:none;margin-left:auto;
+    background:var(--c-pale);border:2px solid transparent;border-radius:14px;cursor:pointer}
+  .burger{display:grid;gap:5px}
+  .burger i{display:block;width:22px;height:2.5px;border-radius:2px;background:var(--c-ink);
+    transition:transform var(--dur-fast) var(--ease-standard),opacity var(--dur-fast) var(--ease-standard)}
+  .nav-toggle.open .burger i:nth-child(1){transform:translateY(7.5px) rotate(45deg)}
+  .nav-toggle.open .burger i:nth-child(2){opacity:0}
+  .nav-toggle.open .burger i:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
+  .nav{display:none;flex:0 0 100%;flex-direction:column;gap:.25rem;padding-bottom:.55rem}
+  .nav.open{display:flex;animation:nav-in var(--dur-med) var(--ease-entrance)}
+  @keyframes nav-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  .nav a{padding:.75rem 1rem;font-size:1rem}
   .chip{min-height:40px}
   footer{padding-bottom:calc(var(--sp-4) + 60px)}
 }
