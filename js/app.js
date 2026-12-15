@@ -32,6 +32,11 @@ else {
   let hj = ''; try { hj = new Intl.DateTimeFormat('ms-MY-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' }).format(now); } catch {}
   const dEl = $('#today-date'); if (dEl) dEl.textContent = `Kuala Langat — ${ms}${hj ? ' · ' + hj : ''}`;
 })();
+const clockEl = $('#live-clock');
+if (clockEl) {
+  const tickClock = () => { clockEl.textContent = new Intl.DateTimeFormat('ms-MY', { timeZone: 'Asia/Kuala_Lumpur', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }).format(new Date()) + ' MYT'; };
+  tickClock(); setInterval(tickClock, 1000);
+}
 getStats().then(s => {
   if (!s) return;
   for (const [id, v] of [['#visitor-today', s.visitors_today], ['#visitor-total', s.visitors_total], ['#visitor-total-2', s.visitors_total]])
@@ -71,6 +76,13 @@ if ($('#events-list')) view.events($('#events-list'), await loadEvents());
 if ($('#jobs-list')) view.jobs($('#jobs-list'), await apiGet('/api/jobs', []));
 const loadBulletins = async aud => { const el = $('#bulletins-list'); if (el) view.bulletins(el, await apiGet('/api/bulletins' + (aud ? `?audience=${aud}` : ''), [])); };
 await loadBulletins('');
+const lbEl = $('#latest-bulletin');
+if (lbEl) {
+  let items = await apiGet('/api/bulletins', []);
+  if (!items.length) items = await fetch('static-api/bulletins.json').then(r => r.ok ? r.json() : []).catch(() => []);
+  const first = Array.isArray(items) ? items[0] : items?.bulletins?.[0];
+  lbEl.textContent = first ? `${first.pinned ? 'PENTING · ' : ''}${first.title}` : 'Tiada buletin terkini — lihat Papan Pengumuman';
+}
 // Dashboard laman utama: hanya event & buletin terkini (1 + 2)
 if ($('#dash-event')) view.events($('#dash-event'), (await loadEvents()).slice(0, 1));
 if ($('#dash-bulletins')) view.bulletins($('#dash-bulletins'), (await apiGet('/api/bulletins', [])).slice(0, 2));
