@@ -8,7 +8,10 @@
     <button id="chat-close" class="chat-close" aria-label="Tutup pembantu">×</button></div>
     <div id="chat-msgs" class="chat-msgs" aria-live="polite"></div>
     <div id="chat-chips" class="chat-chips"></div>
+    <div id="chat-preview" class="chat-preview" hidden><img id="chat-preview-img" alt="Pratonton gambar lampiran"><span id="chat-preview-name"></span><button id="chat-remove-img" type="button" aria-label="Buang gambar lampiran">×</button></div>
     <form id="chat-form" class="chat-form"><label class="sr" for="chat-input">Taip soalan anda</label>
+      <button id="chat-attach" class="chat-attach" type="button" aria-label="Lampirkan gambar"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
+      <input id="chat-file" class="sr" type="file" accept="image/*">
       <input id="chat-input" class="chat-input" autocomplete="off" placeholder="Contoh: Di mana Tadika Cempaka?">
       <button id="chat-send" class="chat-send" type="submit" aria-label="Hantar soalan"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></form>
   </section>

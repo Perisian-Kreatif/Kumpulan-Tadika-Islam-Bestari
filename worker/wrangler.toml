@@ -8,7 +8,7 @@ workers_dev = true
 preview_urls = false
 
 [vars]
-NVIDIA_MODEL = "meta/llama-3.1-8b-instruct"
+NVIDIA_MODEL = "meta/llama-3.2-11b-vision-instruct"
 BESTARI_DATA_URL = "https://perisian-kreatif.github.io/Kumpulan-Tadika-Islam-Bestari/data/branches.json"
 BESTARI_EVENTS_URL = "https://perisian-kreatif.github.io/Kumpulan-Tadika-Islam-Bestari/static-api/events.json"
 BESTARI_BULLETINS_URL = "https://perisian-kreatif.github.io/Kumpulan-Tadika-Islam-Bestari/static-api/bulletins.json"

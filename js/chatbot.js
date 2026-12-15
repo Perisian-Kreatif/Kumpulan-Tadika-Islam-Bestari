@@ -1,5 +1,5 @@
-// Chatbot Bestari — endpoint tempatan /api/chat (tanpa API luar).
-import { MCP_BASE, CHAT_API_BASE, timeoutSignal } from './mcp-client.js';
+// Chatbot Bestari — AI multimodal di Cloudflare Worker (NVIDIA). Tiada jawapan hardcoded tempatan.
+import { CHAT_API_BASE, timeoutSignal } from './mcp-client.js';
 
 const fab = document.querySelector('#chat-fab'), panel = document.querySelector('#chat-panel');
 const msgs = document.querySelector('#chat-msgs'), chips = document.querySelector('#chat-chips');
@@ -8,30 +8,31 @@ const sendBtn = document.querySelector('#chat-send'), dot = document.querySelect
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let welcomed = false, busy = false, closeTimer = null;
 const history = [];
-async function ask(text) {
-  const bases = [...new Set([CHAT_API_BASE, MCP_BASE].filter(Boolean))]; // Worker AI dahulu, tempatan sandaran
-  for (const base of bases) {
-    try {
-      const r = await fetch(`${base}/api/chat`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text, history: history.slice(-6) }),
-        signal: timeoutSignal(15000),
-      });
-      const data = await r.json().catch(() => ({}));
-      if (r.ok && data.reply) return data;
-    } catch { /* cuba asas seterusnya */ }
-  }
-  throw new Error('chat tidak dapat dihubungi');
+async function ask(text, image) {
+  if (!CHAT_API_BASE) throw new Error('chatApiBase belum ditetapkan');
+  const r = await fetch(`${CHAT_API_BASE}/api/chat`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: text, history: history.slice(-6), ...(image ? { image } : {}) }),
+    signal: timeoutSignal(30000),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok || !data.reply) throw new Error('AI tidak dapat dihubungi');
+  return data;
 }
 
 const scrollDown = () => msgs.scrollTo({ top: msgs.scrollHeight, behavior: reduceMotion ? 'auto' : 'smooth' });
-const addMsg = (text, who = 'bot') => {
+const addMsg = (text, who = 'bot', imageUrl = null) => {
   const row = document.createElement('div'); row.className = 'msg-row ' + who;
   if (who === 'bot') {
     const av = document.createElement('span'); av.className = 'avatar'; av.setAttribute('aria-hidden', 'true'); av.textContent = 'B';
     row.append(av);
   }
-  const bubble = document.createElement('div'); bubble.className = 'bubble'; bubble.textContent = text;
+  const bubble = document.createElement('div'); bubble.className = 'bubble';
+  if (imageUrl) {
+    const im = document.createElement('img'); im.className = 'chat-img'; im.src = imageUrl; im.alt = 'Gambar yang dilampirkan';
+    bubble.append(im);
+  }
+  bubble.append(document.createTextNode(text));
   row.append(bubble); msgs.append(row); scrollDown();
   return row;
 };
@@ -41,16 +42,17 @@ const setChips = (list = []) => {
     b.addEventListener('click', () => send(label)); return b;
   }));
 };
-async function send(text) {
-  if (!text.trim() || busy) return;
+async function send(text, image = null) {
+  if (busy || (!text.trim() && !image)) return;
+  const shown = text.trim() || 'Lihat gambar ini.';
   busy = true; input.disabled = true; sendBtn.disabled = true;
-  addMsg(text, 'user'); setChips([]);
-  history.push({ role: 'user', content: text });
+  addMsg(shown, 'user', image); setChips([]);
+  history.push({ role: 'user', content: shown });
   const typing = addMsg('', 'bot');
   const bubble = typing.querySelector('.bubble');
   bubble.classList.add('typing'); bubble.innerHTML = '<i></i><i></i><i></i>';
   try {
-    const data = await ask(text);
+    const data = await ask(shown, image);
     typing.remove();
     addMsg(data.reply);
     history.push({ role: 'assistant', content: data.reply });
@@ -90,5 +92,34 @@ if (fab && panel && form) {
   fab.addEventListener('click', () => panel.hidden ? openChat() : closeChat());
   document.querySelector('#chat-close')?.addEventListener('click', closeChat);
   panel.addEventListener('keydown', e => { if (e.key === 'Escape') closeChat(); });
-  form.addEventListener('submit', e => { e.preventDefault(); send(input.value); input.value = ''; });
+  const fileInput = document.querySelector('#chat-file');
+  const preview = document.querySelector('#chat-preview');
+  let pendingImage = null;
+  document.querySelector('#chat-attach')?.addEventListener('click', () => fileInput?.click());
+  fileInput?.addEventListener('change', () => {
+    const f = fileInput.files?.[0]; if (!f) return;
+    if (!f.type.startsWith('image/') || f.size > 5_000_000) {
+      addMsg('Maaf, gambar tidak sah atau melebihi 5 MB. Cuba gambar lain.', 'bot');
+      fileInput.value = ''; return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      pendingImage = reader.result;
+      if (preview) {
+        preview.hidden = false;
+        document.querySelector('#chat-preview-img').src = pendingImage;
+        document.querySelector('#chat-preview-name').textContent = f.name;
+      }
+    };
+    reader.readAsDataURL(f);
+  });
+  document.querySelector('#chat-remove-img')?.addEventListener('click', () => {
+    pendingImage = null; if (fileInput) fileInput.value = ''; if (preview) preview.hidden = true;
+  });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const img = pendingImage; pendingImage = null;
+    if (preview) preview.hidden = true; if (fileInput) fileInput.value = '';
+    send(input.value, img); input.value = '';
+  });
 }

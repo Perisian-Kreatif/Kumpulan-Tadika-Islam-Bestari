@@ -4,7 +4,7 @@
  *   wrangler secret put NVIDIA_API_KEY
  * Model & URL data boleh diubah via wrangler.toml [vars] / dashboard.
  */
-const MODEL_DEFAULT = "meta/llama-3.1-8b-instruct";
+const MODEL_DEFAULT = "meta/llama-3.2-11b-vision-instruct"; // multimodal (teks + imej)
 const PAGES_BASE = "https://perisian-kreatif.github.io/Kumpulan-Tadika-Islam-Bestari";
 
 const json = (obj, status = 200, origin = "*") => new Response(JSON.stringify(obj), {
@@ -75,6 +75,11 @@ export default {
     const history = (Array.isArray(body.history) ? body.history : [])
       .filter(m => ["user", "assistant"].includes(m.role) && m.content)
       .slice(-6).map(m => ({ role: m.role, content: String(m.content).slice(0, 500) }));
+    // Imej pilihan (multimodal): data URL atau {media_type,data} — had saiz & jenis ketat
+    let imageUrl = null;
+    const img = body.image;
+    const rawImg = typeof img === "string" ? img : (img?.data && img?.media_type ? `data:${img.media_type};base64,${img.data}` : null);
+    if (rawImg && /^data:image\/(png|jpeg|jpg|webp|gif);base64,/.test(rawImg) && rawImg.length < 7_000_000) imageUrl = rawImg;
     const context = await buildContext(env);
     const system = [
       "Anda ialah pembantu Tadika dan Taska Islam Bestari, Kuala Langat. Jawab ringkas, mesra dan prihatin dalam Bahasa Melayu sahaja.",
@@ -83,21 +88,28 @@ export default {
       context ? "\nKONTEKS:\n" + context : "",
     ].join("\n");
 
+    const userContent = imageUrl
+      ? [{ type: "text", text: message }, { type: "image_url", image_url: { url: imageUrl } }]
+      : message;
     try {
       const r = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${env.NVIDIA_API_KEY}` },
         body: JSON.stringify({
           model: env.NVIDIA_MODEL || MODEL_DEFAULT,
-          messages: [{ role: "system", content: system }, ...history, { role: "user", content: message }],
+          messages: [{ role: "system", content: system }, ...history, { role: "user", content: userContent }],
           max_tokens: 350, temperature: 0.3, stream: false,
         }),
       });
-      if (!r.ok) throw new Error(`NVIDIA HTTP ${r.status}`);
+      if (!r.ok) {
+        console.error("NVIDIA API gagal:", r.status, (await r.text()).slice(0, 300));
+        throw new Error(`NVIDIA HTTP ${r.status}`);
+      }
       const data = await r.json();
       const reply = String(data.choices?.[0]?.message?.content || FALLBACK).trim();
       return json({ reply, intent: "ai", suggestions: SUGGESTIONS }, 200, origin);
-    } catch {
+    } catch (err) {
+      console.error("Chatbot AI gagal:", String(err).slice(0, 200));
       return json({ reply: FALLBACK, intent: "ai_unavailable", suggestions: SUGGESTIONS }, 200, origin);
     }
   },
