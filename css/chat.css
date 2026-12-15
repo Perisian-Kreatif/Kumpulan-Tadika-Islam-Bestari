@@ -10,7 +10,7 @@
   50%{box-shadow:0 12px 34px rgba(233,30,99,.58),0 0 0 7px rgba(233,30,99,.10),inset 0 1px 0 rgba(255,255,255,.35)}}
 .chat-fab:hover{transform:translateY(-3px) scale(1.03);animation-play-state:paused}
 .chat-fab:active{transform:scale(.95)}
-.chat-fab .dot{position:absolute;top:-2px;right:-2px;width:13px;height:13px;border-radius:50%;
+.chat-fab .dot{position:absolute;top:0;right:0;width:13px;height:13px;border-radius:50%;
   background:var(--c-pencil);border:2px solid #fff;animation:pulse 1.6s var(--ease-standard) infinite}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
 .chat-fab svg{flex:none}
@@ -41,7 +41,7 @@ body.chat-open .chat-fab{opacity:0;transform:scale(.8);pointer-events:none;visib
 .msg-row.user{justify-content:flex-end}
 .avatar{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:50%;margin-top:2px;
   background:var(--c-ink);color:#fff;font:800 .82rem var(--f-display)}
-.bubble{max-width:79%;min-width:0;padding:.62rem .92rem;border-radius:16px;font-size:.95rem;font-weight:600;line-height:1.55;
+.bubble{max-width:79%;min-width:0;padding:.75rem 1rem;border-radius:16px;font-size:.95rem;font-weight:600;line-height:1.6;
   white-space:pre-wrap;overflow-wrap:anywhere}
 .bubble strong{font-weight:800}
 .bubble a{color:var(--c-blue-dark);text-underline-offset:2px}
