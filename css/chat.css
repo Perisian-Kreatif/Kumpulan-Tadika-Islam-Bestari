@@ -39,6 +39,9 @@ body.chat-open .chat-fab{opacity:0;transform:scale(.8);pointer-events:none;visib
   background:var(--c-ink);color:#fff;font:800 .82rem var(--f-display)}
 .bubble{max-width:79%;min-width:0;padding:.62rem .92rem;border-radius:16px;font-size:.95rem;font-weight:600;line-height:1.55;
   white-space:pre-wrap;overflow-wrap:anywhere}
+.bubble strong{font-weight:800}
+.bubble a{color:var(--c-blue-dark);text-underline-offset:2px}
+.bubble code{background:rgba(255,255,255,.65);padding:0 .3em;border-radius:4px;font-family:ui-monospace,SFMono-Regular,monospace;font-size:.88em}
 .msg-time{display:block;font-size:.72rem;font-weight:600;opacity:.75;margin-top:.3rem}
 .msg-row.user .msg-time{text-align:right}
 .bot .bubble{background:var(--c-pale);border-bottom-left-radius:5px}

@@ -20,6 +20,15 @@ async function ask(text, image) {
   return data;
 }
 
+// Render Markdown ringkas AI (bold/italic/code/link/tajuk) dengan selamat — escape HTML dahulu.
+const formatChatText = text => text
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+  .replace(/`([^`]+)`/g, '<code>$1</code>')
+  .replace(/^#{1,6}\s+(.*)$/gm, '<strong>$1</strong>')
+  .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+  .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>')
+  .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+
 const scrollDown = () => msgs.scrollTo({ top: msgs.scrollHeight, behavior: reduceMotion ? 'auto' : 'smooth' });
 const addMsg = (text, who = 'bot', imageUrl = null) => {
   const row = document.createElement('div'); row.className = 'msg-row ' + who;
@@ -32,7 +41,8 @@ const addMsg = (text, who = 'bot', imageUrl = null) => {
     const im = document.createElement('img'); im.className = 'chat-img'; im.src = imageUrl; im.alt = 'Gambar yang dilampirkan';
     bubble.append(im);
   }
-  bubble.append(document.createTextNode(text));
+  if (who === 'bot' && text) bubble.innerHTML = formatChatText(text);
+  else bubble.append(document.createTextNode(text));
   const time = document.createElement('div'); time.className = 'msg-time';
   time.textContent = new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', hour12: true });
   bubble.append(time);
@@ -57,8 +67,7 @@ async function send(text, image = null) {
   try {
     const data = await ask(shown, image);
     typing.remove();
-    const genImg = data.image ? (typeof data.image === 'string' ? data.image : `data:${data.image.media_type || 'image/png'};base64,${data.image.data}`) : null;
-    addMsg(data.reply, 'bot', genImg);
+    addMsg(data.reply, 'bot');
     history.push({ role: 'assistant', content: data.reply });
     setChips(data.suggestions || []);
   } catch {
