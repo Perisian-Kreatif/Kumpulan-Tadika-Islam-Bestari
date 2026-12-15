@@ -12,6 +12,16 @@
 .mock-menu .nav{display:flex;flex-direction:column;gap:.25rem;padding-bottom:.55rem}
 .mock-menu .nav a{padding:.75rem 1rem;font-size:1rem}
 .mock-phone{width:390px;max-width:100%;margin:auto}
+.tpl-grid{display:grid;grid-template-columns:1fr;gap:var(--sp-3)}
+.frame{margin:0}
+.tpl{background:#fff;width:100%}
+.tpl .bulletin-bar{border-top:0}
+.tpl .bulletin-dot{background:var(--acc)}
+.tpl .bulletin-label{background:var(--acc)}
+.tpl .bulletin-btn{border-color:var(--acc)}
+.tpl-text{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpl .card{margin:var(--sp-2);border-left:8px solid var(--acc)}
+.tpl .tag.aud{background:var(--acc)}
 .spec{display:flex;gap:.5rem;flex-wrap:wrap;margin:var(--sp-2) 0 var(--sp-3)}
 .spec span{background:#fff;border:2px solid var(--c-pale);border-radius:var(--r-pill);padding:.2rem .8rem;font-weight:800;font-size:.85rem}
 @media(max-width:900px){.harness-grid{grid-template-columns:1fr}}

@@ -1,7 +1,7 @@
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
 body{font:var(--fs-0)/1.65 var(--f-body);color:var(--c-text);background:var(--c-paper)}
-h1,h2,h3{font-family:var(--f-display);line-height:1.15;color:var(--c-ink)}
+h1,h2,h3{font-family:var(--f-display);line-height:1.12;letter-spacing:-.02em;color:var(--c-ink)}
 h2{font-size:var(--fs-3)} h3{font-size:var(--fs-1)}
 p{max-width:62ch}
 img{max-width:100%;display:block}
