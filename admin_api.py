@@ -28,11 +28,13 @@ def handle_admin(h, p, body):
                                "programs": cnt("programs"),
                                "enquiries_new": con.execute("SELECT COUNT(*) FROM enquiries WHERE status='baru'").fetchone()[0],
                                "reviews_low": con.execute("SELECT COUNT(*) FROM reviews WHERE rating<=2").fetchone()[0],
-                               "chat_unanswered": con.execute("SELECT COUNT(*) FROM chat_logs WHERE intent='fallback'").fetchone()[0]},
+                               "chat_unanswered": con.execute("SELECT COUNT(*) FROM chat_logs WHERE intent='fallback'").fetchone()[0],
+                               "dev_reports_new": con.execute("SELECT COUNT(*) FROM dev_reports WHERE status='baru'").fetchone()[0]},
                     "enquiries": rows("SELECT * FROM enquiries ORDER BY id DESC LIMIT 10"),
                     "pending_reviews": rows("SELECT * FROM reviews WHERE status='pending' ORDER BY id DESC LIMIT 10"),
                     "reviews_low": rows("SELECT * FROM reviews WHERE rating<=2 ORDER BY id DESC LIMIT 10"),
                     "chat_unanswered": rows("SELECT * FROM chat_logs WHERE intent='fallback' ORDER BY id DESC LIMIT 10"),
+                    "dev_reports": rows("SELECT * FROM dev_reports ORDER BY id DESC LIMIT 10"),
                     "errors": rows("SELECT * FROM error_logs ORDER BY id DESC LIMIT 10"),
                     "chat_recent": rows("SELECT message,intent,created_at FROM chat_logs ORDER BY id DESC LIMIT 10"),
                     "events": rows("SELECT * FROM events ORDER BY event_date DESC LIMIT 10"),
@@ -135,6 +137,16 @@ def handle_admin(h, p, body):
                     "remote": _git("remote", "get-url", "origin"),
                     "dirty": len([l for l in _git("status", "--porcelain").splitlines() if l.strip()])},
         })
+    elif p == "/api/admin/dev-report":
+        t = str(body.get("title", "")).strip()
+        if not t: h._send(400, {"error": "tajuk laporan diperlukan"}); return True
+        category = body.get("category") if body.get("category") in ("Masalah pada laman web", "Ciri baharu dicadangkan", "Pembetulan maklumat", "Lain-lain") else "Lain-lain"
+        priority = body.get("priority") if body.get("priority") in ("Rendah", "Sederhana", "Tinggi") else "Sederhana"
+        with db() as con:
+            cur = con.execute("INSERT INTO dev_reports(category,title,body,priority,reporter) VALUES (?,?,?,?,?)",
+                              (category, t[:200], str(body.get("body", ""))[:3000], priority, "Admin"))
+        gas_push("laporan_dev", {"jenis": category, "tajuk": t[:200], "penerangan": str(body.get("body", ""))[:3000], "keutamaan": priority, "pelapor": "Admin"})
+        h._send(201, {"ok": True, "id": cur.lastrowid})
     elif p == "/api/admin/delete":
         table, rid = body.get("table"), body.get("id")
         if table not in DELETABLE or not rid: h._send(400, {"error": "table/id tidak sah"}); return True

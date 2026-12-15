@@ -98,6 +98,11 @@ async function loadAll() {
     h('div', { className: 'check' }, h('span', {}, j.title), h('small', { className: 'hint' }, j.closing_date || 'terbuka')), 'Tiada jawatan direkodkan.');
 
   // Gred
+  listOrEmpty($('#dev-reports-list'), st.dev_reports || [], r =>
+    h('div', { className: 'check' },
+      h('span', {}, `[${r.category}] ${r.title} — ${r.body || ''}`),
+      h('small', { className: 'hint' }, `${r.priority} · ${r.status} · ${r.reporter || ''} · ${(r.created_at || '').slice(0, 16)}`)),
+    'Tiada laporan daripada pengurus lagi.');
   $('#dev-grade').replaceChildren(
     h('div', { className: 'check' }, h('span', {}, 'Skor keseluruhan'), h('span', { className: 'ok' }, `${gr.grade} (${gr.score}/100)`)),
     ...gr.checks.map(ch =>

@@ -19,6 +19,9 @@ def init_db():
             color TEXT, points TEXT);
         CREATE TABLE IF NOT EXISTS quotes(id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT UNIQUE);
         CREATE TABLE IF NOT EXISTS activities(id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT UNIQUE);
+        CREATE TABLE IF NOT EXISTS dev_reports(id INTEGER PRIMARY KEY AUTOINCREMENT, category TEXT,
+            title TEXT, body TEXT, priority TEXT DEFAULT 'Sederhana', reporter TEXT, status TEXT DEFAULT 'baru',
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP);
         CREATE TABLE IF NOT EXISTS enquiries(id INTEGER PRIMARY KEY AUTOINCREMENT, parent TEXT,
             phone TEXT, age TEXT, branch TEXT, note TEXT, status TEXT DEFAULT 'baru',
             created_at TEXT DEFAULT CURRENT_TIMESTAMP);

@@ -111,6 +111,7 @@ async function loadAll() {
     if (c.reviews_pending) alerts.push(['warn', `${c.reviews_pending} ulasan menunggu kelulusan pengurusan.`]);
     if (c.reviews_low) alerts.push(['err', `${c.reviews_low} ulasan berpenilaian rendah (≤2★) perlu perhatian.`]);
     if (c.chat_unanswered) alerts.push(['warn', `${c.chat_unanswered} soalan chat (lokal) tidak dijawab.`]);
+    if (c.dev_reports_new) alerts.push(['warn', `${c.dev_reports_new} laporan baharu untuk pembangun menunggu semakan.`]);
     if (c.errors) alerts.push(['err', `${c.errors} ralat pelayar direkodkan — semak log debug di bawah.`]);
     const box = $('#admin-alerts');
     if (box) box.replaceChildren(...(alerts.length
@@ -151,6 +152,12 @@ async function loadAll() {
   $('#ev-list').replaceChildren(...(st.events.length ? st.events.map(r => rowLine('events', r, `${r.event_date || '—'} · ${r.title}`)) : [h('p', { className: 'empty' }, 'Tiada event.')]));
   $('#bu-list').replaceChildren(...(st.bulletins.length ? st.bulletins.map(r => rowLine('bulletins', r, `${r.pinned ? 'PENTING · ' : ''}${r.title}${r.template ? ' · [' + r.template + ']' : ''}`)) : [h('p', { className: 'empty' }, 'Tiada buletin.')]));
   $('#job-list').replaceChildren(...(st.jobs.length ? st.jobs.map(r => rowLine('jobs', r, r.title)) : [h('p', { className: 'empty' }, 'Tiada jawatan.')]));
+  const drBox = $('#dev-reports-list');
+  if (drBox) drBox.replaceChildren(...((st.dev_reports || []).length ? st.dev_reports.map(r =>
+    h('div', { className: 'check' },
+      h('span', {}, `[${r.category}] ${r.title} — ${r.body || ''}`),
+      h('small', { className: 'hint' }, `${r.priority} · ${r.status} · ${(r.created_at || '').slice(0, 16)}`)))
+    : [h('p', { className: 'empty' }, 'Tiada laporan dihantar lagi.')]));
   $('#prog-list').replaceChildren(...((st.programs || []).length ? st.programs.map(r => rowLine('programs', r, `${r.title} (${r.age || '—'})`)) : [h('p', { className: 'empty' }, 'Tiada program.')]));
   // debug
   $('#err-list').replaceChildren(...(st.errors.length ? st.errors.map(r =>

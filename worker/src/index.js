@@ -40,6 +40,9 @@ async function ensureSchema(env) {
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS feedback(id INTEGER PRIMARY KEY AUTOINCREMENT,
     rating TEXT, question TEXT, answer TEXT, country TEXT,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP)`).run();
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS dev_reports(id INTEGER PRIMARY KEY AUTOINCREMENT, category TEXT,
+    title TEXT, body TEXT, priority TEXT DEFAULT 'sederhana', reporter TEXT, status TEXT DEFAULT 'baru',
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP)`).run();
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS enquiries(id INTEGER PRIMARY KEY AUTOINCREMENT, parent TEXT,
     phone TEXT, age TEXT, branch TEXT, note TEXT, status TEXT DEFAULT 'baru', created_at TEXT DEFAULT CURRENT_TIMESTAMP)`).run();
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS reviews(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT,
@@ -465,6 +468,7 @@ async function handleAdmin(request, env, ctx, origin, url) {
         reviews_low: await cnt(`SELECT COUNT(*) AS n FROM reviews WHERE rating<=2`),
         chat: await cnt(`SELECT COUNT(*) AS n FROM chat_logs`),
         chat_unanswered: await cnt(`SELECT COUNT(*) AS n FROM chat_logs WHERE intent='fallback'`),
+        dev_reports_new: await cnt(`SELECT COUNT(*) AS n FROM dev_reports WHERE status='baru'`),
         errors: 0, qa_dynamic: await cnt(`SELECT COUNT(*) AS n FROM qa_dynamic`),
         visits_total: await cnt(`SELECT COUNT(*) AS n FROM visits`),
         visits_today: await cnt(`SELECT COUNT(*) AS n FROM visits WHERE ${todayCond}`),
@@ -477,6 +481,7 @@ async function handleAdmin(request, env, ctx, origin, url) {
       errors: [],
       chat_recent: await rowsOf(env, `SELECT question AS message, intent, created_at FROM chat_logs ORDER BY id DESC LIMIT 10`),
       chat_unanswered: await rowsOf(env, `SELECT question AS message, intent, created_at FROM chat_logs WHERE intent='fallback' ORDER BY id DESC LIMIT 10`),
+      dev_reports: await rowsOf(env, `SELECT * FROM dev_reports ORDER BY id DESC LIMIT 10`),
       events: await rowsOf(env, `SELECT * FROM events ORDER BY event_date DESC LIMIT 10`),
       bulletins: await rowsOf(env, `SELECT * FROM bulletins ORDER BY id DESC LIMIT 10`),
       jobs: await rowsOf(env, `SELECT * FROM jobs ORDER BY id DESC LIMIT 10`),
@@ -584,6 +589,17 @@ async function handleAdmin(request, env, ctx, origin, url) {
       .bind(pid, title.slice(0, 200), String(body.age || "").slice(0, 80), String(body.color || "blue").slice(0, 20), JSON.stringify(points)).run();
     gasReport(env, ctx, "program", { id: pid, tajuk: title, umur: String(body.age || ""), warna: String(body.color || "blue"), points });
     return json({ ok: true, id: pid }, 201, origin);
+  }
+  if (p === "/api/admin/dev-report") {
+    const title = String(body.title || "").trim();
+    if (!title) return json({ error: "tajuk laporan diperlukan" }, 400, origin);
+    const category = ["Masalah pada laman web", "Ciri baharu dicadangkan", "Pembetulan maklumat", "Lain-lain"].includes(body.category) ? body.category : "Lain-lain";
+    const priority = ["Rendah", "Sederhana", "Tinggi"].includes(body.priority) ? body.priority : "Sederhana";
+    const reporter = authUser?.name || authUser?.email || "Admin";
+    const r = await env.DB.prepare(`INSERT INTO dev_reports(category,title,body,priority,reporter) VALUES (?,?,?,?,?)`)
+      .bind(category, title.slice(0, 200), String(body.body || "").slice(0, 3000), priority, String(reporter).slice(0, 120)).run();
+    gasReport(env, ctx, "laporan_dev", { jenis: category, tajuk: title.slice(0, 200), penerangan: String(body.body || "").slice(0, 3000), keutamaan: priority, pelapor: reporter, negara: request.cf?.country || "" });
+    return json({ ok: true, id: r.meta?.last_row_id }, 201, origin);
   }
   if (p === "/api/admin/delete") {
     const deletable = ["events", "bulletins", "jobs", "reviews", "qa_dynamic", "programs", "enquiries"];
