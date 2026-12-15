@@ -14,6 +14,26 @@ const h = (t, a = {}, ...k) => {
 };
 const msg = t => { $('#admin-msg').textContent = t || ''; };
 
+// Tema Gelap/Cerah/Merah (standard dashboard) + jam langsung MYT
+{
+  const btns = document.querySelectorAll('[data-theme-btn]');
+  const applyTheme = t => {
+    document.documentElement.setAttribute('data-theme', t);
+    try { localStorage.setItem('bestariAdminTheme', t); } catch {}
+    btns.forEach(b => {
+      const on = b.dataset.themeBtn === t;
+      b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on));
+    });
+  };
+  btns.forEach(b => b.addEventListener('click', () => applyTheme(b.dataset.themeBtn)));
+  applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  const clockEl = $('#admin-clock');
+  if (clockEl) {
+    const tick = () => { clockEl.textContent = new Intl.DateTimeFormat('ms-MY', { timeZone: 'Asia/Kuala_Lumpur', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }).format(new Date()).replace(/\bPTG\b/g, 'PM').replace(/\bPG\b/g, 'AM') + ' 🇲🇾'; };
+    tick(); setInterval(tick, 1000);
+  }
+}
+
 async function api(path, body) {
   const r = await fetch(apiUrl(path), {
     method: body ? 'POST' : 'GET',
@@ -51,6 +71,11 @@ $('#logout-link').addEventListener('click', e => {
   e.preventDefault(); sessionStorage.removeItem(KEY); token = ''; location.reload();
 });
 $('#refresh-btn').addEventListener('click', () => loadAll().catch(err => msg(err.message)));
+let autoTimer = null;
+$('#admin-auto')?.addEventListener('change', e => {
+  clearInterval(autoTimer);
+  if (e.target.checked) autoTimer = setInterval(() => loadAll().catch(() => {}), 30000);
+});
 
 async function loadAll() {
   const [st, gr] = await Promise.all([api('/api/admin/status'), api('/api/grade')]);
@@ -63,6 +88,20 @@ async function loadAll() {
   $('#m-errors').textContent = c.errors;
   $('#m-content').textContent = `${c.events} / ${c.bulletins} / ${c.jobs}`;
   $('#m-db').textContent = st.db_size_kb;
+  { // Panel Perhatian & Isu (gaya standard dashboard)
+    const alerts = [];
+    if (c.enquiries_new) alerts.push(['warn', `${c.enquiries_new} pendaftaran belum dihubungi — semak panel di bawah.`]);
+    if (c.reviews_pending) alerts.push(['warn', `${c.reviews_pending} ulasan menunggu kelulusan pengurusan.`]);
+    if (c.reviews_low) alerts.push(['err', `${c.reviews_low} ulasan berpenilaian rendah (≤2★) perlu perhatian.`]);
+    if (c.chat_unanswered) alerts.push(['warn', `${c.chat_unanswered} soalan chat (lokal) tidak dijawab.`]);
+    if (c.errors) alerts.push(['err', `${c.errors} ralat pelayar direkodkan — semak log debug di bawah.`]);
+    const box = $('#admin-alerts');
+    if (box) box.replaceChildren(...(alerts.length
+      ? alerts.map(([k, t]) => h('div', { className: 'dash-alert dash-alert-' + k }, t))
+      : [h('div', { className: 'dash-alert dash-alert-ok' }, '✓ Semua baik — tiada isu semasa yang memerlukan perhatian.')]));
+    const gen = $('#admin-generated');
+    if (gen) gen.textContent = 'Dijana ' + new Date().toLocaleString('ms-MY').replace(/\bPTG\b/g, 'PM').replace(/\bPG\b/g, 'AM') + ' · Panel Admin Sistem Tadika Bestari';
+  }
   $('#gas-state').textContent = st.gas_configured ? 'aktif (GAS/Sheets)' : 'belum dikonfigurasi';
   const up = st.uptime_seconds;
   $('#uptime').textContent = up < 60 ? `${up} saat` : `${Math.floor(up / 60)} minit`;

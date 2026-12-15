@@ -1,18 +1,79 @@
-/* Panel Pantau & Debug */
-.admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--sp-3);margin-bottom:var(--sp-4)}
-.metric{background:#fff;border:3px solid var(--c-pale);border-radius:var(--r-card);padding:var(--sp-3);box-shadow:var(--shadow-card)}
-.metric b{display:block;font:800 var(--fs-3) var(--f-display);color:var(--c-ink)}
-.metric small{color:var(--c-muted);font-weight:700}
-.grade-big{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap}
-.grade-letter{font:800 4.5rem/1 var(--f-display);color:var(--c-pink-dark);background:#fff;border:4px solid var(--c-pink-soft);
-  border-radius:50%;width:120px;height:120px;display:grid;place-items:center;box-shadow:var(--shadow-card)}
-.check{display:flex;justify-content:space-between;gap:var(--sp-2);padding:.7rem 0;border-bottom:1px solid rgba(18,58,92,.10);font-weight:600}
+/* Panel Admin — gaya standard dashboard (corak Meta-Space dash-*): panel permukaan,
+   kad KPI, bar meta mono, tema Cerah/Gelap/Merah. Token setempat --a*. */
+:root{
+  --abg:#f7f7f5; --asf:#ffffff; --asf2:#ececea; --afg:#111113; --amut:#5f6973;
+  --aline:#dcdcdc; --aacc:#0040dc; --aok:#0d8626; --awarn:#b27b00; --ainfo:#0064e0; --aerr:#d92d20;
+  --amono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+}
+:root[data-theme="dark"]{
+  --abg:#0b0b0c; --asf:#17181a; --asf2:#1f2023; --afg:#f5f5f5; --amut:#9aa0a6;
+  --aline:#2a2b2e; --aacc:#58a7ff; --aok:#30d158; --awarn:#ffd60a; --ainfo:#58a7ff; --aerr:#ff6961;
+}
+:root[data-theme="red"]{
+  --abg:#0d0505; --asf:#170808; --asf2:#220b0b; --afg:#f9ecea; --amut:#b08a84;
+  --aline:#3a1a17; --aacc:#ff453a; --aok:#ff9f0a; --awarn:#ffd60a; --ainfo:#ff6a5e; --aerr:#ff453a;
+}
+body{background:var(--abg);color:var(--afg)}
+.dash-wrap{max-width:1180px;margin:0 auto;padding:16px 20px 40px}
+.dash-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.dash-head h1{font-size:clamp(20px,3.5vw,28px);letter-spacing:-.02em;line-height:1.1}
+.dash-themes{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.dash-theme-btn{font-family:var(--amono);padding:5px 9px;font-size:11px;border-radius:999px;border:1px solid var(--aline);background:var(--asf);color:var(--afg);cursor:pointer}
+.dash-theme-btn.on{background:var(--afg);color:var(--abg);border-color:var(--afg);font-weight:700}
+.dash-back{font-family:var(--amono);font-size:11px;text-decoration:none;border-radius:999px;border:1px solid var(--aline);background:var(--asf);color:var(--afg);padding:7px 14px}
+.dash-back:hover{background:var(--afg);color:var(--abg)}
+.dash-sub{color:var(--amut);font-size:13px;max-width:880px;margin-bottom:12px}
+.dash-sub strong{color:var(--afg)}
+.dash-meta{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;border:1px solid var(--aline);background:var(--asf);border-radius:14px;padding:9px 14px;margin-bottom:14px;font-size:12px;font-family:var(--amono)}
+.dash-actions-right{margin-left:auto;display:inline-flex;align-items:center;gap:10px}
+.dash-auto{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--amut);cursor:pointer}
+.dash-btn{font-family:var(--amono);font-size:11px;padding:6px 12px;border-radius:999px;border:1px solid var(--aline);background:var(--abg);color:var(--afg);cursor:pointer}
+.dash-btn:hover{border-color:var(--aacc)}
+.dash-panel{border:1px solid var(--aline);background:var(--asf);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.dash-panel>h2{font-family:var(--amono);font-size:12px;letter-spacing:.08em;color:var(--amut);margin-bottom:10px;text-transform:uppercase;font-weight:700}
+.dash-grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+@media(max-width:900px){.dash-grid2{grid-template-columns:1fr}}
+.dash-alert{font-size:12.5px;padding:8px 10px;border-radius:10px;border:1px solid var(--aline);margin-bottom:7px;background:var(--abg)}
+.dash-alert:last-child{margin-bottom:0}
+.dash-alert-warn{border-color:var(--awarn)}
+.dash-alert-err{border-color:var(--aerr);color:var(--aerr);font-weight:600}
+.dash-alert-ok{border-color:var(--aok)}
+/* Kad KPI (metric lama dikekalkan sebagai alias) */
+.admin-grid,.dash-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.metric,.dash-card{border:1px solid var(--aline);background:var(--asf);border-radius:14px;padding:12px 14px;box-shadow:none}
+.metric .k,.dash-card .k{font-family:var(--amono);font-size:10px;letter-spacing:.08em;color:var(--amut);text-transform:uppercase;margin-bottom:6px}
+.metric .v,.dash-card .v,.metric b{font-size:24px;font-weight:800;line-height:1.1;display:block;color:var(--afg)}
+.metric small,.dash-card .s{font-size:11px;color:var(--amut);margin-top:4px;display:block}
+/* Baris kunci-nilai (.check lama) */
+.check,.dash-kv{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;padding:7px 2px;border-bottom:1px solid var(--aline);flex-wrap:wrap;font-weight:500;color:var(--afg)}
+.check:last-child,.dash-kv:last-child{border-bottom:none}
 .check>span:first-child{min-width:0}
 .check>span:last-child{flex:none}
-.check .ok{color:#1b6b1b;font-weight:800}.check .no{color:var(--c-pink-dark);font-weight:800}
-.admin-table{width:100%;border-collapse:collapse;font-size:.92rem}
-.admin-table th,.admin-table td{border-bottom:1px solid rgba(18,58,92,.10);padding:.65rem .75rem;text-align:left;vertical-align:top}
-.admin-form{background:#fff;border:3px solid var(--c-pale);border-radius:var(--r-card);padding:var(--sp-3);margin-bottom:var(--sp-3)}
-.panel-sec{margin-bottom:var(--sp-5)}
-.row-actions{display:flex;gap:.4rem;flex-wrap:wrap}
-.btn.mini{padding:.35rem .9rem;font-size:.85rem;box-shadow:none}
+.check .ok{color:var(--aok);font-weight:700}
+.check .no{color:var(--aerr);font-weight:700}
+.ok{color:var(--aok);font-weight:700}
+.no{color:var(--aerr);font-weight:700}
+/* Gred */
+.grade-big{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap}
+.grade-letter{font-family:var(--amono);font-size:3.2rem;font-weight:700;line-height:1;color:var(--afg);background:var(--asf2);border:1px solid var(--aline);border-radius:50%;width:104px;height:104px;display:grid;place-items:center}
+/* Jadual */
+.admin-table,.dash-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.admin-table th,.admin-table td,.dash-table td{border-bottom:1px solid var(--aline);padding:7px 8px;text-align:left;vertical-align:top;color:var(--afg)}
+.admin-table th{font-family:var(--amono);font-size:11px;letter-spacing:.05em;color:var(--amut);text-transform:uppercase}
+/* Borang */
+.admin-form{display:grid;gap:12px;background:var(--asf);border:1px solid var(--aline);border-radius:14px;padding:14px;margin-bottom:14px}
+.admin-form h3{font-family:var(--amono);font-size:12px;letter-spacing:.08em;color:var(--amut);text-transform:uppercase}
+.admin-form label{font-size:12px;font-weight:600;color:var(--amut)}
+.admin-form input,.admin-form select,.admin-form textarea{background:var(--asf);border:1px solid var(--aline);border-radius:12px;color:var(--afg);padding:9px 12px}
+.admin-form input:focus,.admin-form select:focus,.admin-form textarea:focus{border-color:var(--afg)}
+/* Butang halaman admin ikut tema */
+.btn{background:var(--afg);color:var(--abg);box-shadow:none}
+.btn:hover{background:var(--aacc);color:#fff}
+.btn.alt{background:var(--aacc);border-color:var(--aacc);color:#fff}
+.btn.mini{padding:.4rem .9rem;font-size:.85rem;box-shadow:none}
+.msg{color:var(--afg)}
+.hint{color:var(--amut)}
+.row-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+.dash-foot{font-size:11px;color:var(--amut);margin-top:10px;font-family:var(--amono)}
+.empty{border:1px solid var(--aline);border-radius:12px;padding:12px 14px;color:var(--amut);font-weight:600;background:var(--abg)}
+#login-card{background:var(--asf);border:1px solid var(--aline)}

@@ -1,59 +1,80 @@
 <!doctype html>
-<html lang="ms"><head>
+<html lang="ms" data-theme="light"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Panel Pantau &amp; Debug | Bestari</title>
+<script src="js/theme-init.js"></script>
+<title>Panel Admin | Tadika &amp; Taska Islam Bestari</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/admin.css">
 <link rel="icon" href="assets/logo-round.png">
 </head><body>
-<header class="top"><div class="wrap">
-  <a class="brand" href="index.html" aria-label="Bestari — laman utama"><img class="brand-icon" src="assets/logo-round.png" alt=""><span class="brand-text"><strong>Tadika &amp; Taska Islam Bestari</strong><small>Kuala Langat · Sejak 1998</small></span></a>
-  <nav class="nav" aria-label="Admin"><a href="index.html">Ke laman utama</a><a href="#" id="logout-link" hidden>Log keluar</a></nav>
-</div></header>
-<main id="kandungan" style="padding:var(--sp-4) 0 var(--sp-5)"><div class="wrap">
+<div class="dash-wrap">
+  <div class="dash-head">
+    <a class="dash-back" href="index.html">← KE LAMAN UTAMA</a>
+    <h1>Panel Admin — Sistem Tadika</h1>
+    <div class="dash-themes" role="group" aria-label="Tema">
+      <button type="button" class="dash-theme-btn" data-theme-btn="dark" aria-checked="false">GELAP</button>
+      <button type="button" class="dash-theme-btn on" data-theme-btn="light" aria-checked="true">CERAH</button>
+      <button type="button" class="dash-theme-btn" data-theme-btn="red" aria-checked="false">MERAH</button>
+    </div>
+  </div>
+  <p class="dash-sub">Dashboard operasi <strong>Tadika &amp; Taska Islam Bestari</strong>: pelawat sebenar, pendaftaran, ulasan, kandungan dan isu semasa — semua angka hidup daripada API. Halaman awam kekal di laman utama; panel ini hanya melalui URL langsung <strong>/admin.html</strong>.</p>
 
-  <section id="login-card" class="card" style="max-width:440px;margin:var(--sp-4) auto">
-    <h2 style="margin-bottom:var(--sp-2)">🔒 Panel Pantau &amp; Debug</h2>
-    <p style="margin-bottom:var(--sp-3)">Halaman ini hanya boleh diakses melalui <b>/admin.html</b> dan memerlukan password admin.</p>
+  <section id="login-card" class="dash-panel" style="max-width:460px;margin:20px auto">
+    <h2>🔒 Log Masuk Admin</h2>
     <form id="login-form">
       <label>Password admin<input type="password" id="admin-pass" autocomplete="current-password" required placeholder="Password dalam .env"></label>
-      <button class="btn" type="submit">Log masuk</button>
+      <button class="btn" type="submit" style="width:100%">Log masuk</button>
       <p class="msg" id="login-msg" role="status"></p>
       <p class="hint">Password ditetapkan oleh admin sendiri dalam fail <b>.env</b> (<i>BESTARI_ADMIN_PASSWORD</i>), kemudian restart pelayan.</p>
     </form>
   </section>
 
   <div id="dashboard" hidden>
-    <div class="head"><h2>Panel Pantau &amp; Debug</h2>
-      <p id="admin-msg" role="status" class="msg"></p>
-      <div class="row-actions" style="margin-top:.6rem">
-        <button class="btn sm" id="refresh-btn" type="button">Muat semula data</button>
-        <button class="btn sm alt" id="gas-pull-qa" type="button">Segerak Soalan dari Sheets</button>
-        <button class="btn sm alt" id="gas-pull-data" type="button">Segerak Event/Buletin/Jawatan dari Sheets</button>
-      </div>
-      <p class="hint">GAS/Sheets: <b id="gas-state">–</b> · Uptime: <b id="uptime">–</b></p>
+    <div class="dash-meta mono">
+      <span>🕐 <span id="admin-clock">—</span></span>
+      <span>⏱ Uptime pelayan <span id="uptime">–</span></span>
+      <span>GAS/Sheets: <b id="gas-state">–</b></span>
+      <span class="dash-actions-right">
+        <label class="dash-auto"><input type="checkbox" id="admin-auto" style="width:auto"> auto 30s</label>
+        <button type="button" class="dash-btn" id="refresh-btn">⟳ MUAT SEMULA</button>
+        <button type="button" class="dash-btn" id="logout-link" hidden>LOG KELUAR</button>
+      </span>
+    </div>
+    <p id="admin-msg" role="status" class="msg" style="margin-bottom:10px"></p>
+    <div class="row-actions" style="margin-bottom:14px">
+      <button class="dash-btn" id="gas-pull-qa" type="button">Segerak Soalan dari Sheets</button>
+      <button class="dash-btn" id="gas-pull-data" type="button">Segerak Event/Buletin/Jawatan dari Sheets</button>
     </div>
 
-    <section class="panel-sec"><div class="admin-grid" id="metrics">
-      <div class="metric"><b id="m-visitors-today">–</b><small>Pengunjung hari ini</small></div>
-      <div class="metric"><b id="m-visitors-total">–</b><small>Jumlah pengunjung</small></div>
-      <div class="metric"><b id="m-enquiries">–</b><small>Pertanyaan pendaftaran</small></div>
-      <div class="metric"><b id="m-reviews">–</b><small>Ulasan menunggu kelulusan</small></div>
-      <div class="metric"><b id="m-chat">–</b><small>Soalan chatbot</small></div>
-      <div class="metric"><b id="m-errors">–</b><small>Ralat pelayar (debug)</small></div>
-      <div class="metric"><b id="m-content">–</b><small>Event / Buletin / Jawatan</small></div>
-      <div class="metric"><b id="m-db">–</b><small>Saiz database (KB)</small></div>
-    </div></section>
+    <section class="dash-panel"><h2>⚠ Perhatian &amp; Isu Semasa</h2><div id="admin-alerts"><p class="dash-alert">Memuatkan isu…</p></div></section>
 
-    <section class="panel-sec"><h2 style="margin-bottom:var(--sp-3)">Gred website</h2>
-      <div class="grade-big"><div class="grade-letter" id="grade-letter">–</div>
-        <div><b id="grade-score" style="font-size:var(--fs-2)">–</b><br><small class="hint">Skor automatik: SEO, keselamatan, aksesibiliti, prestasi &amp; fungsi</small></div></div>
-      <div id="grade-checks" style="margin-top:var(--sp-3)"></div>
+    <section class="dash-cards" id="metrics" aria-label="Ringkasan utama">
+      <div class="dash-card metric"><div class="k">Pengunjung hari ini</div><div class="v" id="m-visitors-today">–</div><div class="s">pelawat unik (Worker/D1)</div></div>
+      <div class="dash-card metric"><div class="k">Jumlah pengunjung</div><div class="v" id="m-visitors-total">–</div><div class="s">pelawat unik semua masa</div></div>
+      <div class="dash-card metric"><div class="k">Pertanyaan pendaftaran</div><div class="v" id="m-enquiries">–</div><div class="s">termasuk yang belum dihubungi</div></div>
+      <div class="dash-card metric"><div class="k">Ulasan menunggu</div><div class="v" id="m-reviews">–</div><div class="s">kelulusan pengurusan</div></div>
+      <div class="dash-card metric"><div class="k">Soalan chatbot</div><div class="v" id="m-chat">–</div><div class="s">soal-jawab direkodkan</div></div>
+      <div class="dash-card metric"><div class="k">Ralat pelayar</div><div class="v" id="m-errors">–</div><div class="s">debug &amp; log masalah</div></div>
+      <div class="dash-card metric"><div class="k">Kandungan aktif</div><div class="v" id="m-content">–</div><div class="s">event · buletin · jawatan</div></div>
+      <div class="dash-card metric"><div class="k">Saiz database</div><div class="v" id="m-db">–</div><div class="s">KB (SQLite lokal)</div></div>
     </section>
 
-    <section class="panel-sec"><h2 style="margin-bottom:var(--sp-3)">Tambah kandungan (selain Sheets)</h2>
+    <div class="dash-grid2">
+      <section class="dash-panel"><h2>Ulasan Menunggu Kelulusan</h2><div id="rev-list"></div></section>
+      <section class="dash-panel"><h2>Pertanyaan Pendaftaran Terkini</h2>
+        <div style="overflow-x:auto"><table class="admin-table dash-table"><thead><tr><th>Tarikh</th><th>Nama</th><th>Telefon</th><th>Cawangan</th><th>Status</th><th></th></tr></thead><tbody id="enq-body"></tbody></table></div>
+      </section>
+    </div>
+
+    <section class="dash-panel"><h2>Gred Website</h2>
+      <div class="grade-big"><div class="grade-letter" id="grade-letter">–</div>
+        <div><b id="grade-score" style="font-size:1.4rem">–</b><br><small class="hint">Skor automatik: SEO, keselamatan, aksesibiliti, prestasi &amp; fungsi</small></div></div>
+      <div id="grade-checks" style="margin-top:10px"></div>
+    </section>
+
+    <section class="dash-panel"><h2>Tambah Kandungan (selain Sheets)</h2>
       <form class="admin-form" data-endpoint="/api/admin/event">
         <h3>Event semasa</h3>
         <label>Tajuk<input name="title" required></label>
@@ -117,16 +138,19 @@
       </form>
     </section>
 
-    <section class="panel-sec"><h2 style="margin-bottom:var(--sp-3)">Ulasan menunggu kelulusan</h2><div id="rev-list"></div></section>
-    <section class="panel-sec"><h2 style="margin-bottom:var(--sp-3)">Pertanyaan pendaftaran terkini</h2>
-      <div style="overflow-x:auto"><table class="admin-table"><thead><tr><th>Tarikh</th><th>Nama</th><th>Telefon</th><th>Cawangan</th><th>Status</th><th></th></tr></thead><tbody id="enq-body"></tbody></table></div></section>
-    <section class="panel-sec"><h2 style="margin-bottom:var(--sp-3)">Kandungan semasa</h2>
+    <section class="dash-panel"><h2>Kandungan Semasa</h2>
       <h3>Program</h3><div id="prog-list"></div>
-      <h3 style="margin-top:var(--sp-3)">Event</h3><div id="ev-list"></div><h3 style="margin-top:var(--sp-3)">Buletin</h3><div id="bu-list"></div><h3 style="margin-top:var(--sp-3)">Jawatan</h3><div id="job-list"></div></section>
-    <section class="panel-sec"><h2 style="margin-bottom:var(--sp-3)">Debug &amp; log</h2>
-      <h3>Ralat pelayar terkini</h3><div id="err-list"></div>
-      <h3 style="margin-top:var(--sp-3)">Soalan chatbot terkini</h3><div id="chat-list"></div></section>
+      <h3 style="margin-top:14px">Event</h3><div id="ev-list"></div>
+      <h3 style="margin-top:14px">Buletin</h3><div id="bu-list"></div>
+      <h3 style="margin-top:14px">Jawatan</h3><div id="job-list"></div>
+    </section>
+
+    <section class="dash-panel"><h2>Debug &amp; Log</h2>
+      <h3 style="margin-bottom:6px">Ralat pelayar terkini</h3><div id="err-list"></div>
+      <h3 style="margin-top:14px;margin-bottom:6px">Soalan chatbot terkini</h3><div id="chat-list"></div>
+    </section>
+    <p class="dash-foot" id="admin-generated"></p>
   </div>
-</div></main>
+</div>
 <script type="module" src="js/admin.js"></script>
 </body></html>

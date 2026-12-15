@@ -455,7 +455,7 @@ export default {
     const origin = env.ALLOWED_ORIGIN || "*";
     const url = new URL(request.url);
     if (request.method === "OPTIONS") return new Response(null, {
-      headers: { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type" },
+      headers: { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type, X-Admin-Token" },
     });
     if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/api/health")) {
       return json({ ok: true, service: "bestari-chatbot", modelConfigured: !!env.NVIDIA_API_KEY, model: env.NVIDIA_MODEL || MODEL_DEFAULT }, 200, origin);
