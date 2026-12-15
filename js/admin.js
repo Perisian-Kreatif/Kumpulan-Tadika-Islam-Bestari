@@ -1,7 +1,11 @@
-// Panel Pantau — gate password (.env) + monitor/debug/gred/review.
+// Panel Pantau — gate password + monitor/debug/gred/review (backend Cloudflare Worker, sandaran lokal)
+import { CHAT_API_BASE } from './mcp-client.js';
 const $ = s => document.querySelector(s);
 const KEY = 'bestariAdminPass';
 let token = sessionStorage.getItem(KEY) || '';
+const storedAdminBase = localStorage.getItem('adminApiBase');
+const API_BASE = storedAdminBase === 'local' ? '' : (storedAdminBase || CHAT_API_BASE).replace(/\/$/, '');
+const apiUrl = p => `${API_BASE}${p}`;
 
 const h = (t, a = {}, ...k) => {
   const e = document.createElement(t);
@@ -11,7 +15,7 @@ const h = (t, a = {}, ...k) => {
 const msg = t => { $('#admin-msg').textContent = t || ''; };
 
 async function api(path, body) {
-  const r = await fetch(path, {
+  const r = await fetch(apiUrl(path), {
     method: body ? 'POST' : 'GET',
     headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token },
     body: body ? JSON.stringify(body) : undefined,
@@ -33,7 +37,7 @@ $('#login-form').addEventListener('submit', async e => {
   e.preventDefault();
   token = $('#admin-pass').value;
   try {
-    const r = await (await fetch('/api/admin/login', {
+    const r = await (await fetch(apiUrl('/api/admin/login'), {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ password: token }),
     })).json();

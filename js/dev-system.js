@@ -1,9 +1,12 @@
 // Dashboard Operasi (/dev-system.html) — URL langsung sahaja, password admin sama seperti panel.
-import { CHAT_API_BASE } from './mcp-client.js';
+import { CHAT_API_BASE, timeoutSignal } from './mcp-client.js';
 
 const $ = s => document.querySelector(s);
 const KEY = 'bestariAdminPass';
 let token = sessionStorage.getItem(KEY) || '';
+const storedAdminBase = localStorage.getItem('adminApiBase');
+const API_BASE = storedAdminBase === 'local' ? '' : (storedAdminBase || CHAT_API_BASE).replace(/\/$/, '');
+const apiUrl = p => `${API_BASE}${p}`;
 
 const h = (t, a = {}, ...k) => {
   const e = document.createElement(t);
@@ -16,7 +19,7 @@ const listOrEmpty = (el, items, make, emptyText) =>
   el.replaceChildren(...(items.length ? items.map(make) : [h('p', { className: 'empty' }, emptyText)]));
 
 async function api(path) {
-  const r = await fetch(path, { headers: { 'X-Admin-Token': token } });
+  const r = await fetch(apiUrl(path), { headers: { 'X-Admin-Token': token } });
   const data = await r.json().catch(() => ({}));
   if (r.status === 401) throw new Error('Sesi tamat — masukkan password semula.');
   if (!r.ok) throw new Error(data.error || `Ralat ${r.status}`);
@@ -25,7 +28,7 @@ async function api(path) {
 async function workerStats() {
   if (!CHAT_API_BASE) return null;
   try {
-    const r = await fetch(`${CHAT_API_BASE}/api/stats`, { signal: AbortSignal.timeout(5000) });
+    const r = await fetch(`${CHAT_API_BASE}/api/stats`, { signal: timeoutSignal(5000) });
     return r.ok ? await r.json() : null;
   } catch { return null; }
 }
@@ -105,7 +108,7 @@ $('#login-form').addEventListener('submit', async e => {
   e.preventDefault();
   token = $('#admin-pass').value;
   try {
-    const r = await (await fetch('/api/admin/login', {
+    const r = await (await fetch(apiUrl('/api/admin/login'), {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ password: token }),
     })).json();

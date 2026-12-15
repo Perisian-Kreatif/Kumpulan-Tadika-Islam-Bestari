@@ -26,11 +26,15 @@ export async function ping() {
   catch { return false; }
 }
 export async function apiGet(path, fallback) {
-  try {
-    const r = await fetch(`${MCP_BASE}${path}`, { signal: timeoutSignal(3000) });
-    if (!r.ok) throw new Error(r.status);
-    return await r.json();
-  } catch { return fallback; }
+  const bases = [...new Set([CHAT_API_BASE, MCP_BASE].filter(Boolean))]; // Worker (D1) dahulu, tempatan sandaran
+  for (const base of bases) {
+    try {
+      const r = await fetch(`${base}${path}`, { signal: timeoutSignal(4000) });
+      if (!r.ok) throw new Error(r.status);
+      return await r.json();
+    } catch { /* cuba asas seterusnya */ }
+  }
+  return fallback;
 }
 // Static Repo API (pilihan): set localStorage 'staticApiBase' ke URL folder repo statik.
 export const STATIC_API_BASE = (localStorage.getItem('staticApiBase') || '').replace(/\/$/, '');
@@ -84,11 +88,18 @@ export async function getStats() {
   return apiGet('/api/stats', null);
 }
 export async function apiPost(path, body) {
-  const r = await fetch(`${MCP_BASE}${path}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body), signal: timeoutSignal(6000),
-  });
-  const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(data.error || data.message || `Ralat ${r.status}`);
-  return data;
+  const bases = [...new Set([CHAT_API_BASE, MCP_BASE].filter(Boolean))];
+  let lastErr = null;
+  for (const base of bases) {
+    try {
+      const r = await fetch(`${base}${path}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body), signal: timeoutSignal(8000),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.error || data.message || `Ralat ${r.status}`);
+      return data;
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr || new Error('Ralat rangkaian');
 }

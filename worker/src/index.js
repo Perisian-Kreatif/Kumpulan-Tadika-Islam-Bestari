@@ -39,6 +39,22 @@ async function ensureSchema(env) {
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS feedback(id INTEGER PRIMARY KEY AUTOINCREMENT,
     rating TEXT, question TEXT, answer TEXT, country TEXT,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP)`).run();
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS enquiries(id INTEGER PRIMARY KEY AUTOINCREMENT, parent TEXT,
+    phone TEXT, age TEXT, branch TEXT, note TEXT, status TEXT DEFAULT 'baru', created_at TEXT DEFAULT CURRENT_TIMESTAMP)`).run();
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS reviews(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT,
+    branch TEXT, rating INTEGER, text TEXT, status TEXT DEFAULT 'pending', created_at TEXT DEFAULT CURRENT_TIMESTAMP)`).run();
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS bulletins(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT,
+    body TEXT, audience TEXT DEFAULT 'umum', pinned INTEGER DEFAULT 0, template TEXT DEFAULT '',
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP)`).run();
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT,
+    event_date TEXT, time_text TEXT, branch TEXT, audience TEXT, description TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)`).run();
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS jobs(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT,
+    branch TEXT, employment_type TEXT, description TEXT, closing_date TEXT, active INTEGER DEFAULT 1, created_at TEXT DEFAULT CURRENT_TIMESTAMP)`).run();
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS programs(id TEXT PRIMARY KEY, title TEXT, age TEXT, color TEXT, points TEXT)`).run();
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS qa_dynamic(id INTEGER PRIMARY KEY AUTOINCREMENT, question TEXT,
+    keywords TEXT, answer TEXT, category TEXT DEFAULT '', active INTEGER DEFAULT 1, created_at TEXT DEFAULT CURRENT_TIMESTAMP)`).run();
+  const chatCols = (await env.DB.prepare(`PRAGMA table_info(chat_logs)`).all()).results || [];
+  if (!chatCols.some(c => c.name === "intent")) await env.DB.prepare(`ALTER TABLE chat_logs ADD COLUMN intent TEXT DEFAULT ''`).run();
   schemaReady = true;
   return true;
 }
@@ -191,6 +207,249 @@ async function handleFeedback(request, env, origin, ctx) {
   return json({ ok: true }, 200, origin);
 }
 
+// ---- API awam & admin di D1 (sumber utama production; Sheets kekal sebagai cermin laporan) ----
+const loginFails = {};
+const rowsOf = async (env, sql, ...bind) => (await env.DB.prepare(sql).bind(...bind).all()).results || [];
+const firstOf = async (env, sql, ...bind) => (await env.DB.prepare(sql).bind(...bind).first()) || {};
+async function seedPrograms(env) {
+  if ((await firstOf(env, `SELECT COUNT(*) AS n FROM programs`)).n) return;
+  const d = await fetchJson(env.BESTARI_DATA_URL || `${PAGES_BASE}/data/branches.json`);
+  for (const p of d?.programs || []) {
+    await env.DB.prepare(`INSERT OR IGNORE INTO programs VALUES (?,?,?,?,?)`)
+      .bind(p.id, p.title, p.age, p.color, JSON.stringify(p.points || [])).run().catch(() => {});
+  }
+}
+async function handlePublic(request, env, origin, url, ctx) {
+  const p = url.pathname;
+  const dataUrl = env.BESTARI_DATA_URL || `${PAGES_BASE}/data/branches.json`;
+  const todayMY = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kuala_Lumpur" });
+  if (request.method === "GET" && p === "/api/content") {
+    const d = await fetchJson(dataUrl);
+    return json({ branches: d?.branches || [], programs: d?.programs || [], quotes: d?.quotes || [], activities: d?.activities || [] }, 200, origin);
+  }
+  if (request.method === "GET" && p === "/api/branches") {
+    const d = await fetchJson(dataUrl);
+    return json(d?.branches || [], 200, origin);
+  }
+  if (request.method === "GET" && p === "/api/grade") {
+    await ensureSchema(env);
+    const checks = [];
+    const add = (name, ok, detail, w) => checks.push({ category: "Sistem", name, ok: !!ok, detail, weight: w });
+    add("Model AI dikonfigurasi", !!env.NVIDIA_API_KEY, env.NVIDIA_MODEL || MODEL_DEFAULT, 20);
+    add("Password admin ditetapkan", !!env.ADMIN_PASSWORD, env.ADMIN_PASSWORD ? "secret Worker" : "jalankan wrangler secret put ADMIN_PASSWORD", 20);
+    add("Pangkalan data D1", !!env.DB, env.DB ? "bestari-traffic" : "binding DB tiada", 20);
+    add("GAS monitor laporan", !!env.MONITOR_GAS_URL, env.MONITOR_GAS_URL ? "aktif" : "belum diset (MONITOR_GAS_URL)", 10);
+    const d = await fetchJson(dataUrl);
+    add("Data cawangan/program", !!d?.branches?.length, `${d?.branches?.length || 0} cawangan`, 15);
+    add("Utils trafik", true, "GET /api/stats", 5);
+    const score = Math.round(100 * checks.filter(c => c.ok).reduce((s, c) => s + c.weight, 0) / checks.reduce((s, c) => s + c.weight, 0));
+    const grade = score >= 90 ? "A" : score >= 75 ? "B" : score >= 60 ? "C" : score >= 45 ? "D" : score >= 30 ? "E" : "F";
+    return json({ score, grade, checks }, 200, origin);
+  }
+  if (request.method === "GET" && p === "/api/events") {
+    await ensureSchema(env);
+    const rows = await rowsOf(env, `SELECT * FROM events WHERE event_date='' OR event_date>=? ORDER BY event_date='' , event_date, id DESC LIMIT 12`, todayMY);
+    if (rows.length) return json(rows, 200, origin);
+    const s = await fetchJson(env.BESTARI_EVENTS_URL || `${PAGES_BASE}/static-api/events.json`);
+    return json(Array.isArray(s) ? s : s?.events || [], 200, origin);
+  }
+  if (request.method === "GET" && p === "/api/bulletins") {
+    await ensureSchema(env);
+    const aud = url.searchParams.get("audience") || "";
+    const rows = aud ? await rowsOf(env, `SELECT * FROM bulletins WHERE audience=? ORDER BY pinned DESC, id DESC LIMIT 20`, aud)
+      : await rowsOf(env, `SELECT * FROM bulletins ORDER BY pinned DESC, id DESC LIMIT 20`);
+    if (rows.length) return json(rows, 200, origin);
+    const s = await fetchJson(env.BESTARI_BULLETINS_URL || `${PAGES_BASE}/static-api/bulletins.json`);
+    return json(Array.isArray(s) ? s : s?.bulletins || [], 200, origin);
+  }
+  if (request.method === "GET" && p === "/api/jobs") {
+    await ensureSchema(env);
+    const rows = await rowsOf(env, `SELECT * FROM jobs WHERE active=1 AND (closing_date='' OR closing_date>=?) ORDER BY closing_date='', closing_date, id DESC`, todayMY);
+    if (rows.length) return json(rows, 200, origin);
+    const s = await fetchJson(env.BESTARI_JOBS_URL || `${PAGES_BASE}/static-api/jobs.json`);
+    return json(Array.isArray(s) ? s : s?.jobs || [], 200, origin);
+  }
+  if (request.method === "GET" && p === "/api/reviews") {
+    await ensureSchema(env);
+    return json(await rowsOf(env, `SELECT id,name,branch,rating,text,created_at FROM reviews WHERE status='approved' ORDER BY id DESC LIMIT 20`), 200, origin);
+  }
+  if (request.method === "POST" && (p === "/api/enquiry" || p === "/api/review")) {
+    if (!(await ensureSchema(env))) return json({ ok: false, error: "Pangkalan data belum dikonfigurasi." }, 503, origin);
+    let body = {}; try { body = await request.json(); } catch { return json({ ok: false, error: "JSON tidak sah" }, 400, origin); }
+    const country = request.cf?.country || "";
+    if (p === "/api/enquiry") {
+      const parent = String(body.parent || "").trim(), phone = String(body.phone || "").trim();
+      if (!parent || !phone) return json({ ok: false, error: "Nama dan no. telefon diperlukan." }, 400, origin);
+      const row = [parent.slice(0, 120), phone.slice(0, 30), String(body.age || "").slice(0, 40), String(body.branch || "").slice(0, 120), String(body.note || "").slice(0, 1000)];
+      const r = await env.DB.prepare(`INSERT INTO enquiries(parent,phone,age,branch,note) VALUES (?,?,?,?,?)`).bind(...row).run();
+      gasReport(env, ctx, "pendaftaran", { nama: row[0], telefon: row[1], umur_anak: row[2], cawangan: row[3], mesej: row[4], negara: country });
+      return json({ ok: true, id: r.meta?.last_row_id, message: "Pertanyaan diterima. Pihak cawangan akan menghubungi anda." }, 201, origin);
+    }
+    const name = String(body.name || "").trim(), text = String(body.text || "").trim();
+    if (!name || !text) return json({ ok: false, error: "Nama dan ulasan diperlukan." }, 400, origin);
+    let rating = parseInt(body.rating || 5, 10); if (!Number.isFinite(rating)) rating = 5; rating = Math.max(1, Math.min(5, rating));
+    const r = await env.DB.prepare(`INSERT INTO reviews(name,branch,rating,text) VALUES (?,?,?,?)`)
+      .bind(name.slice(0, 120), String(body.branch || "").slice(0, 120), rating, text.slice(0, 1000)).run();
+    gasReport(env, ctx, "ulasan", { nama: name.slice(0, 120), cawangan: String(body.branch || ""), rating, ulasan: text.slice(0, 1000), negara: country });
+    return json({ ok: true, id: r.meta?.last_row_id, message: "Terima kasih! Ulasan anda menunggu kelulusan pengurusan." }, 201, origin);
+  }
+  return null;
+}
+
+async function handleAdmin(request, env, ctx, origin, url) {
+  const p = url.pathname;
+  if (p === "/api/admin/login" && request.method === "POST") {
+    if (!env.ADMIN_PASSWORD) return json({ ok: false, error: "Password admin belum ditetapkan pada Worker (wrangler secret put ADMIN_PASSWORD)." }, 503, origin);
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    const now = Date.now();
+    const fails = (loginFails[ip] || []).filter(t => now - t < 300000);
+    loginFails[ip] = fails;
+    if (fails.length >= 5) return json({ ok: false, error: "Terlalu banyak percubaan log masuk. Cuba lagi dalam 5 minit." }, 429, origin);
+    let body = {}; try { body = await request.json(); } catch {}
+    const ok = String(body.password || "") === env.ADMIN_PASSWORD;
+    if (ok) delete loginFails[ip]; else fails.push(now);
+    return json({ ok, error: ok ? null : "password tidak betul" }, ok ? 200 : 401, origin);
+  }
+  if (!env.ADMIN_PASSWORD) return json({ ok: false, error: "Password admin belum ditetapkan pada Worker." }, 503, origin);
+  if (request.headers.get("X-Admin-Token") !== env.ADMIN_PASSWORD) return json({ error: "token admin tidak sah" }, 401, origin);
+  await ensureSchema(env);
+  await seedPrograms(env);
+  let body = {};
+  if (request.method === "POST") { try { body = await request.json(); } catch { return json({ error: "JSON tidak sah" }, 400, origin); } }
+  const todayCond = `date(created_at,'+8 hours') = date('now','+8 hours')`;
+  if (p === "/api/admin/status" && request.method === "GET") {
+    const cnt = async sql => (await firstOf(env, sql)).n || 0;
+    const uniq = `COUNT(DISTINCT COALESCE(NULLIF(visitor_id,''), ip_hash))`;
+    const data = {
+      ok: true, uptime_seconds: 0, gas_configured: !!env.MONITOR_GAS_URL, db_size_kb: 0,
+      counts: {
+        enquiries: await cnt(`SELECT COUNT(*) AS n FROM enquiries`),
+        enquiries_new: await cnt(`SELECT COUNT(*) AS n FROM enquiries WHERE status='baru'`),
+        reviews_pending: await cnt(`SELECT COUNT(*) AS n FROM reviews WHERE status='pending'`),
+        reviews_approved: await cnt(`SELECT COUNT(*) AS n FROM reviews WHERE status='approved'`),
+        reviews_low: await cnt(`SELECT COUNT(*) AS n FROM reviews WHERE rating<=2`),
+        chat: await cnt(`SELECT COUNT(*) AS n FROM chat_logs`),
+        chat_unanswered: await cnt(`SELECT COUNT(*) AS n FROM chat_logs WHERE intent='fallback'`),
+        errors: 0, qa_dynamic: await cnt(`SELECT COUNT(*) AS n FROM qa_dynamic`),
+        visits_total: await cnt(`SELECT COUNT(*) AS n FROM visits`),
+        visits_today: await cnt(`SELECT COUNT(*) AS n FROM visits WHERE ${todayCond}`),
+        events: await cnt(`SELECT COUNT(*) AS n FROM events`), bulletins: await cnt(`SELECT COUNT(*) AS n FROM bulletins`),
+        jobs: await cnt(`SELECT COUNT(*) AS n FROM jobs`), programs: await cnt(`SELECT COUNT(*) AS n FROM programs`),
+      },
+      enquiries: await rowsOf(env, `SELECT * FROM enquiries ORDER BY id DESC LIMIT 10`),
+      pending_reviews: await rowsOf(env, `SELECT * FROM reviews WHERE status='pending' ORDER BY id DESC LIMIT 10`),
+      reviews_low: await rowsOf(env, `SELECT * FROM reviews WHERE rating<=2 ORDER BY id DESC LIMIT 10`),
+      errors: [],
+      chat_recent: await rowsOf(env, `SELECT question AS message, intent, created_at FROM chat_logs ORDER BY id DESC LIMIT 10`),
+      chat_unanswered: await rowsOf(env, `SELECT question AS message, intent, created_at FROM chat_logs WHERE intent='fallback' ORDER BY id DESC LIMIT 10`),
+      events: await rowsOf(env, `SELECT * FROM events ORDER BY event_date DESC LIMIT 10`),
+      bulletins: await rowsOf(env, `SELECT * FROM bulletins ORDER BY id DESC LIMIT 10`),
+      jobs: await rowsOf(env, `SELECT * FROM jobs ORDER BY id DESC LIMIT 10`),
+      programs: await rowsOf(env, `SELECT * FROM programs ORDER BY title`),
+      visits_unique_today: await cnt(`SELECT ${uniq} AS n FROM visits WHERE ${todayCond}`),
+      visits_unique_total: await cnt(`SELECT ${uniq} AS n FROM visits`),
+    };
+    return json(data, 200, origin);
+  }
+  if (p === "/api/admin/devinfo" && request.method === "GET") {
+    const tables = {};
+    for (const t of ["visits", "chat_logs", "feedback", "enquiries", "reviews", "bulletins", "events", "jobs", "programs", "qa_dynamic"]) {
+      tables[t] = await cntFor(env, t);
+    }
+    async function cntFor(e, t) { return (await firstOf(e, `SELECT COUNT(*) AS n FROM ${t}`)).n || 0; }
+    return json({ ok: true,
+      system: { platform: "Cloudflare Workers", python: "—", pid: 0, uptime_seconds: 0, root: "bestari-chatbot.bestari-perisian-2027.workers.dev" },
+      env: { ADMIN_PASSWORD: !!env.ADMIN_PASSWORD, NVIDIA_API_KEY: !!env.NVIDIA_API_KEY, MONITOR_GAS_URL: !!env.MONITOR_GAS_URL, MONITOR_GAS_SECRET: !!env.MONITOR_GAS_SECRET, MAIN_GAS_URL: !!env.MAIN_GAS_URL },
+      database: { tables, size_kb: 0, log_kb: 0 },
+      git: { branch: "cloudflare", head: "worker", remote: "workers.dev", dirty: 0 } }, 200, origin);
+  }
+  if (request.method !== "POST") return json({ error: "not found" }, 404, origin);
+  if (p === "/api/admin/review") {
+    if (!["approve", "reject"].includes(body.action) || !body.id) return json({ error: "id/action tidak sah" }, 400, origin);
+    await env.DB.prepare(`UPDATE reviews SET status=? WHERE id=?`).bind(body.action === "approve" ? "approved" : "rejected", Number(body.id)).run();
+    return json({ ok: true }, 200, origin);
+  }
+  if (p === "/api/admin/enquiry") {
+    if (!body.id) return json({ error: "id diperlukan" }, 400, origin);
+    await env.DB.prepare(`UPDATE enquiries SET status=? WHERE id=?`).bind(String(body.status || "dihubungi").slice(0, 40), Number(body.id)).run();
+    return json({ ok: true }, 200, origin);
+  }
+  if (p === "/api/admin/qa") {
+    const q = String(body.question || "").trim(), a = String(body.answer || "").trim();
+    if (!q || !a) return json({ error: "soalan & jawapan diperlukan" }, 400, origin);
+    const r = await env.DB.prepare(`INSERT INTO qa_dynamic(question,keywords,answer,category) VALUES (?,?,?,?)`)
+      .bind(q.slice(0, 300), String(body.keywords || "").slice(0, 300), a.slice(0, 2000), String(body.category || "").slice(0, 80)).run();
+    gasReport(env, ctx, "soalan", { soalan: q, kata_kunci: String(body.keywords || ""), jawapan: a, kategori: String(body.category || "") });
+    return json({ ok: true, id: r.meta?.last_row_id }, 201, origin);
+  }
+  if (p === "/api/admin/event") {
+    const t = String(body.title || "").trim(); if (!t) return json({ error: "tajuk diperlukan" }, 400, origin);
+    const row = [t.slice(0, 200), String(body.date || "").slice(0, 10), String(body.time || "").slice(0, 60), String(body.branch || "").slice(0, 120), String(body.audience || "umum").slice(0, 40), String(body.description || "").slice(0, 1000)];
+    const r = await env.DB.prepare(`INSERT INTO events(title,event_date,time_text,branch,audience,description) VALUES (?,?,?,?,?,?)`).bind(...row).run();
+    gasReport(env, ctx, "event", { tajuk: row[0], tarikh: row[1], masa: row[2], cawangan: row[3], audien: row[4], keterangan: row[5] });
+    return json({ ok: true, id: r.meta?.last_row_id }, 201, origin);
+  }
+  if (p === "/api/admin/bulletin") {
+    const t = String(body.title || "").trim(); if (!t) return json({ error: "tajuk diperlukan" }, 400, origin);
+    const pinned = body.pinned ? 1 : 0;
+    const audience = String(body.audience || "umum").slice(0, 40);
+    let template = String(body.template || "").trim().toLowerCase();
+    if (!["penting", "umum", "ibu_bapa", "guru", "event"].includes(template)) template = pinned ? "penting" : audience === "guru" ? "guru" : audience === "ibu_bapa" ? "ibu_bapa" : "umum";
+    const row = [t.slice(0, 200), String(body.body || "").slice(0, 2000), audience, pinned, template];
+    const r = await env.DB.prepare(`INSERT INTO bulletins(title,body,audience,pinned,template) VALUES (?,?,?,?,?)`).bind(...row).run();
+    gasReport(env, ctx, "buletin", { tajuk: row[0], isi: row[1], audien: row[2], penting: row[3], template: row[4] });
+    return json({ ok: true, id: r.meta?.last_row_id }, 201, origin);
+  }
+  if (p === "/api/admin/job") {
+    const t = String(body.title || "").trim(); if (!t) return json({ error: "tajuk jawatan diperlukan" }, 400, origin);
+    const row = [t.slice(0, 200), String(body.branch || "").slice(0, 120), String(body.type || "").slice(0, 80), String(body.description || "").slice(0, 2000), String(body.closing_date || "").slice(0, 10)];
+    const r = await env.DB.prepare(`INSERT INTO jobs(title,branch,employment_type,description,closing_date) VALUES (?,?,?,?,?)`).bind(...row).run();
+    gasReport(env, ctx, "jawatan", { jawatan: row[0], cawangan: row[1], jenis: row[2], keterangan: row[3], tarikh_tutup: row[4] });
+    return json({ ok: true, id: r.meta?.last_row_id }, 201, origin);
+  }
+  if (p === "/api/admin/program") {
+    const title = String(body.title || "").trim(); if (!title) return json({ error: "tajuk program diperlukan" }, 400, origin);
+    const pid = (String(body.id || "").trim().toLowerCase() || title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")).slice(0, 60);
+    const points = String(body.points || "").split(/[\r\n]+/).map(x => x.trim()).filter(Boolean).slice(0, 12);
+    await env.DB.prepare(`INSERT OR REPLACE INTO programs VALUES (?,?,?,?,?)`)
+      .bind(pid, title.slice(0, 200), String(body.age || "").slice(0, 80), String(body.color || "blue").slice(0, 20), JSON.stringify(points)).run();
+    gasReport(env, ctx, "program", { id: pid, tajuk: title, umur: String(body.age || ""), warna: String(body.color || "blue"), points });
+    return json({ ok: true, id: pid }, 201, origin);
+  }
+  if (p === "/api/admin/delete") {
+    const deletable = ["events", "bulletins", "jobs", "reviews", "qa_dynamic", "programs", "enquiries"];
+    if (!deletable.includes(body.table) || body.id === undefined || body.id === "") return json({ error: "table/id tidak sah" }, 400, origin);
+    const val = /^\d+$/.test(String(body.id)) ? Number(body.id) : String(body.id);
+    await env.DB.prepare(`DELETE FROM ${body.table} WHERE id=?`).bind(val).run();
+    return json({ ok: true }, 200, origin);
+  }
+  if (p === "/api/admin/gas-pull" || p === "/api/admin/gas-pull-data") {
+    if (!env.MAIN_GAS_URL) return json({ ok: false, error: "MAIN_GAS_URL belum ditetapkan pada Worker (wrangler secret put MAIN_GAS_URL)." }, 400, origin);
+    const action = p.endsWith("gas-pull") ? "soalan" : "data";
+    const sep = env.MAIN_GAS_URL.includes("?") ? "&" : "?";
+    const data = await fetchJson(`${env.MAIN_GAS_URL}${sep}action=${action}${env.MAIN_GAS_SECRET ? "&secret=" + env.MAIN_GAS_SECRET : ""}`);
+    if (!data) return json({ ok: false, error: "Gagal menarik data dari GAS utama." }, 400, origin);
+    if (action === "soalan") {
+      const items = data.soalan || [];
+      await env.DB.prepare(`DELETE FROM qa_dynamic`).run();
+      for (const it of items) await env.DB.prepare(`INSERT INTO qa_dynamic(question,keywords,answer,category,active) VALUES (?,?,?,?,?)`)
+        .bind(String(it.soalan || "").slice(0, 300), String(it.kata_kunci || "").slice(0, 300), String(it.jawapan || "").slice(0, 2000), String(it.kategori || "").slice(0, 80), "1").run();
+      return json({ ok: true, soalan: items.length }, 200, origin);
+    }
+    await env.DB.prepare(`DELETE FROM events`).run();
+    for (const e of data.events || []) await env.DB.prepare(`INSERT INTO events(title,event_date,time_text,branch,audience,description) VALUES (?,?,?,?,?,?)`)
+      .bind(String(e.tajuk || "").slice(0, 200), String(e.tarikh || "").slice(0, 10), String(e.masa || "").slice(0, 60), String(e.cawangan || "").slice(0, 120), String(e.audien || "umum").slice(0, 40), String(e.keterangan || "").slice(0, 1000)).run();
+    await env.DB.prepare(`DELETE FROM bulletins`).run();
+    for (const b of data.bulletins || []) await env.DB.prepare(`INSERT INTO bulletins(title,body,audience,pinned,template) VALUES (?,?,?,?,?)`)
+      .bind(String(b.tajuk || "").slice(0, 200), String(b.isi || "").slice(0, 2000), String(b.audien || "umum").slice(0, 40), ["1", "true", "ya"].includes(String(b.penting)) ? 1 : 0, String(b.template || "").slice(0, 20)).run();
+    await env.DB.prepare(`DELETE FROM jobs`).run();
+    for (const j of data.jobs || []) await env.DB.prepare(`INSERT INTO jobs(title,branch,employment_type,description,closing_date,active) VALUES (?,?,?,?,?,?)`)
+      .bind(String(j.jawatan || "").slice(0, 200), String(j.cawangan || "").slice(0, 120), String(j.jenis || "").slice(0, 80), String(j.keterangan || "").slice(0, 2000), String(j.tarikh_tutup || "").slice(0, 10), 1).run();
+    return json({ ok: true, counts: { events: (data.events || []).length, bulletins: (data.bulletins || []).length, jobs: (data.jobs || []).length } }, 200, origin);
+  }
+  return json({ error: "not found" }, 404, origin);
+}
+
 export default {
   async fetch(request, env, ctx) {
     const origin = env.ALLOWED_ORIGIN || "*";
@@ -210,6 +469,11 @@ export default {
     if (request.method === "GET" && url.pathname === "/api/stats") {
       return handleStats(env, origin);
     }
+    if (url.pathname.startsWith("/api/admin/")) {
+      return handleAdmin(request, env, ctx, origin, url);
+    }
+    const pub = await handlePublic(request, env, origin, url, ctx);
+    if (pub) return pub;
     if (request.method !== "POST" || !["/api/chat", "/chat"].includes(url.pathname)) {
       return json({ error: "not found" }, 404, origin);
     }
@@ -265,8 +529,8 @@ export default {
         if (reply) {
           if (await ensureSchema(env)) {
             const country = request.cf?.country || "";
-            await env.DB.prepare(`INSERT INTO chat_logs(question,answer,model,has_image,country) VALUES (?,?,?,?,?)`)
-              .bind(message.slice(0, 500), reply.slice(0, 2000), model, imageUrl ? 1 : 0, country).run().catch(() => {});
+            await env.DB.prepare(`INSERT INTO chat_logs(question,answer,model,has_image,country,intent) VALUES (?,?,?,?,?,?)`)
+              .bind(message.slice(0, 500), reply.slice(0, 2000), model, imageUrl ? 1 : 0, country, "ai").run().catch(() => {});
             gasReport(env, ctx, "chat", { question: message.slice(0, 500), answer: reply.slice(0, 2000), model, has_image: !!imageUrl, country });
           }
           return json({ reply, intent: "ai", model, suggestions: SUGGESTIONS }, 200, origin);
