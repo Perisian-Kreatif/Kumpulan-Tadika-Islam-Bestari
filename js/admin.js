@@ -239,9 +239,9 @@ $('#user-form')?.addEventListener('submit', async e => {
   } catch (err) { $('#user-msg').textContent = err.message; }
 });
 
-// Google Sign-In (GIS) — hanya dipapar jika GOOGLE_CLIENT_ID dikonfigurasi
+// Google Sign-In (GIS) — butang standard kami sendiri; klik mencetuskan prompt Google (atau mesej konfigurasi)
 {
-  let tries = 0;
+  let tries = 0, gisReady = false;
   const initGoogle = () => {
     if (!GOOGLE_CLIENT_ID) return;
     if (!window.google?.accounts?.id) { if (++tries < 20) setTimeout(initGoogle, 300); return; }
@@ -262,9 +262,23 @@ $('#user-form')?.addEventListener('submit', async e => {
         } catch (err) { $('#login-msg').textContent = err.message; }
       },
     });
-    window.google.accounts.id.renderButton($('#google-signin'), { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill' });
+    gisReady = true;
   };
   initGoogle();
+  $('#google-btn')?.addEventListener('click', () => {
+    if (!GOOGLE_CLIENT_ID) {
+      $('#login-msg').textContent = 'Google Sign-In belum dikonfigurasi — cipta Web Client ID di Google Cloud Console (origin: https://perisian-kreatif.github.io dan http://localhost:6765), kemudian tetapkan sebagai GOOGLE_CLIENT_ID pada Worker.';
+      return;
+    }
+    if (!gisReady) { $('#login-msg').textContent = 'Memuatkan Google Sign-In… cuba lagi sebentar.'; return; }
+    window.google.accounts.id.prompt(n => {
+      if (n.isNotDisplayed() || n.isSkippedMoment()) {
+        const box = $('#google-signin'); box.innerHTML = '';
+        window.google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill' });
+        $('#login-msg').textContent = 'Pilih akaun Google anda pada butang rasmi di bawah.';
+      }
+    });
+  });
 }
 
 if (token || sessionToken) { showDash(); loadAll().then(loadUsers).catch(() => { sessionStorage.removeItem(KEY); sessionStorage.removeItem('bestariSessionToken'); token = ''; sessionToken = ''; showLogin('Sesi tamat — masukkan password semula.'); }); }
