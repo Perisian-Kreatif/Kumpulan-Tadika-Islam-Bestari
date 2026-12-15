@@ -25,39 +25,49 @@
 </head><body>
 <!--HEADER-->
 <main id="kandungan">
-<section><div class="wrap hero reveal">
+
+<section class="home-hero"><div class="wrap hero reveal">
   <div><h1>Bahasa Inggeris dan Pendidikan Islam</h1>
-  <p>Pusat pendidikan awal kanak-kanak Islam di Kuala Langat. Anak belajar, bermain dan membesar dengan akhlak yang baik.</p>
+  <p>Pusat pendidikan awal kanak-kanak Islam di Kuala Langat — anak belajar, bermain dan membesar dengan akhlak yang baik.</p>
   <a class="btn" href="cawangan.html">Cari cawangan</a> <a class="btn alt" href="hubungi.html">Tanya pendaftaran</a>
-  <div class="trust"><span>✅ Berdaftar dengan KPM (Tadika)</span><span>✅ Berdaftar dengan JKM (Taska)</span><span>📍 Kuala Langat, Selangor</span></div></div>
+  <p class="hint" style="margin-top:var(--sp-2)">Berdaftar dengan KPM (Tadika) &amp; JKM (Taska) · Kuala Langat, Selangor</p></div>
   <div class="quad" role="img" aria-label="Empat tunjang: Tadika, Taska, Dwibahasa, Pratahfiz">
     <div class="q1">Tadika</div><div class="q2">Dwibahasa</div><div class="q3">Taska</div><div class="q4">Pratahfiz</div></div>
 </div>
 <div class="wrap"><div class="stats reveal">
   <div class="stat"><b>1998</b>Sejak ditubuhkan</div>
-  <div class="stat"><b><span data-count id="stat-branches">5</span></b>Cawangan di Kuala Langat</div>
-  <div class="stat"><b><span data-count="2">0</span></b>Pendaftaran KPM &amp; JKM</div>
+  <div class="stat"><b><span data-count id="stat-branches">5</span></b>Cawangan</div>
+  <div class="stat"><b><span data-count="3">0</span></b>Program utama</div>
 </div></div></section>
 
 <section class="band"><div class="wrap">
-  <div class="head reveal"><h2>Terokai Bestari</h2><p>Setiap bahagian mempunyai halamannya sendiri — pilih untuk mengetahui lebih lanjut.</p></div>
-  <div class="grid reveal">
-    <article class="card"><h3>Tentang Kami</h3><p>Sejarah sejak 1998, falsafah dan pendaftaran KPM/JKM.</p><a class="btn sm" href="tentang.html">Tentang Bestari</a></article>
-    <article class="card"><h3>Cawangan</h3><p>Lima cawangan di sekitar Kuala Langat dan Banting.</p><a class="btn sm" href="cawangan.html">Lihat cawangan</a></article>
-    <article class="card"><h3>Program</h3><p>Taska, Tadika dan Pratahfiz — dwibahasa dengan asas Islam.</p><a class="btn sm" href="program.html">Lihat program</a></article>
-    <article class="card"><h3>Kemasukan</h3><p>Empat langkah mudah untuk mendaftar anak anda.</p><a class="btn sm alt" href="kemasukan.html">Langkah pendaftaran</a></article>
-    <article class="card"><h3>Papan Pengumuman</h3><p>Event semasa serta buletin dan hebahan terkini.</p><a class="btn sm" href="papan.html">Papan pengumuman</a></article>
-    <article class="card"><h3>Jawatan Kosong</h3><p>Sertai pasukan Bestari — jawatan terbuka terkini.</p><a class="btn sm" href="kerjaya.html">Lihat jawatan</a></article>
+  <div class="head reveal"><h2>Ringkasan hari ini</h2><p>Perkara penting sahaja — butiran penuh ada pada halaman setiap menu di atas.</p></div>
+  <div class="dash-grid">
+    <div class="dash-card reveal">
+      <h3>Terkini di Bestari</h3>
+      <div id="dash-event"><p class="empty">Memuatkan event terkini…</p></div>
+      <div id="dash-bulletins"><p class="empty">Memuatkan buletin terkini…</p></div>
+      <p><a href="papan.html"><b>Semua pengumuman →</b></a></p>
+    </div>
+    <div class="dash-card reveal">
+      <h3>Hari ini di rumah</h3>
+      <p class="hint" id="mcp-status"></p>
+      <h4 style="margin-top:var(--sp-2)">Kata semangat</h4>
+      <output id="quote" aria-live="polite"></output>
+      <button class="btn sm" id="more-quote">Kata lain</button>
+      <h4 style="margin-top:var(--sp-3)">Aktiviti bersama anak</h4>
+      <output id="activity" aria-live="polite"></output>
+      <button class="btn sm alt" id="more-activity">Aktiviti lain</button>
+    </div>
+  </div>
+  <div class="grid quick-grid reveal" style="margin-top:var(--sp-3)">
+    <a class="card tile" href="cawangan.html"><h3>Cawangan</h3><p>5 lokasi di sekitar Kuala Langat &amp; Banting</p></a>
+    <a class="card tile" href="program.html"><h3>Program</h3><p>Taska · Tadika · Pratahfiz</p></a>
+    <a class="card tile" href="kemasukan.html"><h3>Kemasukan</h3><p>4 langkah mendaftar anak anda</p></a>
+    <a class="card tile" href="kerjaya.html"><h3>Kerjaya</h3><p>Jawatan kosong terkini di Bestari</p></a>
   </div>
 </div></section>
 
-<section id="harian"><div class="wrap">
-  <div class="head reveal"><h2>Hari ini di rumah</h2><p id="mcp-status"></p></div>
-  <div class="daily reveal">
-    <div class="card"><h3>Kata semangat</h3><output id="quote" aria-live="polite"></output><button class="btn" id="more-quote">Kata lain</button></div>
-    <div class="card"><h3>Aktiviti bersama anak</h3><output id="activity" aria-live="polite"></output><button class="btn alt" id="more-activity">Aktiviti lain</button></div>
-  </div>
-</div></section>
 </main>
 <!--FOOTER-->
 <!--CHAT-->

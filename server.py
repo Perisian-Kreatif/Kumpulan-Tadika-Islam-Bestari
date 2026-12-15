@@ -121,8 +121,8 @@ class H(SimpleHTTPRequestHandler):
             return s._send(200, {"text": call("random_activity" if t == "activity" else "random_quote")})
         if p.startswith(("/gas/", "/partials/")) or os.path.basename(p) in BLOCKED_NAMES or p.lower().endswith(BLOCKED_SUFFIXES):
             return s._send(404, {"error": "not found"})
-        if p.endswith(".html"):  # suntik shell dikongsi (partials/header|footer|chat.html)
-            fp = os.path.normpath(os.path.join(ROOT, unquote(p).lstrip("/")))
+        if p.endswith(".html") or p == "/":  # suntik shell dikongsi (partials/header|footer|chat.html)
+            fp = os.path.normpath(os.path.join(ROOT, "index.html" if p == "/" else unquote(p).lstrip("/")))
             if fp.startswith(ROOT) and os.path.isfile(fp):
                 body = open(fp, encoding="utf-8").read()
                 for token, fn in (("<!--HEADER-->", "header.html"), ("<!--FOOTER-->", "footer.html"), ("<!--CHAT-->", "chat.html")):

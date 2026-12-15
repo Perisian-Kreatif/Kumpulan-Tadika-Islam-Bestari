@@ -16,6 +16,15 @@ function showToast(msg) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3600);
 }
 
+// --- reveal on scroll DAFTAR AWAL (sebelum fetch data) supaya hero tak lambat muncul
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const revealEls = document.querySelectorAll('.reveal');
+if (reduceMotion || !('IntersectionObserver' in window)) revealEls.forEach(el => el.classList.add('in'));
+else {
+  const rio = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); rio.unobserve(en.target); } }), { threshold: .12 });
+  revealEls.forEach(el => rio.observe(el));
+}
+
 // --- tarikh hari ini (Masihi + Hijri) & kaunter pengunjung
 (function today() {
   const now = new Date();
@@ -56,6 +65,9 @@ if ($('#events-list')) view.events($('#events-list'), await apiGet('/api/events'
 if ($('#jobs-list')) view.jobs($('#jobs-list'), await apiGet('/api/jobs', []));
 const loadBulletins = async aud => { const el = $('#bulletins-list'); if (el) view.bulletins(el, await apiGet('/api/bulletins' + (aud ? `?audience=${aud}` : ''), [])); };
 await loadBulletins('');
+// Dashboard laman utama: hanya event & buletin terkini (1 + 2)
+if ($('#dash-event')) view.events($('#dash-event'), (await apiGet('/api/events', [])).slice(0, 1));
+if ($('#dash-bulletins')) view.bulletins($('#dash-bulletins'), (await apiGet('/api/bulletins', [])).slice(0, 2));
 document.querySelectorAll('.aud-chip').forEach(c => c.addEventListener('click', () => {
   document.querySelectorAll('.aud-chip').forEach(x => x.setAttribute('aria-pressed', x === c));
   loadBulletins(c.dataset.aud);
@@ -117,16 +129,8 @@ document.addEventListener('click', e => {
   if (jobBtn) { sessionStorage.setItem('bestariNote', `Saya ingin memohon jawatan: ${jobBtn.dataset.job}. `); location.href = 'hubungi.html'; }
 });
 
-// --- reveal on scroll, header shadow, nav aktif (hormati reduced-motion)
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const revealEls = document.querySelectorAll('.reveal');
-if (reduceMotion || !('IntersectionObserver' in window)) revealEls.forEach(el => el.classList.add('in'));
-else {
-  const rio = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); rio.unobserve(en.target); } }), { threshold: .12 });
-  revealEls.forEach(el => rio.observe(el));
-}
-
-addEventListener('scroll', () => $('#topbar').classList.toggle('scrolled', scrollY > 8), { passive: true });
+// --- header shadow (reveal telah didaftarkan awal di atas)
+addEventListener('scroll', () => $('#topbar')?.classList.toggle('scrolled', scrollY > 8), { passive: true });
 // Nav aktif ikut halaman semasa (tiada lagi pautan #)
 const currentPage = location.pathname.split('/').pop() || 'index.html';
 document.querySelectorAll('.nav a').forEach(a => {
