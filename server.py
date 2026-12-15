@@ -61,7 +61,8 @@ class H(SimpleHTTPRequestHandler):
         s.send_header("Content-Security-Policy",
             "default-src 'self'; style-src 'self' https://fonts.googleapis.com; "
             "font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; "
-            "connect-src 'self'; script-src 'self'; object-src 'none'; "
+            "connect-src 'self' https://bestari-chatbot.bestari-perisian-2027.workers.dev http://localhost:8787; "
+            "script-src 'self'; object-src 'none'; "
             "base-uri 'self'; frame-ancestors 'none'")
         p = urlparse(s.path).path
         s.send_header("Cache-Control", "public, max-age=3600" if p.startswith(("/css/", "/js/", "/assets/"))
