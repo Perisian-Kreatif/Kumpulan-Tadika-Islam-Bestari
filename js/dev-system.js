@@ -38,7 +38,7 @@ async function loadAll() {
   const [st, gr, wx] = await Promise.all([api('/api/admin/status'), api('/api/grade'), workerStats()]);
   const c = st.counts;
   $('#dashboard').hidden = false; $('#login-card').hidden = true;
-  $('#dev-updated').textContent = 'Terakhir disemak: ' + new Date().toLocaleString('ms-MY');
+  $('#dev-updated').textContent = 'Terakhir disemak: ' + new Date().toLocaleString('ms-MY').replace(/\bPTG\b/g, 'PM').replace(/\bPG\b/g, 'AM');
 
   // Pelawat sebenar (Worker/D1) — sandaran kiraan lokal jika Worker tidak dapat dihubungi
   $('#d-unique-today').textContent = wx ? wx.visitors_today : c.visits_today;

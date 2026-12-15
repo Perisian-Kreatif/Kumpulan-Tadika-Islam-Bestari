@@ -23,6 +23,7 @@ async function ask(text) {
 
 // Render Markdown ringkas AI (bold/italic/code/link/tajuk) dengan selamat — escape HTML dahulu.
 const formatChatText = text => text
+  .replace(/\bPTG\b/g, 'PM').replace(/\bPG\b/g, 'AM')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
   .replace(/^\|.*\|[ \t]*$/gm, line => /^\|[\s:|-]+\|$/.test(line) ? '' : line.replace(/^\||\|$/g, '').split('|').map(c => c.trim()).join(' · '))
   .replace(/`([^`]+)`/g, '<code>$1</code>')
@@ -42,7 +43,7 @@ const addMsg = (text, who = 'bot') => {
   if (who === 'bot' && text) bubble.innerHTML = formatChatText(text);
   else bubble.append(document.createTextNode(text));
   const time = document.createElement('div'); time.className = 'msg-time';
-  time.textContent = new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', hour12: true });
+  time.textContent = new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', hour12: true }).replace(/\bPTG\b/g, 'PM').replace(/\bPG\b/g, 'AM');
   bubble.append(time);
   if (who === 'bot' && text) {
     const fb = document.createElement('div'); fb.className = 'chat-feedback';

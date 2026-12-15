@@ -233,10 +233,11 @@ export default {
     if (isWeather) contextParts.push(await weatherContext(message));
     const context = contextParts.filter(Boolean).join("\n\n");
     const system = [
-      "Anda ialah Pembantu Bestari — pembantu AI mesra yang boleh menjawab APA-APA soalan tentang apa-apa topik, bukan terhad kepada Bestari sahaja. Jawab dalam Bahasa Melayu (atau bahasa pengguna) secara ringkas dan jelas. Akui tidak pasti jika tidak tahu; JANGAN mereka fakta.",
+      "Anda ialah Pembantu Bestari — pembantu AI mesra yang boleh menjawab APA-APA soalan tentang apa-apa topik, bukan terhad kepada Bestari sahaja. Jawab dalam Bahasa Melayu (atau bahasa pengguna) secara ringkas dan jelas. Akui tidak pasti jika tidak tahu; JANGAN mereka fakta. Nyatakan masa sentiasa dalam format 12 jam AM/PM (bukan PG/PTG).",
       "Gunakan KONTEKS di bawah HANYA apabila soalan berkaitan dengannya (Bestari/cuaca). Untuk soalan umum, jawab secara umum tanpa memaksa konteks Bestari. Jika maklumat Bestari tiada (contohnya yuran/telefon), arahkan ke borang Tanya Pendaftaran di laman. Jika soalan cuaca tetapi tiada data CUACA diberikan, katakan data cuaca tidak tersedia sekarang.",
       "Untuk pendaftaran Bestari: pilih cawangan, isi borang Tanya Pendaftaran, pihak cawangan akan menghubungi.",
       context ? "\nKONTEKS:\n" + context : "",
+      "\nMasa semasa (Asia/Kuala_Lumpur): " + new Date().toLocaleString("en-US", { timeZone: "Asia/Kuala_Lumpur", weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: true }),
     ].join("\n");
 
     const userContent = imageUrl
