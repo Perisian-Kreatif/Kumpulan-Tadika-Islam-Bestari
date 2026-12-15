@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ms"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hubungi &amp; Pendaftaran | Tadika dan Taska Islam Bestari</title>
+<meta name="description" content="Isi borang pertanyaan pendaftaran Tadika dan Taska Islam Bestari — cawangan akan menghubungi anda semula.">
+<meta name="theme-color" content="#0f4c75">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/chat.css">
+<link rel="icon" href="assets/logo-round.png"><link rel="manifest" href="manifest.webmanifest">
+</head><body>
+<!--HEADER-->
+<main id="kandungan">
+<section class="band" id="hubungi"><div class="wrap">
+  <div class="head reveal"><h1 class="page-title">Tanya pendaftaran</h1><p>Isi borang ini — pertanyaan dihantar terus ke pangkalan data Bestari dan pihak cawangan akan menghubungi anda.</p></div>
+  <form id="enquiry" class="reveal">
+    <label>Nama ibu atau bapa<input name="parent" autocomplete="name" required></label>
+    <label>No. telefon<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required></label>
+    <label>Umur anak<select name="age"><option>3 bulan – 4 tahun (Taska)</option><option>4 – 6 tahun (Tadika)</option></select></label>
+    <label>Cawangan pilihan<input name="branch" id="enq-branch" placeholder="Contoh: Taman Langat Murni"></label>
+    <label>Mesej<textarea name="note" rows="3"></textarea></label>
+    <p class="hint">Maklumat anda hanya digunakan untuk menguruskan pertanyaan pendaftaran ini.</p>
+    <button class="btn" type="submit" id="enq-btn">Hantar pertanyaan</button><p class="msg" id="enq-msg" role="status"></p>
+  </form>
+  <p class="reveal" style="margin-top:var(--sp-3)"><a href="kemasukan.html">Lihat langkah kemasukan</a> · <a href="soalan.html">Soalan lazim</a> · <a href="cawangan.html">Senarai cawangan</a></p>
+</div></section>
+</main>
+<!--FOOTER-->
+<!--CHAT-->
+<script type="module" src="js/app.js"></script>
+<script type="module" src="js/chatbot.js"></script>
+</body></html>

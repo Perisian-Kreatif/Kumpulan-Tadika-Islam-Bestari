@@ -36,11 +36,11 @@ const branches = fromApi?.branches?.length ? fromApi.branches : await db.all('br
 const programs = fromApi?.branches?.length ? fromApi.programs : await db.all('programs');
 if (fromApi?.branches?.length) for (const [s, list] of [['branches', branches], ['programs', programs]])
   for (const v of list) db.put(s, v).catch(() => {}); // cermin ke IndexedDB untuk mod luar talian
-view.programs($('#programs'), programs);
+if ($('#programs')) view.programs($('#programs'), programs);
 const sel = $('#review-branch');
-for (const b of branches) { const o = document.createElement('option'); o.textContent = b.name; o.value = b.name; sel.append(o); }
-$('#stat-branches').textContent = branches.length;
-view.timeline($('#timeline-list'), branches);
+if (sel) for (const b of branches) { const o = document.createElement('option'); o.textContent = b.name; o.value = b.name; sel.append(o); }
+if ($('#stat-branches')) $('#stat-branches').textContent = branches.length;
+if ($('#timeline-list')) view.timeline($('#timeline-list'), branches);
 
 let filter = 'semua';
 const draw = () => view.branches($('#branches'), branches, filter);
@@ -52,9 +52,9 @@ document.querySelectorAll('.chip[data-f]').forEach(c => c.addEventListener('clic
 }));
 
 // --- papan pengumuman: event, buletin (tapis audien), jawatan
-view.events($('#events-list'), await apiGet('/api/events', []));
-view.jobs($('#jobs-list'), await apiGet('/api/jobs', []));
-const loadBulletins = async aud => view.bulletins($('#bulletins-list'), await apiGet('/api/bulletins' + (aud ? `?audience=${aud}` : ''), []));
+if ($('#events-list')) view.events($('#events-list'), await apiGet('/api/events', []));
+if ($('#jobs-list')) view.jobs($('#jobs-list'), await apiGet('/api/jobs', []));
+const loadBulletins = async aud => { const el = $('#bulletins-list'); if (el) view.bulletins(el, await apiGet('/api/bulletins' + (aud ? `?audience=${aud}` : ''), [])); };
 await loadBulletins('');
 document.querySelectorAll('.aud-chip').forEach(c => c.addEventListener('click', () => {
   document.querySelectorAll('.aud-chip').forEach(x => x.setAttribute('aria-pressed', x === c));
@@ -62,8 +62,9 @@ document.querySelectorAll('.aud-chip').forEach(c => c.addEventListener('click', 
 }));
 
 // --- ulasan ibu bapa
-view.reviews($('#reviews-list'), await apiGet('/api/reviews', []));
-$('#review-form').addEventListener('submit', async e => {
+if ($('#reviews-list')) view.reviews($('#reviews-list'), await apiGet('/api/reviews', []));
+const reviewFormEl = $('#review-form');
+if (reviewFormEl) reviewFormEl.addEventListener('submit', async e => {
   e.preventDefault();
   const f = Object.fromEntries(new FormData(e.target));
   try {
@@ -76,13 +77,16 @@ $('#review-form').addEventListener('submit', async e => {
 // --- kata semangat & aktiviti harian
 const fill = async (kind, out, list) => out.textContent = await random(kind, list);
 const q = $('#quote'), a = $('#activity');
-fill('quote', q, data.quotes); fill('activity', a, data.activities);
-$('#more-quote').onclick = () => fill('quote', q, data.quotes);
-$('#more-activity').onclick = () => fill('activity', a, data.activities);
-ping().then(ok => $('#mcp-status').textContent = ok ? `Disambung ke server (${MCP_BASE})` : 'Mod luar talian: guna data tempatan');
+if (q && a) {
+  fill('quote', q, data.quotes); fill('activity', a, data.activities);
+  $('#more-quote').onclick = () => fill('quote', q, data.quotes);
+  $('#more-activity').onclick = () => fill('activity', a, data.activities);
+  ping().then(ok => { const st = $('#mcp-status'); if (st) st.textContent = ok ? `Disambung ke server (${MCP_BASE})` : 'Mod luar talian: guna data tempatan'; });
+}
 
 // --- borang pendaftaran -> database pelayan (fallback IndexedDB jika luar talian)
-$('#enquiry').addEventListener('submit', async e => {
+const enquiryForm = $('#enquiry');
+if (enquiryForm) enquiryForm.addEventListener('submit', async e => {
   e.preventDefault();
   const form = e.target, btn = $('#enq-btn'), f = Object.fromEntries(new FormData(form));
   btn.disabled = true; const label = btn.textContent; btn.textContent = 'Menghantar…';
@@ -98,19 +102,19 @@ $('#enquiry').addEventListener('submit', async e => {
   } finally { btn.disabled = false; btn.textContent = label; }
 });
 
-// --- micro-interactions: pilih cawangan / mohon jawatan terus ke borang
+// --- prefill dari halaman Cawangan/Kerjaya (hubungi.html)
+if (enquiryForm) {
+  const preBranch = sessionStorage.getItem('bestariBranch');
+  if (preBranch) { $('#enq-branch').value = preBranch; sessionStorage.removeItem('bestariBranch'); showToast(`Cawangan pilihan: ${preBranch}`); }
+  const preNote = sessionStorage.getItem('bestariNote');
+  if (preNote) { document.querySelector('#enquiry textarea[name=note]').value = preNote; sessionStorage.removeItem('bestariNote'); }
+}
+
+// --- micro-interactions: pilih cawangan / mohon jawatan -> ke halaman Hubungi
 document.addEventListener('click', e => {
   const branchBtn = e.target.closest('[data-branch]'), jobBtn = e.target.closest('[data-job]');
-  const scrollToForm = field => {
-    $('#hubungi').scrollIntoView({ behavior: 'smooth' });
-    setTimeout(() => $(field)?.focus(), 450);
-  };
-  if (branchBtn) { $('#enq-branch').value = branchBtn.dataset.branch; scrollToForm('#enq-branch'); showToast(`Cawangan pilihan: ${branchBtn.dataset.branch}`); }
-  if (jobBtn) {
-    const note = document.querySelector('#enquiry textarea[name=note]');
-    note.value = `Saya ingin memohon jawatan: ${jobBtn.dataset.job}. `;
-    scrollToForm('#enquiry textarea[name=note]'); showToast(`Jawatan dipilih: ${jobBtn.dataset.job}`);
-  }
+  if (branchBtn) { sessionStorage.setItem('bestariBranch', branchBtn.dataset.branch); location.href = 'hubungi.html'; }
+  if (jobBtn) { sessionStorage.setItem('bestariNote', `Saya ingin memohon jawatan: ${jobBtn.dataset.job}. `); location.href = 'hubungi.html'; }
 });
 
 // --- reveal on scroll, header shadow, nav aktif (hormati reduced-motion)
@@ -123,13 +127,11 @@ else {
 }
 
 addEventListener('scroll', () => $('#topbar').classList.toggle('scrolled', scrollY > 8), { passive: true });
-const navLinks = [...document.querySelectorAll('.nav a')];
-if ('IntersectionObserver' in window) {
-  const nio = new IntersectionObserver(es => es.forEach(en => {
-    if (en.isIntersecting) navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id));
-  }), { rootMargin: '-35% 0px -55% 0px' });
-  document.querySelectorAll('main section[id]').forEach(s => nio.observe(s));
-}
+// Nav aktif ikut halaman semasa (tiada lagi pautan #)
+const currentPage = location.pathname.split('/').pop() || 'index.html';
+document.querySelectorAll('.nav a').forEach(a => {
+  if (a.getAttribute('href') === currentPage) { a.classList.add('active'); a.setAttribute('aria-current', 'page'); }
+});
 
 // --- kaunter statistik (count-up sekali apabila kelihatan)
 document.querySelectorAll('[data-count]').forEach(el => {
@@ -144,4 +146,4 @@ document.querySelectorAll('[data-count]').forEach(el => {
   }), { threshold: .4 }).observe(el);
 });
 
-$('#year').textContent = new Date().getFullYear();
+const yearEl = $('#year'); if (yearEl) yearEl.textContent = new Date().getFullYear();

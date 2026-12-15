@@ -119,8 +119,20 @@ class H(SimpleHTTPRequestHandler):
         if p == "/api/random":
             t = parse_qs(u.query).get("type", ["quote"])[0]
             return s._send(200, {"text": call("random_activity" if t == "activity" else "random_quote")})
-        if p.startswith("/gas/") or os.path.basename(p) in BLOCKED_NAMES or p.lower().endswith(BLOCKED_SUFFIXES):
+        if p.startswith(("/gas/", "/partials/")) or os.path.basename(p) in BLOCKED_NAMES or p.lower().endswith(BLOCKED_SUFFIXES):
             return s._send(404, {"error": "not found"})
+        if p.endswith(".html"):  # suntik shell dikongsi (partials/header|footer|chat.html)
+            fp = os.path.normpath(os.path.join(ROOT, unquote(p).lstrip("/")))
+            if fp.startswith(ROOT) and os.path.isfile(fp):
+                body = open(fp, encoding="utf-8").read()
+                for token, fn in (("<!--HEADER-->", "header.html"), ("<!--FOOTER-->", "footer.html"), ("<!--CHAT-->", "chat.html")):
+                    if token in body:
+                        body = body.replace(token, open(os.path.join(ROOT, "partials", fn), encoding="utf-8").read())
+                data = body.encode()
+                s.send_response(200)
+                s.send_header("Content-Type", "text/html; charset=utf-8")
+                s.send_header("Content-Length", str(len(data)))
+                s.end_headers(); s.wfile.write(data); return
         full = os.path.normpath(os.path.join(ROOT, unquote(p).lstrip("/"))) if p != "/" else ROOT
         if not full.startswith(ROOT): return s._send(404, {"error": "not found"})
         if os.path.isdir(full) and p != "/" and not os.path.exists(os.path.join(full, "index.html")):

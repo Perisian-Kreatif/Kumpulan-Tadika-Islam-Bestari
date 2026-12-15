@@ -4,10 +4,13 @@ Laman modular vanilla HTML/CSS/JS (Bahasa Melayu utama) + pelayan Python stdlib
 dengan database SQLite, chatbot tempatan, panel pantau/debug dan penyegerakan
 ke Google Apps Script (GAS) + Google Sheets.
 
-Bahagian laman: Tentang (timeline sejarah dari data cawangan) · Cawangan ·
-Program · Kemasukan (4 langkah) · Papan Pengumuman (event + buletin ibu
-bapa/guru) · Hari Ini · Jawatan Kosong · Ulasan Ibu Bapa · Soalan Lazim
-(FAQ + schema FAQPage) · Hubungi — semuanya dalam Bahasa Melayu utama.
+Satu HTML bagi setiap menu (tiada pautan `#` dalam navigasi): `index.html`
+(utama + Hari Ini) · `tentang.html` (timeline sejarah) · `cawangan.html` ·
+`program.html` · `kemasukan.html` · `papan.html` (event + buletin ibu
+bapa/guru) · `kerjaya.html` · `ulasan.html` · `soalan.html` (FAQ + schema
+FAQPage) · `hubungi.html`. Shell dikongsi disuntik pelayan daripada
+`partials/header.html`, `partials/footer.html` dan `partials/chat.html`
+— halaman mesti dilayan melalui pelayan (bukan dibuka sebagai fail terus).
 
 ## Jalankan
 
@@ -31,7 +34,7 @@ Panel hanya boleh dibuka melalui URL `/admin.html` dan memerlukan password ini.
 
 | Fail | Fungsi |
 |---|---|
-| `index.html`, `admin.html` | Laman utama & panel pantau (gate password) |
+| `index.html` + halaman setiap menu, `admin.html` | Laman utama, 9 halaman menu & panel pantau (gate password) |
 | `css/tokens|base|components|chat|admin.css` | Token (termasuk motion Astryx), gaya, chatbot, panel |
 | `js/app.js`, `render.js`, `db.js`, `mcp-client.js`, `chatbot.js`, `admin.js` | Frontend modular |
 | `server.py` | HTTP nipis: route + MCP + header keselamatan |

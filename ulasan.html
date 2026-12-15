@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ms"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kata Ibu Bapa | Tadika dan Taska Islam Bestari</title>
+<meta name="description" content="Ulasan ibu bapa tentang Tadika dan Taska Islam Bestari. Kongsi pengalaman anda — ulasan dipaparkan selepas kelulusan pengurusan.">
+<meta name="theme-color" content="#0f4c75">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/chat.css">
+<link rel="icon" href="assets/logo-round.png"><link rel="manifest" href="manifest.webmanifest">
+</head><body>
+<!--HEADER-->
+<main id="kandungan">
+<section class="band" id="ulasan"><div class="wrap">
+  <div class="head reveal"><h1 class="page-title">Kata ibu bapa</h1><p>Ulasan yang diluluskan oleh pengurusan dipaparkan di sini.</p></div>
+  <div class="grid reveal" id="reviews-list"><p class="empty">Belum ada ulasan diluluskan.</p></div>
+  <form id="review-form" class="reveal" style="margin-top:var(--sp-3)">
+    <label>Nama anda<input name="name" autocomplete="name" required></label>
+    <label>Cawangan<select name="branch" id="review-branch"><option value="">— Pilih cawangan —</option></select></label>
+    <label>Penilaian<select name="rating"><option value="5">★★★★★ (5)</option><option value="4">★★★★ (4)</option><option value="3">★★★ (3)</option><option value="2">★★ (2)</option><option value="1">★ (1)</option></select></label>
+    <label>Ulasan anda<textarea name="text" rows="3" required placeholder="Pengalaman anda menghantar anak ke Bestari…"></textarea></label>
+    <button class="btn" type="submit">Hantar ulasan</button><p class="msg" id="rev-msg" role="status"></p>
+  </form>
+</div></section>
+</main>
+<!--FOOTER-->
+<!--CHAT-->
+<script type="module" src="js/app.js"></script>
+<script type="module" src="js/chatbot.js"></script>
+</body></html>

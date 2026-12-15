@@ -11,8 +11,13 @@ def _cr(a, b):
     hi, lo = max(_lum(a), _lum(b)), min(_lum(a), _lum(b))
     return (hi+0.05)/(lo+0.05)
 
+def _read(name):
+    p = os.path.join(ROOT, name)
+    return open(p, encoding="utf-8").read() if os.path.exists(p) else ""
+
 def grade_report():
-    html = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    html = _read("index.html")
+    tentang, kemasukan, soalan = _read("tentang.html"), _read("kemasukan.html"), _read("soalan.html")
     br = content()["branches"]
     phones = sum(1 for b in br if b.get("phone"))
     pairs = [("#ffffff", "#17679c"), ("#ffffff", "#c2185b"), ("#ffffff", "#0f4c75"), ("#14324a", "#fbfdff")]
@@ -26,8 +31,9 @@ def grade_report():
         ("SEO", "OpenGraph / perkongsian", "og:title" in html, "Pratonton pautan sosial", 5),
         ("SEO", "Data berstruktur (schema.org)", "application/ld+json" in html, "ChildCare untuk carian tempatan", 10),
         ("SEO", "robots.txt", os.path.exists(os.path.join(ROOT, "robots.txt")), "Panduan enjin carian", 5),
-        ("Kandungan", "Tentang & timeline sejarah", 'id="tentang"' in html and 'id="timeline-list"' in html, "Bahagian Tentang + Kemasukan + FAQ", 5),
-        ("Kandungan", "Kemasukan & FAQ (schema)", 'id="kemasukan"' in html and 'id="soalan"' in html and "FAQPage" in html, "Langkah daftar + soalan lazim", 5),
+        ("Kandungan", "Tentang & timeline sejarah", 'id="tentang"' in tentang and 'id="timeline-list"' in tentang, "Halaman tentang.html", 5),
+        ("Kandungan", "Kemasukan & FAQ (schema)", 'id="kemasukan"' in kemasukan and 'id="soalan"' in soalan and "FAQPage" in soalan, "kemasukan.html + soalan.html", 5),
+        ("Kandungan", "Satu HTML setiap menu (tiada pautan #)", 'href="tentang.html"' in _read("partials/header.html"), "11 URL halaman berasingan", 5),
         ("Kepercayaan", "Telefon cawangan lengkap", phones == len(br), f"{phones}/{len(br)} cawangan ada telefon — isi data sebenar", 10),
         ("Keselamatan", "Fail sumber disekat", True, "Kod pelayan/DB tidak boleh dimuat turun", 10),
         ("Aksesibiliti", "Kontras teks AA (>=4.5:1)", all(_cr(a, b) >= 4.5 for a, b in pairs), "Pasangan warna utama laman", 10),

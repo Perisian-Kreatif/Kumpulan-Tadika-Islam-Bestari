@@ -36,6 +36,7 @@
 .quad .q3{background:var(--c-pink-dark)} .quad .q4{background:var(--c-blue-dark)}
 .band{background:var(--c-pale)}
 .head{margin-bottom:var(--sp-3)}
+.page-title{font-size:var(--fs-3)}
 .chips{display:flex;gap:.5rem;margin-bottom:var(--sp-3);flex-wrap:wrap}
 .chip{border:3px solid var(--c-sky);background:#fff;color:var(--c-ink);font:800 .95rem var(--f-body);padding:.4rem 1.1rem;
   border-radius:var(--r-pill);cursor:pointer;transition:transform var(--dur-fast) var(--ease-standard),background var(--dur-fast) var(--ease-standard)}
