@@ -90,7 +90,8 @@ function gasReport(env, ctx, kind, payload) {
   const body = JSON.stringify({ kind, secret: env.MONITOR_GAS_SECRET || "", payload });
   const p = fetch(env.MONITOR_GAS_URL, {
     method: "POST", headers: { "Content-Type": "application/json" }, body,
-  }).catch(() => {});
+  }).then(async r => { if (!r.ok) console.error("gasReport gagal:", kind, r.status, (await r.text()).slice(0, 200)); })
+    .catch(e => console.error("gasReport ralat:", kind, String(e).slice(0, 160)));
   if (ctx?.waitUntil) ctx.waitUntil(p);
 }
 
