@@ -9,8 +9,8 @@ a{color:var(--c-ink)}
 ::selection{background:var(--c-pale)}
 :focus-visible{outline:4px solid var(--c-pencil);outline-offset:3px}
 .wrap{max-width:var(--maxw);margin:0 auto;padding:0 var(--sp-2)}
-section{padding:var(--sp-5) 0}
-section[id]{scroll-margin-top:96px}
+main>section{padding:var(--sp-5) 0}
+main>section[id]{scroll-margin-top:96px}
 .sr{position:absolute;left:-9999px}
 .skip-link{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
 .skip-link:focus{position:fixed;left:var(--sp-2);top:var(--sp-2);width:auto;height:auto;z-index:50;
