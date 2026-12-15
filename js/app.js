@@ -1,11 +1,11 @@
 import * as db from './db.js';
 import * as view from './render.js';
-import { random, ping, MCP_BASE, apiGet, apiPost, loadEvents } from './mcp-client.js';
+import { random, ping, MCP_BASE, apiGet, apiPost, loadEvents, trackVisit, getStats } from './mcp-client.js';
 
 const $ = s => document.querySelector(s);
 
 // --- monitor: kira pengunjung + hantar ralat pelayar ke panel debug
-apiPost('/api/visit', { path: location.pathname }).catch(() => {});
+trackVisit(location.pathname).catch(() => {});
 addEventListener('error', e => apiPost('/api/log', { message: e.message, source: location.pathname }).catch(() => {}));
 addEventListener('unhandledrejection', e => apiPost('/api/log', { message: String(e.reason), source: location.pathname }).catch(() => {}));
 
@@ -32,7 +32,7 @@ else {
   let hj = ''; try { hj = new Intl.DateTimeFormat('ms-MY-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' }).format(now); } catch {}
   const dEl = $('#today-date'); if (dEl) dEl.textContent = `Kuala Langat — ${ms}${hj ? ' · ' + hj : ''}`;
 })();
-apiGet('/api/stats', null).then(s => {
+getStats().then(s => {
   if (!s) return;
   for (const [id, v] of [['#visitor-today', s.visitors_today], ['#visitor-total', s.visitors_total], ['#visitor-total-2', s.visitors_total]])
     if ($(id)) $(id).textContent = v.toLocaleString('ms-MY');

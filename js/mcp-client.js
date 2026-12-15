@@ -43,6 +43,41 @@ export async function loadEvents() {
   if (dyn.length) return dyn;
   return STATIC_API_BASE ? [] : fetchEventsJson('static-api/events.json'); // fallback repo ini sendiri
 }
+// Penjejakan trafik sebenar: beacon ke Worker (IP/lokasi edge Cloudflare, tapis bot di pelayan).
+// Sandaran: endpoint tempatan server.py bila Worker tidak dapat dihubungi.
+function visitorId() {
+  let id = null;
+  try {
+    id = localStorage.getItem('bestariVisitorId');
+    if (!id) {
+      id = (crypto.randomUUID ? crypto.randomUUID() : 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+      localStorage.setItem('bestariVisitorId', id);
+    }
+  } catch { /* storan disekat — pelayan guna hash IP harian */ }
+  return id || '';
+}
+export async function trackVisit(path) {
+  const body = JSON.stringify({ path, visitor_id: visitorId() });
+  const routes = [];
+  if (CHAT_API_BASE) routes.push(`${CHAT_API_BASE}/api/track`);
+  routes.push(`${MCP_BASE}/api/visit`);
+  for (const url of [...new Set(routes)]) {
+    try {
+      const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: timeoutSignal(4000) });
+      if (r.ok) return await r.json().catch(() => ({}));
+    } catch { /* cuba laluan seterusnya */ }
+  }
+  return { counted: false };
+}
+export async function getStats() {
+  if (CHAT_API_BASE) {
+    try {
+      const r = await fetch(`${CHAT_API_BASE}/api/stats`, { signal: timeoutSignal(4000) });
+      if (r.ok) { const d = await r.json(); if (d && d.visitors_total !== undefined) return d; }
+    } catch { /* fallback ke pelayan tempatan */ }
+  }
+  return apiGet('/api/stats', null);
+}
 export async function apiPost(path, body) {
   const r = await fetch(`${MCP_BASE}${path}`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },

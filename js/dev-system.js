@@ -1,4 +1,5 @@
 // Sistem Dev — URL langsung sahaja (/dev-system.html), password admin sama seperti panel.
+import { CHAT_API_BASE } from './mcp-client.js';
 const $ = s => document.querySelector(s);
 const KEY = 'bestariAdminPass';
 let token = sessionStorage.getItem(KEY) || '';
@@ -58,7 +59,7 @@ async function loadAll() {
     h('div', { className: 'check' }, h('span', {}, r.message), h('small', { className: 'hint' }, (r.created_at || '').slice(0, 16))))
     : [h('p', { className: 'empty' }, 'Tiada ralat direkodkan.')]));
   const wState = $('#dev-worker-state');
-  const chatBase = localStorage.getItem('chatApiBase');
+  const chatBase = CHAT_API_BASE;
   wState.textContent = chatBase ? 'DIKONFIGURASI' : 'BELUM DISEMAK';
   wState.className = chatBase ? 'ok' : 'no';
 }

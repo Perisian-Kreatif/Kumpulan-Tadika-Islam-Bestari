@@ -21,6 +21,73 @@ const json = (obj, status = 200, origin = "*") => new Response(JSON.stringify(ob
   },
 });
 
+// ---- Penjejakan trafik sebenar (edge Cloudflare) ----
+// IP daripada CF-Connecting-IP (tidak boleh dipalsukan pengunjung melalui edge),
+// disimpan sebagai hash harian. Bot ditapis: verified bot Cloudflare atau skor rendah.
+let schemaReady = false;
+async function ensureSchema(env) {
+  if (!env.DB) return false;
+  if (schemaReady) return true;
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS visits(
+    id INTEGER PRIMARY KEY AUTOINCREMENT, path TEXT, visitor_id TEXT, ip_hash TEXT,
+    country TEXT, city TEXT, region TEXT, colo TEXT, bot_score INTEGER,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP)`).run();
+  await env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_visits_day ON visits(created_at)`).run();
+  schemaReady = true;
+  return true;
+}
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+function botVerdict(request) {
+  const ua = (request.headers.get("User-Agent") || "").toLowerCase();
+  const cf = request.cf || {};
+  const score = cf.botManagement?.score;
+  if (cf.botManagement?.verifiedBot === true) return "verified_bot";
+  if (typeof score === "number" && score < 30) return "low_bot_score";
+  if (/bot|crawler|spider|headless|curl|wget|python-requests|okhttp|go-http-client/.test(ua)) return "ua_bot";
+  return null;
+}
+async function handleTrack(request, env, origin) {
+  if (!(await ensureSchema(env))) return json({ counted: false, reason: "db_not_configured" }, 200, origin);
+  const bot = botVerdict(request);
+  if (bot) return json({ counted: false, reason: bot }, 200, origin);
+  let body = {};
+  try { body = await request.json(); } catch { /* laluan default */ }
+  const cf = request.cf || {};
+  const ip = request.headers.get("CF-Connecting-IP") || (request.headers.get("X-Forwarded-For") || "").split(",")[0].trim();
+  const dayMY = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kuala_Lumpur" });
+  const ipHash = ip ? await sha256Hex(`${ip}|${dayMY}|bestari`) : "";
+  const visitorId = /^[a-zA-Z0-9-]{8,80}$/.test(body.visitor_id || "") ? String(body.visitor_id) : "";
+  await env.DB.prepare(`INSERT INTO visits(path,visitor_id,ip_hash,country,city,region,colo,bot_score)
+    VALUES (?,?,?,?,?,?,?,?)`)
+    .bind(String(body.path || "/").slice(0, 200), visitorId, ipHash,
+      cf.country || "", cf.city || "", cf.region || "", cf.colo || "",
+      typeof cf.botManagement?.score === "number" ? cf.botManagement.score : null)
+    .run();
+  return json({ counted: true, country: cf.country || "" }, 200, origin);
+}
+async function handleStats(env, origin) {
+  const zeros = { visitors_today: 0, visitors_total: 0, pageviews_today: 0, pageviews_total: 0, top_countries: [], configured: false };
+  if (!(await ensureSchema(env))) return json(zeros, 200, origin);
+  const unique = `COUNT(DISTINCT COALESCE(NULLIF(visitor_id,''), ip_hash))`;
+  const todayCond = `date(created_at,'+8 hours') = date('now','+8 hours')`;
+  const q = async sql => env.DB.prepare(sql).first();
+  const [ut, ua, pt, pa, countries] = await Promise.all([
+    q(`SELECT ${unique} AS n FROM visits WHERE ${todayCond}`),
+    q(`SELECT ${unique} AS n FROM visits`),
+    q(`SELECT COUNT(*) AS n FROM visits WHERE ${todayCond}`),
+    q(`SELECT COUNT(*) AS n FROM visits`),
+    env.DB.prepare(`SELECT country, COUNT(*) AS count FROM visits WHERE country != '' GROUP BY country ORDER BY count DESC LIMIT 5`).all(),
+  ]);
+  return json({
+    visitors_today: ut?.n || 0, visitors_total: ua?.n || 0,
+    pageviews_today: pt?.n || 0, pageviews_total: pa?.n || 0,
+    top_countries: countries.results || [], configured: true,
+  }, 200, origin);
+}
+
 async function fetchJson(url) {
   try {
     const r = await fetch(url, { cf: { cacheTtl: 300 } });
@@ -97,6 +164,12 @@ export default {
     });
     if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/api/health")) {
       return json({ ok: true, service: "bestari-chatbot", modelConfigured: !!env.NVIDIA_API_KEY, model: env.NVIDIA_MODEL || MODEL_DEFAULT }, 200, origin);
+    }
+    if (request.method === "POST" && ["/api/track", "/api/visit"].includes(url.pathname)) {
+      return handleTrack(request, env, origin);
+    }
+    if (request.method === "GET" && url.pathname === "/api/stats") {
+      return handleStats(env, origin);
     }
     if (request.method !== "POST" || !["/api/chat", "/chat"].includes(url.pathname)) {
       return json({ error: "not found" }, 404, origin);

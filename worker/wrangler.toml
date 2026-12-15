@@ -17,3 +17,8 @@ ALLOWED_ORIGIN = "*"
 
 [observability]
 enabled = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bestari-traffic"
+database_id = "1bdcfd2b-10d3-4604-8610-690b1d80d693"
