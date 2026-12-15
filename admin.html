@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/admin.css">
 <link rel="icon" href="assets/logo-round.png">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 </head><body>
 <div class="dash-wrap">
   <div class="dash-head">
@@ -24,10 +25,12 @@
   <section id="login-card" class="dash-panel" style="max-width:460px;margin:20px auto">
     <h2>🔒 Log Masuk Admin</h2>
     <form id="login-form">
-      <label>Password admin<input type="password" id="admin-pass" autocomplete="current-password" required placeholder="Password dalam .env"></label>
+      <label>Emel akaun <span class="hint">(pilihan — kosongkan untuk password admin)</span><input type="email" id="admin-email" autocomplete="username" placeholder="cth: guru@bestari.edu.my"></label>
+      <label>Password<input type="password" id="admin-pass" autocomplete="current-password" required placeholder="Password akaun / password admin dalam .env"></label>
       <button class="btn" type="submit" style="width:100%">Log masuk</button>
+      <div id="google-signin" style="display:flex;justify-content:center;margin-top:10px"></div>
       <p class="msg" id="login-msg" role="status"></p>
-      <p class="hint">Password ditetapkan oleh admin sendiri dalam fail <b>.env</b> (<i>BESTARI_ADMIN_PASSWORD</i>), kemudian restart pelayan.</p>
+      <p class="hint">Akaun pengguna dicipta dalam panel ini (bahagian Akaun Pengguna selepas log masuk). Password admin tunggal kekal berfungsi sebagai sandaran.</p>
     </form>
   </section>
 
@@ -136,6 +139,19 @@
         <button class="btn sm" type="submit">Simpan program</button>
         <p class="hint">Menggunakan ID yang sama akan mengemas kini program sedia ada. Perubahan terus terpapar di laman selepas simpan.</p>
       </form>
+    </section>
+
+    <section class="dash-panel" id="users-section"><h2>Akaun Pengguna</h2>
+      <form id="user-form" class="admin-form" style="margin-bottom:12px">
+        <h3>Cipta akaun baharu</h3>
+        <label>Nama penuh<input name="name" required></label>
+        <label>Emel<input name="email" type="email" required placeholder="cth: guru@bestari.edu.my"></label>
+        <label>Peranan<select name="role"><option value="guru">Guru</option><option value="ibu_bapa">Ibu Bapa</option><option value="admin">Admin</option></select></label>
+        <label>Password sementara (min. 8 aksara)<input name="password" type="password" required minlength="8" autocomplete="new-password"></label>
+        <button class="btn sm" type="submit">Cipta akaun</button>
+        <p class="msg" id="user-msg" role="status"></p>
+      </form>
+      <div id="users-list"></div>
     </section>
 
     <section class="dash-panel"><h2>Kandungan Semasa</h2>

@@ -4,6 +4,7 @@ import { CHAT_API_BASE, timeoutSignal } from './mcp-client.js';
 const $ = s => document.querySelector(s);
 const KEY = 'bestariAdminPass';
 let token = sessionStorage.getItem(KEY) || '';
+let sessionToken = sessionStorage.getItem('bestariSessionToken') || '';
 const storedAdminBase = localStorage.getItem('adminApiBase');
 const API_BASE = storedAdminBase === 'local' ? '' : (storedAdminBase || CHAT_API_BASE).replace(/\/$/, '');
 const apiUrl = p => `${API_BASE}${p}`;
@@ -19,7 +20,8 @@ const listOrEmpty = (el, items, make, emptyText) =>
   el.replaceChildren(...(items.length ? items.map(make) : [h('p', { className: 'empty' }, emptyText)]));
 
 async function api(path) {
-  const r = await fetch(apiUrl(path), { headers: { 'X-Admin-Token': token } });
+  const headers = sessionToken ? { Authorization: `Bearer ${sessionToken}` } : { 'X-Admin-Token': token };
+  const r = await fetch(apiUrl(path), { headers });
   const data = await r.json().catch(() => ({}));
   if (r.status === 401) throw new Error('Sesi tamat — masukkan password semula.');
   if (!r.ok) throw new Error(data.error || `Ralat ${r.status}`);
@@ -119,4 +121,4 @@ $('#login-form').addEventListener('submit', async e => {
   } catch (err) { $('#login-msg').textContent = err.message; }
 });
 
-if (token) loadAll().catch(() => { sessionStorage.removeItem(KEY); token = ''; showLogin('Sesi tamat — masukkan password semula.'); });
+if (token || sessionToken) loadAll().catch(() => { sessionStorage.removeItem(KEY); sessionStorage.removeItem('bestariSessionToken'); token = ''; sessionToken = ''; showLogin('Sesi tamat — masukkan password semula.'); });

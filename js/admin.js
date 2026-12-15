@@ -1,8 +1,10 @@
 // Panel Pantau — gate password + monitor/debug/gred/review (backend Cloudflare Worker, sandaran lokal)
-import { CHAT_API_BASE } from './mcp-client.js';
+import { CHAT_API_BASE, GOOGLE_CLIENT_ID } from './mcp-client.js';
 const $ = s => document.querySelector(s);
 const KEY = 'bestariAdminPass';
 let token = sessionStorage.getItem(KEY) || '';
+let sessionToken = sessionStorage.getItem('bestariSessionToken') || '';
+let currentUser = null;
 const storedAdminBase = localStorage.getItem('adminApiBase');
 const API_BASE = storedAdminBase === 'local' ? '' : (storedAdminBase || CHAT_API_BASE).replace(/\/$/, '');
 const apiUrl = p => `${API_BASE}${p}`;
@@ -35,9 +37,11 @@ const msg = t => { $('#admin-msg').textContent = t || ''; };
 }
 
 async function api(path, body) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (sessionToken) headers.Authorization = `Bearer ${sessionToken}`; else headers['X-Admin-Token'] = token;
   const r = await fetch(apiUrl(path), {
     method: body ? 'POST' : 'GET',
-    headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token },
+    headers,
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await r.json().catch(() => ({}));
@@ -55,20 +59,33 @@ function showDash() {
 
 $('#login-form').addEventListener('submit', async e => {
   e.preventDefault();
-  token = $('#admin-pass').value;
+  const email = $('#admin-email')?.value.trim();
   try {
-    const r = await (await fetch(apiUrl('/api/admin/login'), {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password: token }),
-    })).json();
-    if (!r.ok) throw new Error('Password tidak betul.');
-    sessionStorage.setItem(KEY, token);
+    if (email) {
+      const r = await (await fetch(apiUrl('/api/auth/login'), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password: $('#admin-pass').value }),
+      })).json();
+      if (!r.ok) throw new Error(r.error || 'Log masuk akaun gagal.');
+      sessionToken = r.token; currentUser = r.user;
+      sessionStorage.setItem('bestariSessionToken', sessionToken);
+      token = '';
+    } else {
+      token = $('#admin-pass').value;
+      const r = await (await fetch(apiUrl('/api/admin/login'), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: token }),
+      })).json();
+      if (!r.ok) throw new Error(r.error === 'password tidak betul' ? 'Password tidak betul.' : (r.error || 'Log masuk gagal.'));
+      sessionStorage.setItem(KEY, token);
+      sessionToken = ''; currentUser = null;
+    }
     $('#login-msg').textContent = '';
-    showDash(); await loadAll();
+    showDash(); await loadAll(); await loadUsers();
   } catch (err) { $('#login-msg').textContent = err.message; }
 });
 $('#logout-link').addEventListener('click', e => {
-  e.preventDefault(); sessionStorage.removeItem(KEY); token = ''; location.reload();
+  e.preventDefault(); sessionStorage.removeItem(KEY); sessionStorage.removeItem('bestariSessionToken'); token = ''; sessionToken = ''; location.reload();
 });
 $('#refresh-btn').addEventListener('click', () => loadAll().catch(err => msg(err.message)));
 let autoTimer = null;
@@ -182,5 +199,73 @@ const gasBtn = async (id, path, label) => $(id).addEventListener('click', async 
 gasBtn('#gas-pull-qa', '/api/admin/gas-pull', 'Segerak soalan');
 gasBtn('#gas-pull-data', '/api/admin/gas-pull-data', 'Segerak dashboard');
 
-if (token) { showDash(); loadAll().catch(() => { sessionStorage.removeItem(KEY); token = ''; showLogin('Sesi tamat — masukkan password semula.'); }); }
+// Senarai & cipta akaun pengguna (hanya admin)
+async function loadUsers() {
+  const box = $('#users-list'); if (!box) return;
+  try {
+    const users = await api('/api/admin/users');
+    box.replaceChildren(...(users.length ? users.map(u =>
+      h('div', { className: 'check' },
+        h('span', {}, `${u.name} — ${u.email} · ${u.role}`),
+        h('span', { className: 'row-actions' },
+          h('button', { className: 'btn mini', type: 'button', onclick: () => userAct('status', u) }, u.is_active ? 'Nyahaktif' : 'Aktifkan'),
+          h('button', { className: 'btn mini alt', type: 'button', onclick: () => userAct('reset', u) }, 'Reset password'))))
+      : [h('p', { className: 'empty' }, 'Tiada akaun pengguna lagi. Cipta yang pertama di atas.')]));
+    // betulkan label status
+    box.querySelectorAll('.check span:first-child').forEach((el, i) => {
+      const u = users[i]; if (u) el.textContent = `${u.name} — ${u.email} · ${u.role}${u.is_active ? '' : ' (tidak aktif)'}`;
+    });
+  } catch { box.replaceChildren(h('p', { className: 'empty' }, 'Senarai akaun tidak dapat dimuatkan (perlu akses admin).')); }
+}
+async function userAct(kind, u) {
+  if (kind === 'status') {
+    await api('/api/admin/users/status', { id: u.id, is_active: u.is_active ? 0 : 1 });
+    msg(`Akaun ${u.email} ${u.is_active ? 'dinayahaktifkan' : 'diaktifkan'}.`);
+  } else {
+    const r = await api('/api/admin/users/reset', { id: u.id });
+    msg(`Password sementara baharu untuk ${u.email}: ${r.temp_password} — sampaikan kepada pengguna dan minta mereka menukarnya (simpaan selamat).`);
+  }
+  loadUsers().catch(() => {});
+}
+$('#user-form')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(e.target).entries());
+  try {
+    await api('/api/admin/users', f);
+    e.target.reset();
+    $('#user-msg').textContent = 'Akaun berjaya dicipta.';
+    msg('Akaun pengguna baharu telah dicipta.');
+    loadUsers().catch(() => {});
+  } catch (err) { $('#user-msg').textContent = err.message; }
+});
+
+// Google Sign-In (GIS) — hanya dipapar jika GOOGLE_CLIENT_ID dikonfigurasi
+{
+  let tries = 0;
+  const initGoogle = () => {
+    if (!GOOGLE_CLIENT_ID) return;
+    if (!window.google?.accounts?.id) { if (++tries < 20) setTimeout(initGoogle, 300); return; }
+    window.google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: async resp => {
+        try {
+          const r = await (await fetch(apiUrl('/api/auth/google'), {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ credential: resp.credential }),
+          })).json();
+          if (!r.ok) throw new Error(r.error || 'Log masuk Google gagal.');
+          sessionToken = r.token; currentUser = r.user;
+          sessionStorage.setItem('bestariSessionToken', sessionToken);
+          token = '';
+          $('#login-msg').textContent = '';
+          showDash(); await loadAll(); await loadUsers();
+        } catch (err) { $('#login-msg').textContent = err.message; }
+      },
+    });
+    window.google.accounts.id.renderButton($('#google-signin'), { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill' });
+  };
+  initGoogle();
+}
+
+if (token || sessionToken) { showDash(); loadAll().then(loadUsers).catch(() => { sessionStorage.removeItem(KEY); sessionStorage.removeItem('bestariSessionToken'); token = ''; sessionToken = ''; showLogin('Sesi tamat — masukkan password semula.'); }); }
 else showLogin();

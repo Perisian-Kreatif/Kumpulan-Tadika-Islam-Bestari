@@ -54,6 +54,11 @@ async function ensureSchema(env) {
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS programs(id TEXT PRIMARY KEY, title TEXT, age TEXT, color TEXT, points TEXT)`).run();
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS qa_dynamic(id INTEGER PRIMARY KEY AUTOINCREMENT, question TEXT,
     keywords TEXT, answer TEXT, category TEXT DEFAULT '', active INTEGER DEFAULT 1, created_at TEXT DEFAULT CURRENT_TIMESTAMP)`).run();
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT UNIQUE,
+    name TEXT, role TEXT DEFAULT 'guru', password_hash TEXT, salt TEXT, iterations INTEGER DEFAULT 100000,
+    is_active INTEGER DEFAULT 1, last_login_at TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)`).run();
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS sessions(token_hash TEXT PRIMARY KEY, user_id INTEGER,
+    expires_at TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)`).run();
   const chatCols = (await env.DB.prepare(`PRAGMA table_info(chat_logs)`).all()).results || [];
   if (!chatCols.some(c => c.name === "intent")) await env.DB.prepare(`ALTER TABLE chat_logs ADD COLUMN intent TEXT DEFAULT ''`).run();
   schemaReady = true;
@@ -220,6 +225,93 @@ async function seedPrograms(env) {
       .bind(p.id, p.title, p.age, p.color, JSON.stringify(p.points || [])).run().catch(() => {});
   }
 }
+// ---- Akaun pengguna (hash PBKDF2 + sesi token) ----
+async function hashPassword(password, saltHex, iterations = 100000) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: enc.encode(saltHex), iterations, hash: "SHA-256" }, key, 256);
+  return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+function randomHex(bytes) {
+  const a = new Uint8Array(bytes); crypto.getRandomValues(a);
+  return [...a].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+async function sessionUser(request, env) {
+  const auth = request.headers.get("Authorization") || "";
+  const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
+  if (!token) return null;
+  const row = await firstOf(env, `SELECT u.id,u.email,u.name,u.role,u.is_active FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>datetime('now')`, await sha256Hex(token));
+  return row?.id && row.is_active ? row : null;
+}
+async function issueSession(env, user) {
+  const token = randomHex(32);
+  const expires = new Date(Date.now() + 7 * 86400000).toISOString().replace("T", " ").slice(0, 19);
+  await env.DB.prepare(`INSERT INTO sessions(token_hash,user_id,expires_at) VALUES (?,?,?)`)
+    .bind(await sha256Hex(token), user.id, expires).run();
+  await env.DB.prepare(`UPDATE users SET last_login_at=CURRENT_TIMESTAMP WHERE id=?`).bind(user.id).run();
+  return token;
+}
+
+async function handleAuth(request, env, origin, url) {
+  const p = url.pathname;
+  if (!(await ensureSchema(env))) return json({ ok: false, error: "Pangkalan data belum dikonfigurasi." }, 503, origin);
+  if (p === "/api/auth/login" && request.method === "POST") {
+    const ip = "auth:" + (request.headers.get("CF-Connecting-IP") || "unknown");
+    const now = Date.now();
+    const fails = (loginFails[ip] || []).filter(t => now - t < 300000);
+    loginFails[ip] = fails;
+    if (fails.length >= 5) return json({ ok: false, error: "Terlalu banyak percubaan log masuk. Cuba lagi dalam 5 minit." }, 429, origin);
+    let body = {}; try { body = await request.json(); } catch { return json({ ok: false, error: "JSON tidak sah" }, 400, origin); }
+    const email = String(body.email || "").trim().toLowerCase();
+    const user = email ? await firstOf(env, `SELECT * FROM users WHERE email=?`, email) : null;
+    let valid = false;
+    if (user?.is_active) {
+      const candidate = await hashPassword(String(body.password || ""), user.salt, user.iterations || 100000);
+      valid = candidate.length === (user.password_hash || "").length &&
+        [...candidate].reduce((acc, ch, i) => acc | (ch.charCodeAt(0) ^ user.password_hash.charCodeAt(i)), 0) === 0;
+    }
+    if (!valid) { fails.push(now); return json({ ok: false, error: "emel / password tidak betul" }, 401, origin); }
+    delete loginFails[ip];
+    const token = await issueSession(env, user);
+    return json({ ok: true, token, user: { id: user.id, email: user.email, name: user.name, role: user.role } }, 200, origin);
+  }
+  if (p === "/api/auth/google" && request.method === "POST") {
+    if (!env.GOOGLE_CLIENT_ID) return json({ ok: false, error: "Google Sign-In belum dikonfigurasi (GOOGLE_CLIENT_ID)." }, 503, origin);
+    let body = {}; try { body = await request.json(); } catch { return json({ ok: false, error: "JSON tidak sah" }, 400, origin); }
+    const credential = String(body.credential || "");
+    if (!credential) return json({ ok: false, error: "credential tiada" }, 400, origin);
+    const info = await fetchJson(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
+    const emailOk = info && info.aud === env.GOOGLE_CLIENT_ID && String(info.email_verified) === "true" && info.iss?.includes("accounts.google.com");
+    if (!emailOk || !info.email) return json({ ok: false, error: "token Google tidak sah" }, 401, origin);
+    const email = String(info.email).toLowerCase();
+    let user = await firstOf(env, `SELECT * FROM users WHERE email=?`, email);
+    if (!user) {
+      const openRole = ["guru", "ibu_bapa"].includes(env.GOOGLE_OPEN_ROLE) ? env.GOOGLE_OPEN_ROLE : null;
+      if (!openRole) return json({ ok: false, error: "Akaun Google ini belum didaftarkan — hubungi admin." }, 403, origin);
+      const salt = randomHex(16);
+      const hash = await hashPassword(randomHex(32), salt, 100000); // kata laluan rawak tidak diketahui sesiapa
+      const r = await env.DB.prepare(`INSERT INTO users(email,name,role,password_hash,salt,iterations) VALUES (?,?,?,?,?,?)`)
+        .bind(email, String(info.name || email).slice(0, 120), openRole, hash, salt, 100000).run();
+      user = { id: r.meta?.last_row_id, email, name: String(info.name || email), role: openRole, is_active: 1 };
+      gasReport(env, null, "pengguna", { nama: user.name, email, peranan: openRole, status: "aktif", negara: request.cf?.country || "" });
+    }
+    if (!user.is_active) return json({ ok: false, error: "akaun tidak aktif" }, 401, origin);
+    const token = await issueSession(env, user);
+    return json({ ok: true, token, user: { id: user.id, email: user.email, name: user.name, role: user.role } }, 200, origin);
+  }
+  if (p === "/api/auth/me" && request.method === "GET") {
+    const user = await sessionUser(request, env);
+    return user ? json({ ok: true, user }, 200, origin) : json({ ok: false, error: "sesi tidak sah" }, 401, origin);
+  }
+  if (p === "/api/auth/logout" && request.method === "POST") {
+    const auth = request.headers.get("Authorization") || "";
+    const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
+    if (token) await env.DB.prepare(`DELETE FROM sessions WHERE token_hash=?`).bind(await sha256Hex(token)).run();
+    return json({ ok: true }, 200, origin);
+  }
+  return json({ error: "not found" }, 404, origin);
+}
+
 async function handlePublic(request, env, origin, url, ctx) {
   const p = url.pathname;
   const dataUrl = env.BESTARI_DATA_URL || `${PAGES_BASE}/data/branches.json`;
@@ -311,8 +403,9 @@ async function handleAdmin(request, env, ctx, origin, url) {
     if (ok) delete loginFails[ip]; else fails.push(now);
     return json({ ok, error: ok ? null : "password tidak betul" }, ok ? 200 : 401, origin);
   }
-  if (!env.ADMIN_PASSWORD) return json({ ok: false, error: "Password admin belum ditetapkan pada Worker." }, 503, origin);
-  if (request.headers.get("X-Admin-Token") !== env.ADMIN_PASSWORD) return json({ error: "token admin tidak sah" }, 401, origin);
+  const legacyOk = !!env.ADMIN_PASSWORD && request.headers.get("X-Admin-Token") === env.ADMIN_PASSWORD;
+  const authUser = legacyOk ? null : await sessionUser(request, env);
+  if (!legacyOk && authUser?.role !== "admin") return json({ error: "token admin tidak sah" }, 401, origin);
   await ensureSchema(env);
   await seedPrograms(env);
   let body = {};
@@ -364,7 +457,41 @@ async function handleAdmin(request, env, ctx, origin, url) {
       database: { tables, size_kb: 0, log_kb: 0 },
       git: { branch: "cloudflare", head: "worker", remote: "workers.dev", dirty: 0 } }, 200, origin);
   }
+  if (p === "/api/admin/users" && request.method === "GET") {
+    return json(await rowsOf(env, `SELECT id,email,name,role,is_active,last_login_at,created_at FROM users ORDER BY role,email`), 200, origin);
+  }
   if (request.method !== "POST") return json({ error: "not found" }, 404, origin);
+  if (p === "/api/admin/users") {
+    const email = String(body.email || "").trim().toLowerCase();
+    const name = String(body.name || "").trim();
+    const role = ["admin", "guru", "ibu_bapa"].includes(body.role) ? body.role : "guru";
+    const password = String(body.password || "");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !name) return json({ error: "emel/nama tidak sah" }, 400, origin);
+    if (password.length < 8) return json({ error: "password minimum 8 aksara" }, 400, origin);
+    if (await firstOf(env, `SELECT id FROM users WHERE email=?`, email).then(r => r.id)) return json({ error: "emel telah digunakan" }, 400, origin);
+    const salt = randomHex(16);
+    const hash = await hashPassword(password, salt, 100000);
+    const r = await env.DB.prepare(`INSERT INTO users(email,name,role,password_hash,salt,iterations) VALUES (?,?,?,?,?,?)`)
+      .bind(email, name.slice(0, 120), role, hash, salt, 100000).run();
+    gasReport(env, ctx, "pengguna", { nama: name, email, peranan: role, status: "aktif", negara: request.cf?.country || "" });
+    return json({ ok: true, id: r.meta?.last_row_id }, 201, origin);
+  }
+  if (p === "/api/admin/users/status") {
+    if (!body.id) return json({ error: "id diperlukan" }, 400, origin);
+    const active = body.is_active === false || body.is_active === 0 ? 0 : 1;
+    await env.DB.prepare(`UPDATE users SET is_active=? WHERE id=?`).bind(active, Number(body.id)).run();
+    if (!active) await env.DB.prepare(`DELETE FROM sessions WHERE user_id=?`).bind(Number(body.id)).run();
+    return json({ ok: true }, 200, origin);
+  }
+  if (p === "/api/admin/users/reset") {
+    if (!body.id) return json({ error: "id diperlukan" }, 400, origin);
+    const temp = "Bestari-" + randomHex(4);
+    const salt = randomHex(16);
+    const hash = await hashPassword(temp, salt, 100000);
+    await env.DB.prepare(`UPDATE users SET password_hash=?,salt=?,iterations=100000 WHERE id=?`).bind(hash, salt, Number(body.id)).run();
+    await env.DB.prepare(`DELETE FROM sessions WHERE user_id=?`).bind(Number(body.id)).run();
+    return json({ ok: true, temp_password: temp }, 200, origin);
+  }
   if (p === "/api/admin/review") {
     if (!["approve", "reject"].includes(body.action) || !body.id) return json({ error: "id/action tidak sah" }, 400, origin);
     await env.DB.prepare(`UPDATE reviews SET status=? WHERE id=?`).bind(body.action === "approve" ? "approved" : "rejected", Number(body.id)).run();
@@ -456,7 +583,7 @@ export default {
     const origin = env.ALLOWED_ORIGIN || "*";
     const url = new URL(request.url);
     if (request.method === "OPTIONS") return new Response(null, {
-      headers: { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type, X-Admin-Token" },
+      headers: { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type, X-Admin-Token, Authorization" },
     });
     if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/api/health")) {
       return json({ ok: true, service: "bestari-chatbot", modelConfigured: !!env.NVIDIA_API_KEY, model: env.NVIDIA_MODEL || MODEL_DEFAULT }, 200, origin);
@@ -469,6 +596,9 @@ export default {
     }
     if (request.method === "GET" && url.pathname === "/api/stats") {
       return handleStats(env, origin);
+    }
+    if (url.pathname.startsWith("/api/auth/")) {
+      return handleAuth(request, env, origin, url);
     }
     if (url.pathname.startsWith("/api/admin/")) {
       return handleAdmin(request, env, ctx, origin, url);

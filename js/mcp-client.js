@@ -9,6 +9,8 @@ const storedIsLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(stored
 // Override localhost (ujian wrangler dev) diabaikan pada hos bukan-lokal — elak telefon tersekat ke localhost sendiri
 export const CHAT_API_BASE = (storedChatBase && !(storedIsLocal && !['localhost', '127.0.0.1'].includes(location.hostname)))
   ? storedChatBase : DEFAULT_CHAT_BASE;
+// Google Sign-In: Client ID awam (bukan rahsia) — set localStorage 'googleClientId' atau isi lalai selepas daftar OAuth di Google Cloud Console.
+export const GOOGLE_CLIENT_ID = localStorage.getItem('googleClientId') || '';
 // AbortSignal.timeout tidak tersedia pada Safari lama — fallback AbortController
 export const timeoutSignal = ms => {
   try { return AbortSignal.timeout(ms); }
