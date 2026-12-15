@@ -1,6 +1,6 @@
 /* Chatbot Bestari — kelas boleh guna semula (widget sebenar + harness semakan).
    Skala konsisten: FAB 54px, panel radius 20px, bubble 16px, chips 34px, input/send 44px. */
-.chat-fab{position:fixed;right:var(--sp-3);bottom:var(--sp-3);z-index:30;height:54px;padding:0 1.15rem;
+.chat-fab{position:fixed;right:var(--sp-3);bottom:calc(var(--sp-3) + env(safe-area-inset-bottom,0px));z-index:30;height:54px;padding:0 1.15rem;
   display:flex;align-items:center;justify-content:center;gap:.55rem;border:0;cursor:pointer;
   background:var(--c-pink-dark);color:#fff;font:800 .95rem var(--f-body);border-radius:var(--r-pill);
   box-shadow:var(--shadow-fab);transition:transform var(--dur-fast) var(--ease-standard),opacity var(--dur-fast) var(--ease-exit),visibility 0s}
@@ -11,7 +11,7 @@
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
 .chat-fab svg{flex:none}
 body.chat-open .chat-fab{opacity:0;transform:scale(.8);pointer-events:none;visibility:hidden;transition:transform var(--dur-fast) var(--ease-exit),opacity var(--dur-fast) var(--ease-exit),visibility 0s var(--dur-fast)}
-.chat-panel{position:fixed;right:var(--sp-3);bottom:var(--sp-3);z-index:31;padding:0;width:min(380px,calc(100vw - 2rem));
+.chat-panel{position:fixed;right:var(--sp-3);bottom:calc(var(--sp-3) + env(safe-area-inset-bottom,0px));z-index:31;padding:0;width:min(380px,calc(100vw - 2rem));
   height:min(560px,calc(100dvh - 7rem));display:flex;flex-direction:column;background:#fff;
   border:2px solid var(--c-pale);border-radius:var(--r-panel);box-shadow:var(--shadow-lift);overflow:hidden;
   transform-origin:bottom right;animation:chat-in var(--dur-med) var(--ease-entrance)}
@@ -28,7 +28,7 @@ body.chat-open .chat-fab{opacity:0;transform:scale(.8);pointer-events:none;visib
 .chat-status{display:flex;align-items:center;gap:.4rem;font-size:.8rem;font-weight:700;opacity:.92;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chat-status i{width:8px;height:8px;border-radius:50%;background:#7ee787;flex:none}
-.chat-close{width:40px;height:40px;flex:none;display:grid;place-items:center;background:transparent;border:0;
+.chat-close{width:44px;height:44px;flex:none;display:grid;place-items:center;background:transparent;border:0;
   color:#fff;font-size:1.45rem;line-height:1;cursor:pointer;border-radius:var(--r-sm)}
 .chat-close:hover{background:rgba(255,255,255,.16)}
 .chat-msgs{flex:1;min-height:0;overflow-y:auto;padding:var(--sp-2);display:flex;flex-direction:column;gap:.6rem;
@@ -61,8 +61,8 @@ body.chat-open .chat-fab{opacity:0;transform:scale(.8);pointer-events:none;visib
 .chat-send:active{transform:scale(.93)}
 .chat-send:disabled,.chat-input:disabled{opacity:.55;cursor:wait}
 @media(max-width:560px){
-  .chat-panel{left:var(--sp-2);right:var(--sp-2);bottom:var(--sp-2);width:auto;height:min(600px,calc(100dvh - 2rem))}
-  .chat-fab{right:var(--sp-2);bottom:var(--sp-2);width:54px;padding:0}
+  .chat-panel{left:var(--sp-2);right:var(--sp-2);bottom:calc(var(--sp-2) + env(safe-area-inset-bottom,0px));width:auto;height:min(600px,calc(100dvh - 2rem))}
+  .chat-fab{right:var(--sp-2);bottom:calc(var(--sp-2) + env(safe-area-inset-bottom,0px));width:54px;padding:0}
   .chat-fab .fab-label{display:none}
   .toast{bottom:calc(var(--sp-3) + 64px)}
 }
