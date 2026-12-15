@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ms"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sistem Dev | Bestari</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/admin.css">
+<link rel="icon" href="assets/logo-round.png">
+</head><body>
+<header class="top"><div class="wrap">
+  <span style="font-family:var(--f-display);font-weight:800;color:var(--c-ink);font-size:var(--fs-1)">Bestari — Sistem Dev</span>
+  <span class="hint">URL langsung sahaja · tiada pautan awam</span>
+</div></header>
+<main id="kandungan" style="padding:var(--sp-4) 0 var(--sp-5)"><div class="wrap">
+
+  <section id="login-card" class="card" style="max-width:440px;margin:var(--sp-4) auto">
+    <h1 class="page-title" style="margin-bottom:var(--sp-2)">Sistem Dev</h1>
+    <p style="margin-bottom:var(--sp-3)">Halaman diagnostik pembangunan. Masukkan password admin (sama seperti panel pantau) untuk melihat status sistem.</p>
+    <form id="login-form">
+      <label>Password admin<input type="password" id="admin-pass" autocomplete="current-password" required placeholder="Password dalam .env"></label>
+      <button class="btn" type="submit">Teruskan</button>
+      <p class="msg" id="login-msg" role="status"></p>
+    </form>
+  </section>
+
+  <div id="dashboard" hidden>
+    <div class="head"><h1 class="page-title">Diagnostik sistem</h1>
+      <p class="msg" id="dev-msg" role="status"></p>
+      <p class="hint" id="dev-updated"></p>
+    </div>
+
+    <section class="panel-sec"><h2 style="margin-bottom:var(--sp-3)">Runtime</h2>
+      <div class="admin-grid">
+        <div class="metric"><b id="d-platform">–</b><small>Platform</small></div>
+        <div class="metric"><b id="d-python">–</b><small>Python</small></div>
+        <div class="metric"><b id="d-pid">–</b><small>PID pelayan</small></div>
+        <div class="metric"><b id="d-uptime">–</b><small>Masa hidup</small></div>
+        <div class="metric"><b id="d-grade">–</b><small>Gred website</small></div>
+        <div class="metric"><b id="d-visits">–</b><small>Pengunjung (hari ini / jumlah)</small></div>
+      </div>
+      <p class="hint" id="d-root"></p>
+    </section>
+
+    <section class="panel-sec"><h2 style="margin-bottom:var(--sp-3)">Konfigurasi persekitaran (.env)</h2>
+      <p class="hint" style="margin-bottom:var(--sp-2)">Hanya status ada/tiada dipaparkan — nilai rahsia tidak dihantar ke pelayar.</p>
+      <div id="dev-env"></div>
+    </section>
+
+    <section class="panel-sec"><h2 style="margin-bottom:var(--sp-3)">Pangkalan data &amp; Git</h2>
+      <div class="board">
+        <div><h3 style="margin-bottom:var(--sp-2)">Jadual SQLite</h3><div id="dev-db"></div></div>
+        <div><h3 style="margin-bottom:var(--sp-2)">Git</h3><div id="dev-git"></div></div>
+      </div>
+    </section>
+
+    <section class="panel-sec"><h2 style="margin-bottom:var(--sp-3)">Endpoint sistem</h2>
+      <div class="check"><span><b>GET /api/health</b> <small class="hint">— status pelayan</small></span><span class="ok">AKTIF</span></div>
+      <div class="check"><span><b>GET /api/content</b> <small class="hint">— kandungan dari DB</small></span><span class="ok">AKTIF</span></div>
+      <div class="check"><span><b>GET /api/grade</b> <small class="hint">— gred website</small></span><span class="ok">AKTIF</span></div>
+      <div class="check"><span><b>POST /api/enquiry · /api/review · /api/chat · /api/visit · /api/log</b></span><span class="ok">AKTIF</span></div>
+      <div class="check"><span><b>POST /mcp</b> <small class="hint">— JSON-RPC tools incl. ask_bestari &amp; site_grade</small></span><span class="ok">AKTIF</span></div>
+      <div class="check"><span><b>POST /api/admin/*</b> <small class="hint">— panel pantau (token .env)</small></span><span class="ok">AKTIF</span></div>
+      <div class="check"><span><b>Worker /api/chat</b> <small class="hint" id="dev-worker">— chatbot AI Cloudflare/NVIDIA (chatApiBase)</small></span><span id="dev-worker-state" class="no">BELUM DISEMAK</span></div>
+    </section>
+
+    <section class="panel-sec"><h2 style="margin-bottom:var(--sp-3)">Semakan gred</h2><div id="dev-grade"></div></section>
+
+    <section class="panel-sec"><h2 style="margin-bottom:var(--sp-3)">Ralat pelayar terkini</h2><div id="dev-errors"></div></section>
+  </div>
+</div></main>
+<script type="module" src="js/dev-system.js"></script>
+</body></html>

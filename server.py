@@ -115,7 +115,7 @@ class H(SimpleHTTPRequestHandler):
             return s._send(200, rows("SELECT * FROM bulletins ORDER BY pinned DESC, id DESC LIMIT 20"))
         if p == "/api/jobs":
             return s._send(200, rows("SELECT * FROM jobs WHERE active=1 AND (closing_date='' OR closing_date>=date('now','localtime')) ORDER BY closing_date='', closing_date, id DESC"))
-        if p == "/api/admin/status":
+        if p.startswith("/api/admin/"):
             if admin_api.handle_admin(s, p, {}): return
         if p == "/api/random":
             t = parse_qs(u.query).get("type", ["quote"])[0]

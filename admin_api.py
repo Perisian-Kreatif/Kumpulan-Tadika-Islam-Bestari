@@ -1,5 +1,5 @@
 """Panel pantau/debug (admin) — status, kelulusan ulasan, CRUD kandungan, sync GAS."""
-import json, os, re, time
+import json, os, platform, re, subprocess, sys, time
 from db import DB_PATH, db, rows
 from gas import GAS_URL, gas_pull_dashboard, gas_pull_qa, gas_push
 
@@ -102,6 +102,30 @@ def handle_admin(h, p, body):
             con.execute("INSERT OR REPLACE INTO programs VALUES (?,?,?,?,?)", row)
         gas_push("program", {"id": pid, "tajuk": title, "umur": row[2], "warna": row[3], "points": points})
         h._send(201, {"ok": True, "id": pid})
+    elif p == "/api/admin/devinfo":
+        def _git(*args):
+            try:
+                return subprocess.run(["git", *args], cwd=os.path.dirname(os.path.abspath(__file__)),
+                                      capture_output=True, text=True, timeout=5).stdout.strip()
+            except Exception:
+                return ""
+        env_keys = ["BESTARI_ADMIN_PASSWORD", "BESTARI_GAS_URL", "BESTARI_GAS_SECRET",
+                    "GITHUB_REPO_URL", "GITHUB_TOKEN", "NVIDIA_API_KEY"]
+        with db() as con:
+            tables = {r["name"]: con.execute(f"SELECT COUNT(*) FROM {r['name']}").fetchone()[0]
+                      for r in con.execute("SELECT name FROM sqlite_master WHERE type='table' AND name!='sqlite_sequence' ORDER BY name")}
+        root = os.path.dirname(os.path.abspath(__file__))
+        size = lambda fn: round(os.path.getsize(os.path.join(root, fn)) / 1024, 1) if os.path.exists(os.path.join(root, fn)) else 0
+        h._send(200, {
+            "ok": True,
+            "system": {"platform": platform.system() + " " + platform.release(), "python": sys.version.split()[0],
+                       "pid": os.getpid(), "uptime_seconds": int(time.time() - STARTED), "root": root},
+            "env": {k: bool(os.environ.get(k)) for k in env_keys},
+            "database": {"tables": tables, "size_kb": size("bestari.db"), "log_kb": size("server.log")},
+            "git": {"branch": _git("branch", "--show-current"), "head": _git("log", "-1", "--oneline"),
+                    "remote": _git("remote", "get-url", "origin"),
+                    "dirty": len([l for l in _git("status", "--porcelain").splitlines() if l.strip()])},
+        })
     elif p == "/api/admin/delete":
         table, rid = body.get("table"), body.get("id")
         if table not in DELETABLE or not rid: h._send(400, {"error": "table/id tidak sah"}); return True
