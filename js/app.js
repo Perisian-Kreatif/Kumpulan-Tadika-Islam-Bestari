@@ -1,6 +1,6 @@
 import * as db from './db.js';
 import * as view from './render.js';
-import { random, ping, MCP_BASE, CHAT_API_BASE, timeoutSignal, apiGet, apiPost, loadEvents, trackVisit, getStats } from './mcp-client.js';
+import { random, MCP_BASE, CHAT_API_BASE, timeoutSignal, apiGet, apiPost, loadEvents, trackVisit, getStats } from './mcp-client.js';
 
 const $ = s => document.querySelector(s);
 
@@ -132,7 +132,7 @@ if (q && a) {
   fill('quote', q, data.quotes); fill('activity', a, data.activities);
   $('#more-quote').onclick = () => fill('quote', q, data.quotes);
   $('#more-activity').onclick = () => fill('activity', a, data.activities);
-  ping().then(ok => { const st = $('#mcp-status'); if (st) st.textContent = ok ? `Disambung ke server (${MCP_BASE})` : 'Mod luar talian: guna data tempatan'; });
+  // (Status sambungan tidak dipaparkan kepada pengunjung — mereka tidak perlu tahu butiran sistem.)
 }
 
 // --- borang pendaftaran -> database pelayan (fallback IndexedDB jika luar talian)

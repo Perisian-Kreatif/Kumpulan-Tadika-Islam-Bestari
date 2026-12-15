@@ -9,7 +9,8 @@ function showAccount(user) {
   $('#login-card').hidden = true;
   const panel = $('#account-panel'); panel.hidden = false;
   $('#acc-name').textContent = user.name || user.email;
-  $('#acc-meta').textContent = `${user.email} · Peranan: ${user.role}`;
+  const roleLabel = { admin: 'Pentadbir', guru: 'Guru', ibu_bapa: 'Ibu bapa' }[user.role] || user.role;
+  $('#acc-meta').textContent = `${user.email} · ${roleLabel}`;
   $('#acc-admin-link').hidden = user.role !== 'admin';
   const av = $('#acc-avatar');
   if (av) { av.hidden = !user.avatar; if (user.avatar) av.src = user.avatar; }
