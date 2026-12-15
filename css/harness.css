@@ -1,0 +1,15 @@
+/* Harness semakan UI chatbot — susun atur frame sahaja, komponen guna chat.css */
+.harness-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3)}
+.frame{background:#fff;border:3px solid var(--c-pale);border-radius:var(--r-card);overflow:hidden;box-shadow:var(--shadow-card)}
+.frame figcaption{padding:var(--sp-2) var(--sp-3);border-bottom:3px solid var(--c-pale)}
+.frame figcaption b{display:block;font-family:var(--f-display);color:var(--c-ink)}
+.frame figcaption span{color:var(--c-muted);font-weight:700;font-size:.88rem}
+.stage{background:var(--c-pale);padding:var(--sp-3);display:grid;place-items:center;min-height:180px}
+.stage.tall{min-height:520px;align-items:start}
+.chat-panel.is-static.h-sm{height:430px}
+.chat-panel.is-static.h-md{height:500px}
+.force-icon{width:54px;padding:0}
+.force-icon .fab-label{display:none}
+.spec{display:flex;gap:.5rem;flex-wrap:wrap;margin:var(--sp-2) 0 var(--sp-3)}
+.spec span{background:#fff;border:2px solid var(--c-pale);border-radius:var(--r-pill);padding:.2rem .8rem;font-weight:800;font-size:.85rem}
+@media(max-width:900px){.harness-grid{grid-template-columns:1fr}}

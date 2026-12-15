@@ -2,7 +2,8 @@
 import random, re
 from db import content, rows
 
-STOPWORDS = {"taman", "bestari", "islam", "tadika", "taska", "dan", "yang", "di", "ke", "ada"}
+STOPWORDS = {"taman", "bestari", "islam", "tadika", "taska", "dan", "yang", "di", "ke", "ada",
+             "cawangan", "senarai", "senaraikan", "branch", "mana", "kat"}
 
 def match_branch(text):
     best, score = None, 0

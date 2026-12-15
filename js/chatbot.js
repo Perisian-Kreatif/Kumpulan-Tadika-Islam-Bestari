@@ -4,13 +4,19 @@ import { MCP_BASE } from './mcp-client.js';
 const fab = document.querySelector('#chat-fab'), panel = document.querySelector('#chat-panel');
 const msgs = document.querySelector('#chat-msgs'), chips = document.querySelector('#chat-chips');
 const form = document.querySelector('#chat-form'), input = document.querySelector('#chat-input');
-const dot = document.querySelector('#chat-dot');
-let welcomed = false;
+const sendBtn = document.querySelector('#chat-send'), dot = document.querySelector('#chat-dot');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let welcomed = false, busy = false, closeTimer = null;
 
+const scrollDown = () => msgs.scrollTo({ top: msgs.scrollHeight, behavior: reduceMotion ? 'auto' : 'smooth' });
 const addMsg = (text, who = 'bot') => {
   const row = document.createElement('div'); row.className = 'msg-row ' + who;
+  if (who === 'bot') {
+    const av = document.createElement('span'); av.className = 'avatar'; av.setAttribute('aria-hidden', 'true'); av.textContent = 'B';
+    row.append(av);
+  }
   const bubble = document.createElement('div'); bubble.className = 'bubble'; bubble.textContent = text;
-  row.append(bubble); msgs.append(row); msgs.scrollTop = msgs.scrollHeight;
+  row.append(bubble); msgs.append(row); scrollDown();
   return row;
 };
 const setChips = (list = []) => {
@@ -20,11 +26,12 @@ const setChips = (list = []) => {
   }));
 };
 async function send(text) {
-  if (!text.trim()) return;
+  if (!text.trim() || busy) return;
+  busy = true; input.disabled = true; sendBtn.disabled = true;
   addMsg(text, 'user'); setChips([]);
   const typing = addMsg('', 'bot');
-  typing.firstChild.classList.add('typing');
-  typing.firstChild.innerHTML = '<i></i><i></i><i></i>';
+  const bubble = typing.querySelector('.bubble');
+  bubble.classList.add('typing'); bubble.innerHTML = '<i></i><i></i><i></i>';
   try {
     const r = await fetch(`${MCP_BASE}/api/chat`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -38,22 +45,34 @@ async function send(text) {
     typing.remove();
     addMsg('Maaf, pembantu tidak dapat dihubungi sekarang. Sila cuba lagi atau isi borang “Tanya pendaftaran” di atas.');
     setChips(['Cara mendaftar', 'Senaraikan cawangan']);
+  } finally {
+    busy = false; input.disabled = false; sendBtn.disabled = false; input.focus();
   }
 }
 function openChat() {
-  panel.hidden = false; fab.setAttribute('aria-expanded', 'true');
+  clearTimeout(closeTimer);
+  panel.hidden = false; panel.classList.remove('closing');
+  document.body.classList.add('chat-open');
+  fab.setAttribute('aria-expanded', 'true');
   if (dot) dot.style.display = 'none';
   if (!welcomed) {
     welcomed = true;
     addMsg('Assalamualaikum! Saya pembantu Bestari. Tanya saya tentang cawangan, program, event semasa, buletin, jawatan kosong atau cara mendaftar.');
     setChips(['Senaraikan cawangan', 'Event semasa', 'Jawatan kosong', 'Cara mendaftar']);
   }
-  input.focus();
+  // Fokus input hanya pada tetikus; pada sentuh kekalkan panel supaya papan kekunci tak melompat
+  if (matchMedia('(pointer: fine)').matches) input.focus(); else panel.focus();
 }
 function closeChat() {
-  panel.hidden = true; fab.setAttribute('aria-expanded', 'false'); fab.focus();
+  if (panel.hidden) return;
+  document.body.classList.remove('chat-open');
+  fab.setAttribute('aria-expanded', 'false');
+  const done = () => { panel.hidden = true; panel.classList.remove('closing'); fab.focus(); };
+  if (reduceMotion) return done();
+  panel.classList.add('closing');
+  closeTimer = setTimeout(done, 175); // selaras --dur-fast / --ease-exit
 }
 fab.addEventListener('click', () => panel.hidden ? openChat() : closeChat());
 document.querySelector('#chat-close').addEventListener('click', closeChat);
 panel.addEventListener('keydown', e => { if (e.key === 'Escape') closeChat(); });
-form.addEventListener('submit', e => { e.preventDefault(); send(input.value); input.value = ''; input.focus(); });
+form.addEventListener('submit', e => { e.preventDefault(); send(input.value); input.value = ''; });

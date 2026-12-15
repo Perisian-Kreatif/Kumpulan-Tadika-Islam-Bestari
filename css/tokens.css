@@ -8,7 +8,7 @@
   --f-display:'Baloo 2','Nunito',system-ui,sans-serif; --f-body:'Nunito',system-ui,sans-serif;
   --fs-0:1rem; --fs-1:1.25rem; --fs-2:1.6rem; --fs-3:2.2rem; --fs-4:clamp(2.4rem,6vw,4rem);
   --sp-1:.5rem; --sp-2:1rem; --sp-3:1.5rem; --sp-4:2.5rem; --sp-5:4.5rem;
-  --r-card:28px; --r-pill:999px; --r-sm:14px;
+  --r-card:28px; --r-pill:999px; --r-sm:14px; --r-panel:20px;
   --shadow-pop:0 6px 0 rgba(15,76,117,.18);
   /* token motion & elevation — selaras panduan Astryx (fast 175ms / medium 410ms), disesuaikan vanilla */
   --dur-fast:175ms; --dur-med:410ms;
