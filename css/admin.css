@@ -71,7 +71,7 @@ body{background:var(--abg);color:var(--afg)}
 .btn:hover{background:var(--aacc);color:#fff}
 .btn.alt{background:var(--aacc);border-color:var(--aacc);color:#fff}
 .btn.mini{padding:.4rem .9rem;font-size:.85rem;box-shadow:none}
-.msg{color:var(--afg)}
+.msg{color:var(--afg);font-weight:600;font-size:.92rem;line-height:1.55}
 .hint{color:var(--amut)}
 .row-actions{display:flex;gap:.5rem;flex-wrap:wrap}
 .dash-foot{font-size:11px;color:var(--amut);margin-top:10px;font-family:var(--amono)}

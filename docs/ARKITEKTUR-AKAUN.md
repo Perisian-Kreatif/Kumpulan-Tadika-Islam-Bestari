@@ -107,3 +107,16 @@ tiada password dihantar ke Sheets (cermin `Pengguna` hanya nama/emel/peranan/sta
    (padanan emel/telefon dengan rekod `enquiries`).
 3. **Fasa 3 — Automasi:** emel jemputan/reset, gambar profil ke Cloudflare R2
    apabila bilangan pengguna besar, audit log penuh.
+
+## Lampiran: Mengaktifkan Google Sign-In
+
+1. Google Cloud Console → APIs & Services → Credentials → Create OAuth client ID
+   (Web application).
+2. Authorized JavaScript origins:
+   `https://perisian-kreatif.github.io` dan `http://localhost:6765`.
+3. Tetapkan Client ID (pengecam awam, bukan rahsia) sebagai pemboleh ubah Worker:
+   `wrangler secret put GOOGLE_CLIENT_ID` (atau nilai lalai dalam
+   `js/mcp-client.js` — `GOOGLE_CLIENT_ID`), kemudian redeploy.
+4. Pilihan pendaftaran terbuka Google: `GOOGLE_OPEN_ROLE=ibu_bapa`
+   (atau `guru`) pada Worker — jika tidak ditetapkan, hanya emel yang telah
+   dicipta admin sahaja boleh log masuk via Google.

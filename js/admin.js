@@ -267,7 +267,7 @@ $('#user-form')?.addEventListener('submit', async e => {
   initGoogle();
   $('#google-btn')?.addEventListener('click', () => {
     if (!GOOGLE_CLIENT_ID) {
-      $('#login-msg').textContent = 'Google Sign-In belum dikonfigurasi — cipta Web Client ID di Google Cloud Console (origin: https://perisian-kreatif.github.io dan http://localhost:6765), kemudian tetapkan sebagai GOOGLE_CLIENT_ID pada Worker.';
+      $('#login-msg').textContent = 'Google Sign-In belum tersedia buat masa ini. Sila log masuk dengan emel/password di atas.';
       return;
     }
     if (!gisReady) { $('#login-msg').textContent = 'Memuatkan Google Sign-In… cuba lagi sebentar.'; return; }
