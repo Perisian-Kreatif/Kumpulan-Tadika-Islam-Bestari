@@ -2,5 +2,6 @@
 bestari.db
 server.log
 .server.pid
+.git-askpass.tmp.sh
 __pycache__/
 *.pyc
