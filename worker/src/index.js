@@ -4,6 +4,7 @@
  *   wrangler secret put NVIDIA_API_KEY
  * Model & URL data boleh diubah via wrangler.toml [vars] / dashboard.
  */
+const WORKER_STARTED = Date.now();
 const MODEL_DEFAULT = "qwen/qwen4-35b-a3b"; // Qwen 4 — model lalai chatbot
 // Jika model utama tamat hayat/tidak tersedia (410/404), Worker cuba model lain (termasuk vision).
 const MODEL_FALLBACKS = ["qwen/qwen3-32b", "qwen/qwen2.5-vl-32b-instruct",
@@ -321,7 +322,7 @@ async function handleAdmin(request, env, ctx, origin, url) {
     const cnt = async sql => (await firstOf(env, sql)).n || 0;
     const uniq = `COUNT(DISTINCT COALESCE(NULLIF(visitor_id,''), ip_hash))`;
     const data = {
-      ok: true, uptime_seconds: 0, gas_configured: !!env.MONITOR_GAS_URL, db_size_kb: 0,
+      ok: true, uptime_seconds: Math.floor((Date.now() - WORKER_STARTED) / 1000), gas_configured: !!env.MONITOR_GAS_URL, db_size_kb: 0,
       counts: {
         enquiries: await cnt(`SELECT COUNT(*) AS n FROM enquiries`),
         enquiries_new: await cnt(`SELECT COUNT(*) AS n FROM enquiries WHERE status='baru'`),
