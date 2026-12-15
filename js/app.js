@@ -1,6 +1,6 @@
 import * as db from './db.js';
 import * as view from './render.js';
-import { random, ping, MCP_BASE, apiGet, apiPost } from './mcp-client.js';
+import { random, ping, MCP_BASE, apiGet, apiPost, loadEvents } from './mcp-client.js';
 
 const $ = s => document.querySelector(s);
 
@@ -61,12 +61,12 @@ document.querySelectorAll('.chip[data-f]').forEach(c => c.addEventListener('clic
 }));
 
 // --- papan pengumuman: event, buletin (tapis audien), jawatan
-if ($('#events-list')) view.events($('#events-list'), await apiGet('/api/events', []));
+if ($('#events-list')) view.events($('#events-list'), await loadEvents());
 if ($('#jobs-list')) view.jobs($('#jobs-list'), await apiGet('/api/jobs', []));
 const loadBulletins = async aud => { const el = $('#bulletins-list'); if (el) view.bulletins(el, await apiGet('/api/bulletins' + (aud ? `?audience=${aud}` : ''), [])); };
 await loadBulletins('');
 // Dashboard laman utama: hanya event & buletin terkini (1 + 2)
-if ($('#dash-event')) view.events($('#dash-event'), (await apiGet('/api/events', [])).slice(0, 1));
+if ($('#dash-event')) view.events($('#dash-event'), (await loadEvents()).slice(0, 1));
 if ($('#dash-bulletins')) view.bulletins($('#dash-bulletins'), (await apiGet('/api/bulletins', [])).slice(0, 2));
 document.querySelectorAll('.aud-chip').forEach(c => c.addEventListener('click', () => {
   document.querySelectorAll('.aud-chip').forEach(x => x.setAttribute('aria-pressed', x === c));

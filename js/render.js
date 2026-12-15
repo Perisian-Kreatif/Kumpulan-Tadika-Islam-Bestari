@@ -11,6 +11,7 @@ const MONTHS = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', '
 const empty = text => h('p', { className: 'empty' }, text);
 
 export function branches(el, list, filter) {
+  if (!el) return;
   el.replaceChildren(...list.filter(b => filter === 'semua' || b.types.includes(filter)).map(b => h('article', { className: 'card' },
     ...b.types.map(t => h('span', { className: 'tag ' + t }, LABEL[t])),
     h('h3', {}, b.name), h('p', {}, b.address),
@@ -19,6 +20,7 @@ export function branches(el, list, filter) {
     h('button', { className: 'btn sm', dataset: { branch: b.name } }, 'Daftar di cawangan ini'))));
 }
 export function timeline(el, list) {
+  if (!el) return;
   el.replaceChildren(...[...list].sort((a, b) => a.since - b.since).map(b =>
     h('div', { className: 't-row' },
       h('span', { className: 't-year' }, String(b.since)),
@@ -27,10 +29,12 @@ export function timeline(el, list) {
         h('small', {}, [...b.types.map(t => LABEL[t] || t), b.reg || 'Pendaftaran: sila tanya cawangan'].join(' · '))))));
 }
 export function programs(el, list) {
+  if (!el) return;
   el.replaceChildren(...list.map(p => h('article', { className: 'card prog ' + p.color },
     h('h3', {}, p.title), h('small', {}, p.age), h('ul', {}, ...p.points.map(x => h('li', {}, x))))));
 }
 export function events(el, list) {
+  if (!el) return;
   if (!list.length) return el.replaceChildren(empty('Belum ada event semasa. Event akan dipaparkan di sini tidak lama lagi.'));
   el.replaceChildren(...list.map(e => {
     const d = (e.event_date || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -45,6 +49,7 @@ export function events(el, list) {
   }));
 }
 export function bulletins(el, list) {
+  if (!el) return;
   if (!list.length) return el.replaceChildren(empty('Belum ada buletin untuk kategori ini.'));
   el.replaceChildren(...list.map(b => h('article', { className: 'card bulletin' + (b.pinned ? ' pinned' : '') },
     b.pinned ? h('span', { className: 'pin' }, 'PENTING') : null,
@@ -53,6 +58,7 @@ export function bulletins(el, list) {
     h('small', {}, (b.created_at || '').slice(0, 10)))));
 }
 export function jobs(el, list) {
+  if (!el) return;
   if (!list.length) return el.replaceChildren(empty('Tiada jawatan kosong pada masa ini.'));
   el.replaceChildren(...list.map(j => h('article', { className: 'card' },
     j.employment_type ? h('span', { className: 'tag aud' }, j.employment_type) : null,
@@ -62,6 +68,7 @@ export function jobs(el, list) {
     h('button', { className: 'btn sm alt', dataset: { job: j.title } }, 'Mohon jawatan ini'))));
 }
 export function reviews(el, list) {
+  if (!el) return;
   if (!list.length) return el.replaceChildren(empty('Belum ada ulasan diluluskan. Jadilah yang pertama berkongsi pengalaman anda.'));
   el.replaceChildren(...list.map(r => h('article', { className: 'card' },
     h('span', { className: 'stars', 'aria-label': `Penilaian ${r.rating} daripada 5` }, '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating)),

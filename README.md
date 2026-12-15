@@ -63,6 +63,20 @@ vanilla — prinsip Astryx dipakai, bukan keseluruhan React.
    `Event`, `Buletin`, `Jawatan Kosong`, `Maklum Balas UI`.
    Butang di panel admin menarik semula Soalan/Event/Buletin/Jawatan dari Sheets.
 
+## Static Repo API (event)
+
+Event terkini boleh dimuatkan daripada repo API statik (`static-api/events.json`)
+sebagai alternatif/fallback kepada database:
+
+1. Tetapkan `localStorage.setItem('staticApiBase','https://<user>.github.io/<repo>')`
+   untuk mengutamakan repo statik berasingan, atau
+2. Biarkan kosong — frontend guna `/api/events` (DB) dahulu, kemudian
+   `/static-api/events.json` repo ini sendiri sebagai sandaran.
+
+Jana semula fail statik daripada DB dengan `python3 tools/export_static.py`,
+kemudian komit & tolak `static-api/*.json`. Format diterangkan dalam
+`static-api/README.md`.
+
 ## API utama
 
 - `GET /api/health /api/stats /api/content /api/branches /api/grade`
