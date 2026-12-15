@@ -18,6 +18,14 @@ export function branches(el, list, filter) {
     h('small', {}, `Sejak ${b.since}`),
     h('button', { className: 'btn sm', dataset: { branch: b.name } }, 'Daftar di cawangan ini'))));
 }
+export function timeline(el, list) {
+  el.replaceChildren(...[...list].sort((a, b) => a.since - b.since).map(b =>
+    h('div', { className: 't-row' },
+      h('span', { className: 't-year' }, String(b.since)),
+      h('div', {},
+        h('b', {}, b.name),
+        h('small', {}, [...b.types.map(t => LABEL[t] || t), b.reg || 'Pendaftaran: sila tanya cawangan'].join(' · '))))));
+}
 export function programs(el, list) {
   el.replaceChildren(...list.map(p => h('article', { className: 'card prog ' + p.color },
     h('h3', {}, p.title), h('small', {}, p.age), h('ul', {}, ...p.points.map(x => h('li', {}, x))))));

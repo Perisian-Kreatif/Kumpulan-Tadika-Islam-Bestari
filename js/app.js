@@ -36,6 +36,7 @@ view.programs($('#programs'), programs);
 const sel = $('#review-branch');
 for (const b of branches) { const o = document.createElement('option'); o.textContent = b.name; o.value = b.name; sel.append(o); }
 $('#stat-branches').textContent = branches.length;
+view.timeline($('#timeline-list'), branches);
 
 let filter = 'semua';
 const draw = () => view.branches($('#branches'), branches, filter);

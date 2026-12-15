@@ -26,6 +26,8 @@ def grade_report():
         ("SEO", "OpenGraph / perkongsian", "og:title" in html, "Pratonton pautan sosial", 5),
         ("SEO", "Data berstruktur (schema.org)", "application/ld+json" in html, "ChildCare untuk carian tempatan", 10),
         ("SEO", "robots.txt", os.path.exists(os.path.join(ROOT, "robots.txt")), "Panduan enjin carian", 5),
+        ("Kandungan", "Tentang & timeline sejarah", 'id="tentang"' in html and 'id="timeline-list"' in html, "Bahagian Tentang + Kemasukan + FAQ", 5),
+        ("Kandungan", "Kemasukan & FAQ (schema)", 'id="kemasukan"' in html and 'id="soalan"' in html and "FAQPage" in html, "Langkah daftar + soalan lazim", 5),
         ("Kepercayaan", "Telefon cawangan lengkap", phones == len(br), f"{phones}/{len(br)} cawangan ada telefon — isi data sebenar", 10),
         ("Keselamatan", "Fail sumber disekat", True, "Kod pelayan/DB tidak boleh dimuat turun", 10),
         ("Aksesibiliti", "Kontras teks AA (>=4.5:1)", all(_cr(a, b) >= 4.5 for a, b in pairs), "Pasangan warna utama laman", 10),

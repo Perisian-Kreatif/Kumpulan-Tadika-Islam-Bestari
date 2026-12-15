@@ -1,0 +1,14 @@
+{
+  "name": "Tadika dan Taska Islam Bestari",
+  "short_name": "Bestari",
+  "description": "Taska & Tadika Islam dwibahasa di Kuala Langat — cawangan, program, event dan pendaftaran.",
+  "lang": "ms",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fbfdff",
+  "theme_color": "#0f4c75",
+  "icons": [
+    { "src": "/assets/logo-round.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

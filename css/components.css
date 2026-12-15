@@ -70,6 +70,15 @@
 .closing{color:var(--c-pink-dark)!important;font-weight:800}
 .empty{border:3px dashed var(--c-sky);border-radius:var(--r-card);padding:var(--sp-3);color:var(--c-muted);font-weight:700;background:#fff}
 .stars{color:#8a6d00;letter-spacing:.15em;font-size:1.05rem}
+.timeline{display:grid;gap:.6rem}
+.t-row{display:flex;gap:var(--sp-2);align-items:flex-start;background:#fff;border:3px solid var(--c-pale);border-radius:var(--r-sm);padding:.7rem 1rem}
+.t-year{background:var(--c-ink);color:#fff;font:800 1rem var(--f-display);border-radius:var(--r-pill);padding:.15rem .8rem;min-width:76px;text-align:center}
+.t-row small{display:block;color:var(--c-muted);font-weight:700}
+.step-num{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--c-pink-dark);color:#fff;font:800 var(--fs-2) var(--f-display);margin-bottom:.8rem}
+.faq-item{background:#fff;border:3px solid var(--c-pale);border-radius:var(--r-sm);margin-bottom:.6rem}
+.faq-item summary{cursor:pointer;font-weight:800;padding:1rem 1.2rem}
+.faq-item summary:hover{background:var(--c-pale)}
+.faq-item p{padding:0 1.2rem 1rem}
 form{display:grid;gap:var(--sp-2);max-width:560px}
 label{font-weight:800;display:grid;gap:.25rem}
 input,select,textarea{font:inherit;padding:.7rem 1rem;border:3px solid var(--c-sky);border-radius:var(--r-sm);background:#fff;

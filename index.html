@@ -13,6 +13,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/chat.css">
 <link rel="icon" href="assets/logo-round.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Berapa umur anak untuk Taska dan Tadika?","acceptedAnswer":{"@type":"Answer","text":"Taska untuk anak 3 bulan hingga 4 tahun. Tadika untuk anak 4 hingga 6 tahun."}},
+{"@type":"Question","name":"Apakah perbezaan Taska dan Tadika?","acceptedAnswer":{"@type":"Answer","text":"Taska memberi asuhan penuh kasih sayang, doa harian dan bermain sambil belajar. Tadika memberi Bahasa Inggeris dan Bahasa Malaysia, pendidikan Islam dan persediaan ke sekolah rendah."}},
+{"@type":"Question","name":"Adakah setiap cawangan menawarkan kedua-duanya?","acceptedAnswer":{"@type":"Answer","text":"Tidak semestinya. Ada cawangan Tadika sahaja, Taska sahaja, atau kedua-duanya. Semak bahagian Cawangan di laman ini."}},
+{"@type":"Question","name":"Apakah itu program Pratahfiz?","acceptedAnswer":{"@type":"Answer","text":"Pratahfiz ialah pengenalan hafazan untuk anak Tadika: hafazan surah pilihan Juz Amma, azan, nasyid, qasidah dan pembentukan akhlak."}},
+{"@type":"Question","name":"Bagaimana cara mendaftar?","acceptedAnswer":{"@type":"Answer","text":"Pilih cawangan, isi borang Tanya Pendaftaran di laman ini, dan pihak cawangan akan menghubungi anda."}},
+{"@type":"Question","name":"Berapakah yuran?","acceptedAnswer":{"@type":"Answer","text":"Yuran berbeza mengikut cawangan. Tanya cawangan pilihan anda melalui borang pendaftaran untuk kadar terkini."}}]}
+</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"ChildCare","name":"Tadika dan Taska Islam Bestari","description":"Pusat pendidikan awal kanak-kanak Islam dwibahasa di Kuala Langat.","email":"","address":{"@type":"PostalAddress","addressLocality":"Kuala Langat","addressRegion":"Selangor","addressCountry":"MY"},"subOrganization":[
 {"@type":"ChildCare","name":"Taska Islam Bestari, Taman Pahlawan","address":"No. 2, Jalan Pahlawan 3, Taman Pahlawan, Telok Panglima Garang, 42500 Kuala Langat"},
@@ -30,7 +40,7 @@
 <header class="top" id="topbar"><div class="wrap">
   <a href="#kandungan" aria-label="Bestari — ke atas"><img src="assets/logo-banner.jpg" alt="Tadika dan Taska Islam Bestari"></a>
   <nav class="nav" aria-label="Utama">
-    <a href="#cawangan">Cawangan</a><a href="#program">Program</a><a href="#papan">Papan Pengumuman</a><a href="#kerjaya">Kerjaya</a><a href="#ulasan">Ulasan</a><a href="#hubungi">Hubungi</a>
+    <a href="#tentang">Tentang</a><a href="#cawangan">Cawangan</a><a href="#program">Program</a><a href="#kemasukan">Kemasukan</a><a href="#papan">Papan Pengumuman</a><a href="#kerjaya">Kerjaya</a><a href="#hubungi">Hubungi</a>
   </nav>
 </div></header>
 <main id="kandungan">
@@ -48,6 +58,21 @@
   <div class="stat"><b><span data-count="2">0</span></b>Pendaftaran KPM &amp; JKM</div>
 </div></div></section>
 
+<section id="tentang"><div class="wrap">
+  <div class="head reveal"><h2>Tentang Bestari</h2><p>Kumpulan Tadika dan Taska Islam Bestari ialah pusat pendidikan awal kanak-kanak Islam di Kuala Langat, Selangor. Cawangan terawal kami bermula pada 1998 dan kini kami berkembang kepada lima cawangan.</p></div>
+  <div class="board">
+    <div class="reveal"><h3 style="margin-bottom:var(--sp-2)">Perjalanan kami</h3><div class="timeline" id="timeline-list"><p class="empty">Memuatkan sejarah…</p></div></div>
+    <div class="reveal"><h3 style="margin-bottom:var(--sp-2)">Falsafah &amp; pendaftaran</h3>
+      <p style="margin-bottom:var(--sp-2)">Anak belajar, bermain dan membesar dengan akhlak yang baik — dalam Bahasa Inggeris dan Bahasa Malaysia, dengan asas Islam yang kukuh.</p>
+      <p style="margin-bottom:var(--sp-2)">Setiap cawangan berdaftar dengan pihak berkuasa berkaitan:</p>
+      <div class="trust" style="margin-top:0">
+        <span>🎓 Tadika — Kementerian Pendidikan Malaysia (KPM)</span>
+        <span>🧸 Taska — Jabatan Kebajikan Masyarakat (JKM)</span>
+      </div>
+      <p style="margin-top:var(--sp-2)"><a class="btn sm" href="#cawangan">Lihat cawangan kami</a></p></div>
+  </div>
+</div></section>
+
 <section class="band" id="cawangan"><div class="wrap">
   <div class="head reveal"><h2>Cawangan kami</h2><p>Ada cawangan Tadika sahaja, Taska sahaja, atau kedua-duanya. Tadika berdaftar dengan KPM dan Taska dengan JKM.</p></div>
   <div class="chips" role="group" aria-label="Tapis jenis">
@@ -60,6 +85,17 @@
 <section id="program"><div class="wrap">
   <div class="head reveal"><h2>Program</h2><p>Belajar secara bermain, dalam Bahasa Inggeris dan Bahasa Malaysia, dengan asas Islam yang kukuh.</p></div>
   <div class="grid reveal" id="programs"></div>
+</div></section>
+
+<section class="band" id="kemasukan"><div class="wrap">
+  <div class="head reveal"><h2>Kemasukan &amp; pendaftaran</h2><p>Empat langkah mudah untuk memulakan perjalanan anak anda di Bestari.</p></div>
+  <div class="grid reveal">
+    <article class="card"><span class="step-num">1</span><h3>Pilih cawangan</h3><p>Semak senarai cawangan kami — ada yang menawarkan Taska, Tadika, atau kedua-duanya.</p></article>
+    <article class="card"><span class="step-num">2</span><h3>Isi borang pertanyaan</h3><p>Lengkapkan borang “Tanya pendaftaran” di bawah dengan nama dan no. telefon anda.</p></article>
+    <article class="card"><span class="step-num">3</span><h3>Kami hubungi anda</h3><p>Pihak cawangan akan menghubungi anda untuk menjawab soalan termasuk yuran terkini.</p></article>
+    <article class="card"><span class="step-num">4</span><h3>Sahkan pendaftaran</h3><p>Ikuti panduan cawangan untuk pengesahan tempat dan dokumen yang diperlukan.</p></article>
+  </div>
+  <p class="reveal" style="margin-top:var(--sp-3)"><a class="btn alt" href="#hubungi">Mulakan langkah 2 — isi borang</a></p>
 </div></section>
 
 <section id="papan"><div class="wrap">
@@ -101,7 +137,19 @@
   </form>
 </div></section>
 
-<section id="hubungi"><div class="wrap">
+<section id="soalan"><div class="wrap">
+  <div class="head reveal"><h2>Soalan kerap ditanya</h2><p>Jawapan ringkas untuk soalan yang selalu ditanya ibu bapa.</p></div>
+  <div class="reveal" style="max-width:780px">
+    <details class="faq-item"><summary>Berapa umur anak untuk Taska dan Tadika?</summary><p>Taska untuk anak 3 bulan hingga 4 tahun. Tadika untuk anak 4 hingga 6 tahun.</p></details>
+    <details class="faq-item"><summary>Apakah perbezaan Taska dan Tadika?</summary><p>Taska memberi asuhan penuh kasih sayang, doa harian dan bermain sambil belajar. Tadika memberi Bahasa Inggeris dan Bahasa Malaysia, pendidikan Islam dan persediaan ke sekolah rendah.</p></details>
+    <details class="faq-item"><summary>Adakah setiap cawangan menawarkan kedua-duanya?</summary><p>Tidak semestinya. Ada cawangan Tadika sahaja, Taska sahaja, atau kedua-duanya. Semak bahagian Cawangan di laman ini.</p></details>
+    <details class="faq-item"><summary>Apakah itu program Pratahfiz?</summary><p>Pratahfiz ialah pengenalan hafazan untuk anak Tadika: hafazan surah pilihan Juz Amma, azan, nasyid, qasidah dan pembentukan akhlak.</p></details>
+    <details class="faq-item"><summary>Bagaimana cara mendaftar?</summary><p>Pilih cawangan, isi borang Tanya Pendaftaran di laman ini, dan pihak cawangan akan menghubungi anda.</p></details>
+    <details class="faq-item"><summary>Berapakah yuran?</summary><p>Yuran berbeza mengikut cawangan. Tanya cawangan pilihan anda melalui borang pendaftaran untuk kadar terkini.</p></details>
+  </div>
+</div></section>
+
+<section class="band" id="hubungi"><div class="wrap">
   <div class="head reveal"><h2>Tanya pendaftaran</h2><p>Isi borang ini — pertanyaan dihantar terus ke pangkalan data Bestari dan pihak cawangan akan menghubungi anda.</p></div>
   <form id="enquiry" class="reveal">
     <label>Nama ibu atau bapa<input name="parent" autocomplete="name" required></label>
@@ -115,7 +163,7 @@
 </div></section>
 </main>
 <footer><div class="wrap">
-  <nav aria-label="Pautan kaki"><a href="#cawangan">Cawangan</a><a href="#program">Program</a><a href="#papan">Papan Pengumuman</a><a href="#kerjaya">Kerjaya</a><a href="admin.html">Panel Pantau &amp; Gred</a></nav>
+  <nav aria-label="Pautan kaki"><a href="#tentang">Tentang</a><a href="#cawangan">Cawangan</a><a href="#program">Program</a><a href="#kemasukan">Kemasukan</a><a href="#papan">Papan Pengumuman</a><a href="#soalan">Soalan Lazim</a><a href="#kerjaya">Kerjaya</a><a href="admin.html">Panel Pantau &amp; Gred</a></nav>
   <p>Kumpulan Tadika dan Taska Islam Bestari, Kuala Langat, Selangor. Sila sahkan alamat dan nombor pendaftaran terus dengan cawangan.</p>
   <p>© <span id="year"></span> Tadika dan Taska Islam Bestari. Pengunjung laman: <b id="visitor-total-2">–</b></p>
 </div></footer>

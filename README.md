@@ -4,6 +4,11 @@ Laman modular vanilla HTML/CSS/JS (Bahasa Melayu utama) + pelayan Python stdlib
 dengan database SQLite, chatbot tempatan, panel pantau/debug dan penyegerakan
 ke Google Apps Script (GAS) + Google Sheets.
 
+Bahagian laman: Tentang (timeline sejarah dari data cawangan) · Cawangan ·
+Program · Kemasukan (4 langkah) · Papan Pengumuman (event + buletin ibu
+bapa/guru) · Hari Ini · Jawatan Kosong · Ulasan Ibu Bapa · Soalan Lazim
+(FAQ + schema FAQPage) · Hubungi — semuanya dalam Bahasa Melayu utama.
+
 ## Jalankan
 
 - Linux/macOS: `./start.sh` (port lalai 6765, atau `./start.sh 8080`) · `./stop.sh`
