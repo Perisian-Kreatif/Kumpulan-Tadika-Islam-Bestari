@@ -40,3 +40,6 @@ node_modules/
 # Sijil & kunci peribadi — jangan sesekali push
 *.pem
 *.key
+
+# Kod GAS — diurus berasingan dalam Apps Script, tidak dipush ke repo ini
+/gas/
