@@ -34,7 +34,7 @@ else {
 })();
 const clockEl = $('#live-clock');
 if (clockEl) {
-  const tickClock = () => { clockEl.textContent = new Intl.DateTimeFormat('ms-MY', { timeZone: 'Asia/Kuala_Lumpur', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }).format(new Date()).replace(/\bPTG\b/g, 'PM').replace(/\bPG\b/g, 'AM') + ' MYT'; };
+  const tickClock = () => { clockEl.textContent = new Intl.DateTimeFormat('ms-MY', { timeZone: 'Asia/Kuala_Lumpur', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }).format(new Date()).replace(/\bPTG\b/g, 'PM').replace(/\bPG\b/g, 'AM') + ' 🇲🇾'; };
   tickClock(); setInterval(tickClock, 1000);
 }
 getStats().then(s => {
