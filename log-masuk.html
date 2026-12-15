@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ms"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Log Masuk Akaun | Tadika dan Taska Islam Bestari</title>
+<meta name="description" content="Log masuk akaun pengguna Bestari — guru, ibu bapa dan pentadbir — menggunakan emel dan password, atau Google Sign-In.">
+<meta name="theme-color" content="#0f4c75">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/chat.css">
+<link rel="icon" href="assets/logo-round.png"><link rel="manifest" href="manifest.webmanifest">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head><body>
+<!--HEADER-->
+<main id="kandungan">
+<section class="band" id="log-masuk"><div class="wrap">
+  <div class="head reveal" style="text-align:center;max-width:560px;margin-inline:auto"><h1 class="page-title">Log masuk akaun</h1><p>Untuk guru, ibu bapa dan pentadbir Bestari. Belum ada akaun? Hubungi cawangan anda untuk didaftarkan.</p></div>
+
+  <div id="account-panel" class="card reveal" style="max-width:520px;margin:auto" hidden>
+    <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1rem">
+      <img id="acc-avatar" class="avatar-lg" alt="" hidden>
+      <div><h2 id="acc-name">—</h2><p class="hint" id="acc-meta">—</p></div>
+    </div>
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.2rem">
+      <a class="btn sm" href="papan.html">Papan Pengumuman</a>
+      <a class="btn sm alt" id="acc-admin-link" href="admin.html" hidden>Panel Admin</a>
+      <button class="btn sm" id="acc-logout" type="button" style="background:var(--c-pale);color:var(--c-ink)">Log keluar</button>
+    </div>
+    <form id="profile-form" style="display:grid;gap:var(--sp-2)">
+      <h3 style="font-size:1rem">Tetapan profil</h3>
+      <label>Nama penuh<input id="prof-name" name="name" autocomplete="name" required></label>
+      <label>No. telefon<input id="prof-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="cth: 012-3456789"></label>
+      <label>Gambar profil<input id="prof-file" type="file" accept="image/*"></label>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:center">
+        <button class="btn sm" type="submit">Simpan profil</button>
+        <button class="btn sm" id="prof-remove-avatar" type="button" style="background:var(--c-pale);color:var(--c-ink)" hidden>Buang gambar</button>
+      </div>
+    </form>
+    <form id="password-form" style="display:grid;gap:var(--sp-2);margin-top:1.4rem">
+      <h3 style="font-size:1rem">Tukar password</h3>
+      <label>Password semasa<input id="pw-current" type="password" autocomplete="current-password" required></label>
+      <label>Password baharu (min. 8 aksara)<input id="pw-new" type="password" autocomplete="new-password" required minlength="8"></label>
+      <label>Sahkan password baharu<input id="pw-confirm" type="password" autocomplete="new-password" required minlength="8"></label>
+      <div><button class="btn sm alt" type="submit">Kemas kini password</button></div>
+    </form>
+    <p class="msg" id="profile-msg" role="status" style="margin-top:.8rem"></p>
+  </div>
+
+  <div id="login-card" class="card reveal" style="max-width:480px;margin:auto">
+    <form id="account-login-form">
+      <label>Emel<input name="email" type="email" autocomplete="username" required placeholder="cth: guru@bestari.edu.my"></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="btn" type="submit" style="width:100%">Log masuk</button>
+    </form>
+    <div style="display:flex;align-items:center;gap:.8rem;margin:1rem 0;color:var(--c-muted);font-size:.82rem;font-weight:700"><span style="flex:1;border-top:1px solid rgba(18,58,92,.12)"></span>atau<span style="flex:1;border-top:1px solid rgba(18,58,92,.12)"></span></div>
+    <button id="google-btn" type="button" class="google-btn"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.7 2.4 30.2 0 24 0 14.6 0 6.4 5.4 2.6 13.2l8 6.2C12.6 13.7 17.9 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.3c-.5 2.9-2.1 5.3-4.5 6.9l7 5.4c4.1-3.8 7.3-9.4 7.3-16.3z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-8-6.2C1.2 16 0 19.9 0 24c0 4.1 1.2 8 3.4 11l7.2-6.4z"/><path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.2-5.6l-7-5.4c-1.9 1.3-4.4 2-8.2 2-6.2 0-11.4-4.3-13.4-10.1l-8 6.2C6.4 42.6 14.6 48 24 48z"/></svg><span>Log masuk dengan Google</span></button>
+    <div id="google-signin" style="display:flex;justify-content:center;margin-top:10px"></div>
+    <p class="msg" id="login-msg" role="status" style="margin-top:.8rem"></p>
+    <p class="hint" style="margin-top:.8rem">Pentadbir sistem juga boleh log masuk ke panel admin dari halaman ini sebaik sahaja akaun admin disahkan. Password admin tunggal kekal berfungsi di <a href="admin.html">Panel Admin</a>.</p>
+  </div>
+</div></section>
+</main>
+<!--FOOTER-->
+<!--CHAT-->
+<script type="module" src="js/main.js"></script>
+<script type="module" src="js/log-masuk.js"></script>
+</body></html>

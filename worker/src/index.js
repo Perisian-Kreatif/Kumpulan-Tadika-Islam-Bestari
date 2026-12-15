@@ -56,7 +56,11 @@ async function ensureSchema(env) {
     keywords TEXT, answer TEXT, category TEXT DEFAULT '', active INTEGER DEFAULT 1, created_at TEXT DEFAULT CURRENT_TIMESTAMP)`).run();
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT UNIQUE,
     name TEXT, role TEXT DEFAULT 'guru', password_hash TEXT, salt TEXT, iterations INTEGER DEFAULT 100000,
+    phone TEXT DEFAULT '', avatar TEXT DEFAULT '',
     is_active INTEGER DEFAULT 1, last_login_at TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)`).run();
+  const userCols = (await env.DB.prepare(`PRAGMA table_info(users)`).all()).results || [];
+  if (!userCols.some(c => c.name === "phone")) await env.DB.prepare(`ALTER TABLE users ADD COLUMN phone TEXT DEFAULT ''`).run();
+  if (!userCols.some(c => c.name === "avatar")) await env.DB.prepare(`ALTER TABLE users ADD COLUMN avatar TEXT DEFAULT ''`).run();
   await env.DB.prepare(`CREATE TABLE IF NOT EXISTS sessions(token_hash TEXT PRIMARY KEY, user_id INTEGER,
     expires_at TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)`).run();
   const chatCols = (await env.DB.prepare(`PRAGMA table_info(chat_logs)`).all()).results || [];
@@ -240,7 +244,7 @@ async function sessionUser(request, env) {
   const auth = request.headers.get("Authorization") || "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
   if (!token) return null;
-  const row = await firstOf(env, `SELECT u.id,u.email,u.name,u.role,u.is_active FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>datetime('now')`, await sha256Hex(token));
+  const row = await firstOf(env, `SELECT u.id,u.email,u.name,u.role,u.is_active,u.phone,u.avatar FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>datetime('now')`, await sha256Hex(token));
   return row?.id && row.is_active ? row : null;
 }
 async function issueSession(env, user) {
@@ -298,6 +302,43 @@ async function handleAuth(request, env, origin, url) {
     if (!user.is_active) return json({ ok: false, error: "akaun tidak aktif" }, 401, origin);
     const token = await issueSession(env, user);
     return json({ ok: true, token, user: { id: user.id, email: user.email, name: user.name, role: user.role } }, 200, origin);
+  }
+  if (p === "/api/auth/profile" && request.method === "POST") {
+    const user = await sessionUser(request, env);
+    if (!user) return json({ ok: false, error: "sesi tidak sah" }, 401, origin);
+    let body = {}; try { body = await request.json(); } catch { return json({ ok: false, error: "JSON tidak sah" }, 400, origin); }
+    const name = String(body.name || "").trim().slice(0, 120);
+    const phone = String(body.phone || "").trim().slice(0, 20);
+    if (!name) return json({ ok: false, error: "nama diperlukan" }, 400, origin);
+    if (phone && !/^[+0-9][0-9\s-]{5,19}$/.test(phone)) return json({ ok: false, error: "no. telefon tidak sah" }, 400, origin);
+    let avatar = user.avatar || "";
+    if ("avatar" in body) {
+      const a = String(body.avatar || "");
+      if (a === "") avatar = "";
+      else if (/^data:image\/(png|jpeg|jpg|webp);base64,/.test(a) && a.length < 400000) avatar = a;
+      else return json({ ok: false, error: "gambar profil tidak sah atau terlalu besar" }, 400, origin);
+    }
+    await env.DB.prepare(`UPDATE users SET name=?,phone=?,avatar=? WHERE id=?`).bind(name, phone, avatar, user.id).run();
+    return json({ ok: true, user: { ...user, name, phone, avatar } }, 200, origin);
+  }
+  if (p === "/api/auth/change-password" && request.method === "POST") {
+    const session = await sessionUser(request, env);
+    if (!session) return json({ ok: false, error: "sesi tidak sah" }, 401, origin);
+    let body = {}; try { body = await request.json(); } catch { return json({ ok: false, error: "JSON tidak sah" }, 400, origin); }
+    const full = await firstOf(env, `SELECT * FROM users WHERE id=?`, session.id);
+    const newPw = String(body.new_password || "");
+    if (newPw.length < 8) return json({ ok: false, error: "password baharu minimum 8 aksara" }, 400, origin);
+    const candidate = await hashPassword(String(body.current_password || ""), full.salt, full.iterations || 100000);
+    const valid = candidate.length === (full.password_hash || "").length &&
+      [...candidate].reduce((acc, ch, i) => acc | (ch.charCodeAt(0) ^ full.password_hash.charCodeAt(i)), 0) === 0;
+    if (!valid) return json({ ok: false, error: "password semasa tidak betul" }, 401, origin);
+    const salt = randomHex(16);
+    const hash = await hashPassword(newPw, salt, 100000);
+    await env.DB.prepare(`UPDATE users SET password_hash=?,salt=?,iterations=100000 WHERE id=?`).bind(hash, salt, full.id).run();
+    const auth = request.headers.get("Authorization") || "";
+    const curHash = await sha256Hex(auth.startsWith("Bearer ") ? auth.slice(7).trim() : "");
+    await env.DB.prepare(`DELETE FROM sessions WHERE user_id=? AND token_hash!=?`).bind(full.id, curHash).run();
+    return json({ ok: true }, 200, origin);
   }
   if (p === "/api/auth/me" && request.method === "GET") {
     const user = await sessionUser(request, env);

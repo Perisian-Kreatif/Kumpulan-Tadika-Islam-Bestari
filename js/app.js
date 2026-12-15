@@ -1,6 +1,6 @@
 import * as db from './db.js';
 import * as view from './render.js';
-import { random, ping, MCP_BASE, apiGet, apiPost, loadEvents, trackVisit, getStats } from './mcp-client.js';
+import { random, ping, MCP_BASE, CHAT_API_BASE, timeoutSignal, apiGet, apiPost, loadEvents, trackVisit, getStats } from './mcp-client.js';
 
 const $ = s => document.querySelector(s);
 
@@ -187,6 +187,18 @@ if (navToggle && mainNav) {
 }
 
 // Nav aktif ikut halaman semasa (tiada lagi pautan #)
+// Label nav bertukar kepada "Akaun saya" apabila sesi pengguna aktif
+{
+  const navLogin = $('.nav-login');
+  const sessTok = sessionStorage.getItem('bestariSessionToken');
+  if (navLogin && sessTok) {
+    navLogin.textContent = 'Akaun saya';
+    fetch(`${CHAT_API_BASE}/api/auth/me`, { headers: { Authorization: `Bearer ${sessTok}` }, signal: timeoutSignal(5000) })
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { if (d?.user?.name) navLogin.textContent = 'Akaun · ' + d.user.name.split(' ')[0]; })
+      .catch(() => {});
+  }
+}
 const currentPage = location.pathname.split('/').pop() || 'index.html';
 document.querySelectorAll('.nav a').forEach(a => {
   if (a.getAttribute('href') === currentPage) { a.classList.add('active'); a.setAttribute('aria-current', 'page'); }
