@@ -54,7 +54,8 @@ async function send(text, image = null) {
   try {
     const data = await ask(shown, image);
     typing.remove();
-    addMsg(data.reply);
+    const genImg = data.image ? (typeof data.image === 'string' ? data.image : `data:${data.image.media_type || 'image/png'};base64,${data.image.data}`) : null;
+    addMsg(data.reply, 'bot', genImg);
     history.push({ role: 'assistant', content: data.reply });
     setChips(data.suggestions || []);
   } catch {

@@ -4,7 +4,25 @@
  *   wrangler secret put NVIDIA_API_KEY
  * Model & URL data boleh diubah via wrangler.toml [vars] / dashboard.
  */
-const MODEL_DEFAULT = "meta/llama-3.2-11b-vision-instruct"; // multimodal (teks + imej)
+const MODEL_DEFAULT = "qwen/qwen4-35b-a3b"; // Qwen 4 — model lalai chatbot
+// Jika model utama tamat hayat/tidak tersedia (410/404), Worker cuba model lain (termasuk vision).
+const MODEL_FALLBACKS = ["qwen/qwen3-32b", "qwen/qwen2.5-vl-32b-instruct",
+  "meta/llama-4-scout-17b-16e-instruct", "microsoft/phi-4-multimodal-instruct"];
+
+async function generateImage(env, prompt) {
+  const r = await fetch("https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux.1-dev", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Accept": "application/json", "Authorization": `Bearer ${env.NVIDIA_API_KEY}` },
+    body: JSON.stringify({ prompt, mode: "base", cfg_scale: 3.5, width: 1024, height: 1024, seed: 0, steps: 50 }),
+  });
+  if (!r.ok) {
+    console.error("FLUX gagal:", r.status, (await r.text()).slice(0, 300));
+    return null;
+  }
+  const d = await r.json().catch(() => null);
+  const b64 = d?.artifacts?.[0]?.base64 || d?.artifacts?.[0]?.image || d?.images?.[0]?.b64_json || d?.images?.[0]?.image || null;
+  return b64 ? { media_type: "image/png", data: b64 } : null;
+}
 const PAGES_BASE = "https://perisian-kreatif.github.io/Kumpulan-Tadika-Islam-Bestari";
 
 const json = (obj, status = 200, origin = "*") => new Response(JSON.stringify(obj), {
@@ -80,6 +98,14 @@ export default {
     const img = body.image;
     const rawImg = typeof img === "string" ? img : (img?.data && img?.media_type ? `data:${img.media_type};base64,${img.data}` : null);
     if (rawImg && /^data:image\/(png|jpeg|jpg|webp|gif);base64,/.test(rawImg) && rawImg.length < 7_000_000) imageUrl = rawImg;
+    // Jana imej (FLUX) jika pengguna minta gambar dan tiada imej dilampirkan
+    if (!imageUrl && /(buatkan|buat|jana|cipta|lukis|generate|create|make|draw)[^.]{0,50}(gambar|imej|image|lukisan|ilustrasi|picture)/i.test(message)) {
+      const prompt = message.replace(/^(tolong\s+)?(buatkan|buat|jana|cipta|lukis|generate|create|make|draw)(\s+sebuah)?\s*(gambar|imej|image|lukisan|ilustrasi|picture)?\s*(yang\s*)?(tentang\s*)?/i, "").trim() || message;
+      const image = await generateImage(env, prompt);
+      if (image) return json({ reply: `Siap! Berikut imej yang dijana: ${prompt}`, intent: "image_gen", image, suggestions: SUGGESTIONS }, 200, origin);
+      return json({ reply: "Maaf, imej gagal dijana sekarang. Cuba prompt lain atau cuba lagi sebentar lagi.", intent: "image_gen_failed", suggestions: SUGGESTIONS }, 200, origin);
+    }
+
     const context = await buildContext(env);
     const system = [
       "Anda ialah pembantu Tadika dan Taska Islam Bestari, Kuala Langat. Jawab ringkas, mesra dan prihatin dalam Bahasa Melayu sahaja.",
@@ -91,26 +117,29 @@ export default {
     const userContent = imageUrl
       ? [{ type: "text", text: message }, { type: "image_url", image_url: { url: imageUrl } }]
       : message;
-    try {
-      const r = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${env.NVIDIA_API_KEY}` },
-        body: JSON.stringify({
-          model: env.NVIDIA_MODEL || MODEL_DEFAULT,
-          messages: [{ role: "system", content: system }, ...history, { role: "user", content: userContent }],
-          max_tokens: 350, temperature: 0.3, stream: false,
-        }),
-      });
-      if (!r.ok) {
-        console.error("NVIDIA API gagal:", r.status, (await r.text()).slice(0, 300));
-        throw new Error(`NVIDIA HTTP ${r.status}`);
+    const candidates = [...new Set([env.NVIDIA_MODEL || MODEL_DEFAULT, ...MODEL_FALLBACKS])];
+    for (const model of candidates) {
+      try {
+        const r = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${env.NVIDIA_API_KEY}` },
+          body: JSON.stringify({
+            model,
+            messages: [{ role: "system", content: system }, ...history, { role: "user", content: userContent }],
+            max_tokens: 350, temperature: 0.3, stream: false,
+          }),
+        });
+        if (!r.ok) {
+          console.error(`NVIDIA model ${model} gagal:`, r.status, (await r.text()).slice(0, 200));
+          continue;
+        }
+        const data = await r.json();
+        const reply = String(data.choices?.[0]?.message?.content || "").trim();
+        if (reply) return json({ reply, intent: "ai", model, suggestions: SUGGESTIONS }, 200, origin);
+      } catch (err) {
+        console.error(`Chatbot AI model ${model} gagal:`, String(err).slice(0, 160));
       }
-      const data = await r.json();
-      const reply = String(data.choices?.[0]?.message?.content || FALLBACK).trim();
-      return json({ reply, intent: "ai", suggestions: SUGGESTIONS }, 200, origin);
-    } catch (err) {
-      console.error("Chatbot AI gagal:", String(err).slice(0, 200));
-      return json({ reply: FALLBACK, intent: "ai_unavailable", suggestions: SUGGESTIONS }, 200, origin);
     }
+    return json({ reply: FALLBACK, intent: "ai_unavailable", suggestions: SUGGESTIONS }, 200, origin);
   },
 };
