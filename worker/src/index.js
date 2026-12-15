@@ -33,6 +33,12 @@ async function ensureSchema(env) {
     country TEXT, city TEXT, region TEXT, colo TEXT, bot_score INTEGER,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP)`).run();
   await env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_visits_day ON visits(created_at)`).run();
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS chat_logs(id INTEGER PRIMARY KEY AUTOINCREMENT,
+    question TEXT, answer TEXT, model TEXT, has_image INTEGER DEFAULT 0, country TEXT,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP)`).run();
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS feedback(id INTEGER PRIMARY KEY AUTOINCREMENT,
+    rating TEXT, question TEXT, answer TEXT, country TEXT,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP)`).run();
   schemaReady = true;
   return true;
 }
@@ -49,7 +55,17 @@ function botVerdict(request) {
   if (/bot|crawler|spider|headless|curl|wget|python-requests|okhttp|go-http-client/.test(ua)) return "ua_bot";
   return null;
 }
-async function handleTrack(request, env, origin) {
+// Hantar salinan rekod ke GAS monitor khas (Sheets) — latar belakang, tidak ganggu pengguna.
+function gasReport(env, ctx, kind, payload) {
+  if (!env.MONITOR_GAS_URL) return;
+  const body = JSON.stringify({ kind, secret: env.MONITOR_GAS_SECRET || "", payload });
+  const p = fetch(env.MONITOR_GAS_URL, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body,
+  }).catch(() => {});
+  if (ctx?.waitUntil) ctx.waitUntil(p);
+}
+
+async function handleTrack(request, env, origin, ctx) {
   if (!(await ensureSchema(env))) return json({ counted: false, reason: "db_not_configured" }, 200, origin);
   const bot = botVerdict(request);
   if (bot) return json({ counted: false, reason: bot }, 200, origin);
@@ -66,6 +82,12 @@ async function handleTrack(request, env, origin) {
       cf.country || "", cf.city || "", cf.region || "", cf.colo || "",
       typeof cf.botManagement?.score === "number" ? cf.botManagement.score : null)
     .run();
+  gasReport(env, ctx, "pelawat", {
+    path: String(body.path || "/").slice(0, 200), visitor_id: visitorId, ip_hash: ipHash,
+    country: cf.country || "", city: cf.city || "", region: cf.region || "",
+    bot_score: typeof cf.botManagement?.score === "number" ? cf.botManagement.score : "",
+    user_agent: (request.headers.get("User-Agent") || "").slice(0, 200),
+  });
   return json({ counted: true, country: cf.country || "" }, 200, origin);
 }
 async function handleStats(env, origin) {
@@ -155,8 +177,22 @@ async function buildContext(env) {
 const FALLBACK = "Maaf, pembantu AI tidak dapat dihubungi sekarang. Sila cuba lagi, atau isi borang “Tanya pendaftaran” di laman ini.";
 const SUGGESTIONS = ["Senaraikan cawangan", "Cara mendaftar", "Event semasa"];
 
+async function handleFeedback(request, env, origin, ctx) {
+  if (!(await ensureSchema(env))) return json({ ok: false, reason: "db_not_configured" }, 200, origin);
+  let body = {};
+  try { body = await request.json(); } catch { return json({ ok: false, error: "JSON tidak sah" }, 400, origin); }
+  const rating = body.rating === "down" ? "down" : "up";
+  const question = String(body.question || "").slice(0, 500);
+  const answer = String(body.answer || "").slice(0, 2000);
+  const country = request.cf?.country || "";
+  await env.DB.prepare(`INSERT INTO feedback(rating,question,answer,country) VALUES (?,?,?,?)`)
+    .bind(rating, question, answer, country).run();
+  gasReport(env, ctx, "feedback", { rating, question, answer, country });
+  return json({ ok: true }, 200, origin);
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const origin = env.ALLOWED_ORIGIN || "*";
     const url = new URL(request.url);
     if (request.method === "OPTIONS") return new Response(null, {
@@ -166,7 +202,10 @@ export default {
       return json({ ok: true, service: "bestari-chatbot", modelConfigured: !!env.NVIDIA_API_KEY, model: env.NVIDIA_MODEL || MODEL_DEFAULT }, 200, origin);
     }
     if (request.method === "POST" && ["/api/track", "/api/visit"].includes(url.pathname)) {
-      return handleTrack(request, env, origin);
+      return handleTrack(request, env, origin, ctx);
+    }
+    if (request.method === "POST" && url.pathname === "/api/feedback") {
+      return handleFeedback(request, env, origin, ctx);
     }
     if (request.method === "GET" && url.pathname === "/api/stats") {
       return handleStats(env, origin);
@@ -222,7 +261,15 @@ export default {
         }
         const data = await r.json();
         const reply = String(data.choices?.[0]?.message?.content || "").trim();
-        if (reply) return json({ reply, intent: "ai", model, suggestions: SUGGESTIONS }, 200, origin);
+        if (reply) {
+          if (await ensureSchema(env)) {
+            const country = request.cf?.country || "";
+            await env.DB.prepare(`INSERT INTO chat_logs(question,answer,model,has_image,country) VALUES (?,?,?,?,?)`)
+              .bind(message.slice(0, 500), reply.slice(0, 2000), model, imageUrl ? 1 : 0, country).run().catch(() => {});
+            gasReport(env, ctx, "chat", { question: message.slice(0, 500), answer: reply.slice(0, 2000), model, has_image: !!imageUrl, country });
+          }
+          return json({ reply, intent: "ai", model, suggestions: SUGGESTIONS }, 200, origin);
+        }
       } catch (err) {
         console.error(`Chatbot AI model ${model} gagal:`, String(err).slice(0, 160));
       }

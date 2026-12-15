@@ -8,6 +8,7 @@ const sendBtn = document.querySelector('#chat-send'), dot = document.querySelect
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let welcomed = false, busy = false, closeTimer = null;
 const history = [];
+let lastQuestion = '';
 async function ask(text, image) {
   if (!CHAT_API_BASE) throw new Error('chatApiBase belum ditetapkan');
   const r = await fetch(`${CHAT_API_BASE}/api/chat`, {
@@ -47,6 +48,25 @@ const addMsg = (text, who = 'bot', imageUrl = null) => {
   const time = document.createElement('div'); time.className = 'msg-time';
   time.textContent = new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', hour12: true });
   bubble.append(time);
+  if (who === 'bot' && text) {
+    const fb = document.createElement('div'); fb.className = 'chat-feedback';
+    for (const [rating, label] of [['up', '👍 Bagus'], ['down', '👎 Kurang']]) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+      b.addEventListener('click', async () => {
+        fb.querySelectorAll('button').forEach(x => x.disabled = true);
+        try {
+          await fetch(`${CHAT_API_BASE}/api/feedback`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ rating, question: lastQuestion, answer: text }),
+            signal: timeoutSignal(8000),
+          });
+        } catch { /* maklum balas gagal dihantar — senyap */ }
+        fb.textContent = 'Terima kasih atas maklum balas anda.';
+      });
+      fb.append(b);
+    }
+    bubble.append(fb);
+  }
   row.append(bubble); msgs.append(row); scrollDown();
   return row;
 };
@@ -61,6 +81,7 @@ async function send(text, image = null) {
   const shown = text.trim() || 'Lihat gambar ini.';
   busy = true; input.disabled = true; sendBtn.disabled = true;
   addMsg(shown, 'user', image); setChips([]);
+  lastQuestion = shown;
   history.push({ role: 'user', content: shown });
   const typing = addMsg('', 'bot');
   const bubble = typing.querySelector('.bubble');

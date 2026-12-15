@@ -44,6 +44,10 @@ body.chat-open .chat-fab{opacity:0;transform:scale(.8);pointer-events:none;visib
 .bubble code{background:rgba(255,255,255,.65);padding:0 .3em;border-radius:4px;font-family:ui-monospace,SFMono-Regular,monospace;font-size:.88em}
 .msg-time{display:block;font-size:.72rem;font-weight:600;opacity:.75;margin-top:.3rem}
 .msg-row.user .msg-time{text-align:right}
+.chat-feedback{display:flex;gap:.4rem;margin-top:.45rem}
+.chat-feedback button{border:2px solid var(--c-sky-dark);background:transparent;color:inherit;font:700 .75rem var(--f-body);padding:.22rem .65rem;border-radius:var(--r-pill);cursor:pointer}
+.chat-feedback button:hover{background:rgba(255,255,255,.55)}
+.chat-feedback button:disabled{opacity:.55;cursor:default}
 .bot .bubble{background:var(--c-pale);border-bottom-left-radius:5px}
 .user .bubble{background:var(--c-ink);color:#fff;border-bottom-right-radius:5px}
 .typing{display:inline-flex;gap:4px;align-items:center;padding:.85rem 1rem}
