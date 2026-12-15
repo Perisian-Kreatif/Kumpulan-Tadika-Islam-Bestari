@@ -33,6 +33,9 @@ const addMsg = (text, who = 'bot', imageUrl = null) => {
     bubble.append(im);
   }
   bubble.append(document.createTextNode(text));
+  const time = document.createElement('div'); time.className = 'msg-time';
+  time.textContent = new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', hour12: true });
+  bubble.append(time);
   row.append(bubble); msgs.append(row); scrollDown();
   return row;
 };

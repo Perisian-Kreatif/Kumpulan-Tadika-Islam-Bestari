@@ -58,6 +58,38 @@ async function fetchJson(url) {
   } catch { return null; }
 }
 
+const WEATHER_CODES = { 0: "cerah", 1: "cerah berawan", 2: "berawan", 3: "mendung", 45: "kabus", 48: "kabus beku",
+  51: "gerimis", 53: "gerimis", 55: "gerimis lebat", 56: "gerimis beku", 57: "gerimis beku lebat",
+  61: "hujan ringan", 63: "hujan sederhana", 65: "hujan lebat", 66: "hujan beku", 67: "hujan beku lebat",
+  71: "salji ringan", 73: "salji", 75: "salji lebat", 77: "butiran salji", 80: "hujan renyai", 81: "hujan sederhana",
+  82: "hujan lebat", 85: "salji berbutir", 86: "salji berbutir lebat", 95: "ribut petir", 96: "ribut petir dengan hujan batu", 99: "ribut petir dengan hujan batu lebat" };
+const KNOWN_PLACES = [
+  ["kuala lumpur", 3.139, 101.687], ["shah alam", 3.073, 101.518], ["putrajaya", 2.926, 101.696],
+  ["banting", 2.817, 101.502], ["telok panglima garang", 2.92, 101.45], ["kuala langat", 2.999, 101.45],
+  ["klang", 3.045, 101.445], ["sepang", 2.759, 101.709], ["cyberjaya", 2.922, 101.651],
+];
+
+async function weatherContext(message) {
+  const m = message.toLowerCase();
+  let name = "Kuala Langat", lat = 2.999, lon = 101.45;
+  const known = KNOWN_PLACES.find(([n]) => m.includes(n));
+  if (known) { [name, lat, lon] = known; }
+  else {
+    const query = message.replace(/cuaca|weather|forecast|ramalan|hari ini|esok|semak|check|di|kat|today|tomorrow/gi, "").trim();
+    if (query.length >= 3) {
+      const geo = await fetchJson(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query.slice(0, 60))}&count=1&language=ms`);
+      const hit = geo?.results?.[0];
+      if (hit) { name = `${hit.name}${hit.country ? ", " + hit.country : ""}`; lat = hit.latitude; lon = hit.longitude; }
+    }
+  }
+  const wx = await fetchJson(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,relative_humidity_2m,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=3&timezone=Asia%2FKuala_Lumpur`);
+  if (!wx?.current) return "";
+  const c = wx.current;
+  const days = (wx.daily?.time || []).map((d, i) =>
+    `${d}: ${WEATHER_CODES[wx.daily.weather_code[i]] || "tidak diketahui"}, ${wx.daily.temperature_2m_min[i]}–${wx.daily.temperature_2m_max[i]}°C, kebarangkalian hujan ${wx.daily.precipitation_probability_max?.[i] ?? "?"}%`).join("; ");
+  return `CUACA di ${name} sekarang: ${c.temperature_2m}°C, ${WEATHER_CODES[c.weather_code] || "tidak diketahui"}, kelembapan ${c.relative_humidity_2m}%, angin ${c.wind_speed_10m} km/j. Ramalan: ${days}`;
+}
+
 async function buildContext(env) {
   const dataUrl = env.BESTARI_DATA_URL || `${PAGES_BASE}/data/branches.json`;
   const eventsUrl = env.BESTARI_EVENTS_URL || `${PAGES_BASE}/static-api/events.json`;
@@ -122,11 +154,14 @@ export default {
       return json({ reply: "Maaf, imej gagal dijana sekarang. Cuba prompt lain atau cuba lagi sebentar lagi.", intent: "image_gen_failed", suggestions: SUGGESTIONS }, 200, origin);
     }
 
-    const context = await buildContext(env);
+    const isWeather = /(cuaca|hujan|ribut|panas|suhu|ramalan cuaca|weather|forecast)/i.test(message);
+    const contextParts = [await buildContext(env)];
+    if (isWeather) contextParts.push(await weatherContext(message));
+    const context = contextParts.filter(Boolean).join("\n\n");
     const system = [
-      "Anda ialah pembantu Tadika dan Taska Islam Bestari, Kuala Langat. Jawab ringkas, mesra dan prihatin dalam Bahasa Melayu sahaja.",
-      "Gunakan konteks di bawah. Jika maklumat tiada (contohnya yuran atau telefon cawangan), katakan perlu tanya cawangan melalui borang di laman — JANGAN mereka fakta.",
-      "Untuk pendaftaran: pilih cawangan, isi borang Tanya Pendaftaran, pihak cawangan akan menghubungi.",
+      "Anda ialah Pembantu Bestari — pembantu AI mesra yang boleh menjawab APA-APA soalan tentang apa-apa topik, bukan terhad kepada Bestari sahaja. Jawab dalam Bahasa Melayu (atau bahasa pengguna) secara ringkas dan jelas. Akui tidak pasti jika tidak tahu; JANGAN mereka fakta.",
+      "Gunakan KONTEKS di bawah HANYA apabila soalan berkaitan dengannya (Bestari/cuaca). Untuk soalan umum, jawab secara umum tanpa memaksa konteks Bestari. Jika maklumat Bestari tiada (contohnya yuran/telefon), arahkan ke borang Tanya Pendaftaran di laman. Jika soalan cuaca tetapi tiada data CUACA diberikan, katakan data cuaca tidak tersedia sekarang.",
+      "Untuk pendaftaran Bestari: pilih cawangan, isi borang Tanya Pendaftaran, pihak cawangan akan menghubungi.",
       context ? "\nKONTEKS:\n" + context : "",
     ].join("\n");
 
