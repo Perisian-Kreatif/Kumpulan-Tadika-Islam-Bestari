@@ -1,0 +1,10 @@
+{
+  "mcp": {
+    "servers": {
+      "astryx": {
+        "type": "remote",
+        "url": "https://astryx.atmeta.com/mcp"
+      }
+    }
+  }
+}

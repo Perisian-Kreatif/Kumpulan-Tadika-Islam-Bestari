@@ -1,0 +1,46 @@
+/* Chatbot Bestari — FAB + panel (token Astryx: elevation tinggi, entrance medium, exit fast) */
+#chat-fab{position:fixed;right:var(--sp-3);bottom:var(--sp-3);z-index:30;display:flex;align-items:center;gap:.5rem;
+  border:0;cursor:pointer;background:var(--c-pink-dark);color:#fff;font:800 var(--fs-0) var(--f-body);
+  padding:.95rem 1.35rem;border-radius:var(--r-pill);box-shadow:var(--shadow-fab);
+  transition:transform var(--dur-fast) var(--ease-standard)}
+#chat-fab:hover{transform:translateY(-3px) scale(1.03)}
+#chat-fab:active{transform:scale(.96)}
+#chat-fab .dot{position:absolute;top:6px;right:10px;width:12px;height:12px;border-radius:50%;background:var(--c-pencil);
+  border:2px solid #fff;animation:pulse 1.6s var(--ease-standard) infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+#chat-fab .ico{font-size:1.15rem;line-height:1}
+#chat-panel{position:fixed;right:var(--sp-3);bottom:calc(var(--sp-3) + 64px);z-index:31;width:min(370px,calc(100vw - 2rem));
+  height:min(540px,72vh);display:flex;flex-direction:column;background:#fff;border:3px solid var(--c-pale);
+  border-radius:var(--r-card);box-shadow:var(--shadow-lift);overflow:hidden;transform-origin:bottom right;
+  animation:chat-in var(--dur-med) var(--ease-entrance)}
+#chat-panel[hidden]{display:none}
+@keyframes chat-in{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:none}}
+.chat-head{background:var(--c-ink);color:#fff;padding:var(--sp-2) var(--sp-3);display:flex;justify-content:space-between;align-items:center;gap:var(--sp-2)}
+.chat-head b{font-family:var(--f-display);font-size:var(--fs-1)}
+.chat-head small{display:block;font-weight:600;opacity:.85}
+#chat-close{background:transparent;border:0;color:#fff;font-size:1.4rem;cursor:pointer;line-height:1;padding:.2rem .5rem;border-radius:var(--r-sm)}
+#chat-close:hover{background:rgba(255,255,255,.15)}
+#chat-msgs{flex:1;overflow-y:auto;padding:var(--sp-2);display:flex;flex-direction:column;gap:.55rem;background:var(--c-paper)}
+.msg-row{display:flex}
+.msg-row.user{justify-content:flex-end}
+.bubble{max-width:82%;padding:.65rem .95rem;border-radius:var(--r-sm);font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot .bubble{background:var(--c-pale);border-bottom-left-radius:4px}
+.user .bubble{background:var(--c-ink);color:#fff;border-bottom-right-radius:4px}
+.typing{display:inline-flex;gap:4px;padding:.8rem 1rem}
+.typing i{width:8px;height:8px;border-radius:50%;background:var(--c-sky-dark);animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+#chat-chips{display:flex;gap:.4rem;flex-wrap:wrap;padding:.5rem var(--sp-2) 0}
+#chat-chips button{border:2px solid var(--c-sky);background:#fff;color:var(--c-ink);font:700 .82rem var(--f-body);
+  padding:.32rem .8rem;border-radius:var(--r-pill);cursor:pointer;transition:transform var(--dur-fast) var(--ease-standard),background var(--dur-fast) var(--ease-standard)}
+#chat-chips button:hover{background:var(--c-pale);transform:translateY(-1px)}
+#chat-chips button:active{transform:scale(.95)}
+#chat-form{display:flex;gap:.5rem;padding:var(--sp-2);border-top:3px solid var(--c-pale)}
+#chat-input{flex:1;border-radius:var(--r-pill)}
+#chat-send{border:0;cursor:pointer;background:var(--c-pencil);color:var(--c-ink);font:800 1rem var(--f-body);
+  border-radius:var(--r-pill);padding:.6rem 1.1rem;box-shadow:var(--shadow-pop);transition:transform var(--dur-fast) var(--ease-standard)}
+#chat-send:active{transform:translateY(3px) scale(.97)}
+@media(max-width:560px){
+  #chat-panel{left:var(--sp-2);right:var(--sp-2);width:auto;bottom:calc(var(--sp-2) + 62px);height:min(62vh,540px)}
+  #chat-fab{right:var(--sp-2);bottom:var(--sp-2)}
+}

@@ -1,0 +1,120 @@
+// Panel Pantau — gate password (.env) + monitor/debug/gred/review.
+const $ = s => document.querySelector(s);
+const KEY = 'bestariAdminPass';
+let token = sessionStorage.getItem(KEY) || '';
+
+const h = (t, a = {}, ...k) => {
+  const e = document.createElement(t);
+  for (const [n, v] of Object.entries(a)) e[n] = v;
+  e.append(...k.filter(Boolean)); return e;
+};
+const msg = t => { $('#admin-msg').textContent = t || ''; };
+
+async function api(path, body) {
+  const r = await fetch(path, {
+    method: body ? 'POST' : 'GET',
+    headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await r.json().catch(() => ({}));
+  if (r.status === 401) throw new Error('Sesi tamat — log masuk semula.');
+  if (!r.ok) throw new Error(data.error || `Ralat ${r.status}`);
+  return data;
+}
+function showLogin(text) {
+  $('#dashboard').hidden = true; $('#login-card').hidden = false; $('#logout-link').hidden = true;
+  if (text) $('#login-msg').textContent = text;
+}
+function showDash() {
+  $('#dashboard').hidden = false; $('#login-card').hidden = true; $('#logout-link').hidden = false;
+}
+
+$('#login-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  token = $('#admin-pass').value;
+  try {
+    const r = await (await fetch('/api/admin/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: token }),
+    })).json();
+    if (!r.ok) throw new Error('Password tidak betul.');
+    sessionStorage.setItem(KEY, token);
+    $('#login-msg').textContent = '';
+    showDash(); await loadAll();
+  } catch (err) { $('#login-msg').textContent = err.message; }
+});
+$('#logout-link').addEventListener('click', e => {
+  e.preventDefault(); sessionStorage.removeItem(KEY); token = ''; location.reload();
+});
+$('#refresh-btn').addEventListener('click', () => loadAll().catch(err => msg(err.message)));
+
+async function loadAll() {
+  const [st, gr] = await Promise.all([api('/api/admin/status'), api('/api/grade')]);
+  const c = st.counts;
+  $('#m-visitors-today').textContent = c.visits_today;
+  $('#m-visitors-total').textContent = c.visits_total;
+  $('#m-enquiries').textContent = c.enquiries;
+  $('#m-reviews').textContent = c.reviews_pending;
+  $('#m-chat').textContent = c.chat;
+  $('#m-errors').textContent = c.errors;
+  $('#m-content').textContent = `${c.events} / ${c.bulletins} / ${c.jobs}`;
+  $('#m-db').textContent = st.db_size_kb;
+  $('#gas-state').textContent = st.gas_configured ? 'aktif (GAS/Sheets)' : 'belum dikonfigurasi';
+  const up = st.uptime_seconds;
+  $('#uptime').textContent = up < 60 ? `${up} saat` : `${Math.floor(up / 60)} minit`;
+  // gred
+  $('#grade-letter').textContent = gr.grade;
+  $('#grade-score').textContent = `${gr.score} / 100`;
+  $('#grade-checks').replaceChildren(...gr.checks.map(ch =>
+    h('div', { className: 'check' },
+      h('span', {}, `${ch.category}: ${ch.name} `, h('small', { className: 'hint' }, `— ${ch.detail}`)),
+      h('span', { className: ch.ok ? 'ok' : 'no' }, ch.ok ? 'LULUS' : 'PERLU BAIKI'))));
+  // ulasan pending
+  $('#rev-list').replaceChildren(...(st.pending_reviews.length ? st.pending_reviews.map(r =>
+    h('article', { className: 'card', style: 'margin-bottom:.8rem' },
+      h('span', { className: 'stars' }, '★'.repeat(r.rating)),
+      h('h3', {}, r.name), h('p', {}, r.text),
+      h('div', { className: 'row-actions' },
+        h('button', { className: 'btn mini', onclick: () => reviewAct(r.id, 'approve') }, 'Luluskan'),
+        h('button', { className: 'btn mini alt', onclick: () => reviewAct(r.id, 'reject') }, 'Tolak'))))
+    : [h('p', { className: 'empty' }, 'Tiada ulasan menunggu.')]));;
+  // pendaftaran
+  $('#enq-body').replaceChildren(...st.enquiries.map(en =>
+    h('tr', {},
+      h('td', {}, (en.created_at || '').slice(0, 16).replace('T', ' ')),
+      h('td', {}, en.parent), h('td', {}, en.phone), h('td', {}, en.branch), h('td', {}, en.status),
+      h('td', {}, h('button', { className: 'btn mini', onclick: () => enqAct(en.id) }, 'Tanda dihubungi')))));
+  // kandungan + padam
+  const delBtn = (table, id) => h('button', { className: 'btn mini alt', onclick: () => delRow(table, id) }, 'Padam');
+  const rowLine = (table, r, label) => h('div', { className: 'check' },
+    h('span', {}, label), delBtn(table, r.id));
+  $('#ev-list').replaceChildren(...(st.events.length ? st.events.map(r => rowLine('events', r, `${r.event_date || '—'} · ${r.title}`)) : [h('p', { className: 'empty' }, 'Tiada event.')]));
+  $('#bu-list').replaceChildren(...(st.bulletins.length ? st.bulletins.map(r => rowLine('bulletins', r, `${r.pinned ? 'PENTING · ' : ''}${r.title}`)) : [h('p', { className: 'empty' }, 'Tiada buletin.')]));
+  $('#job-list').replaceChildren(...(st.jobs.length ? st.jobs.map(r => rowLine('jobs', r, r.title)) : [h('p', { className: 'empty' }, 'Tiada jawatan.')]));
+  // debug
+  $('#err-list').replaceChildren(...(st.errors.length ? st.errors.map(r =>
+    h('div', { className: 'check' }, h('span', {}, r.message), h('small', { className: 'hint' }, (r.created_at || '').slice(0, 16)))) : [h('p', { className: 'empty' }, 'Tiada ralat direkodkan. 🎉')]));
+  $('#chat-list').replaceChildren(...(st.chat_recent.length ? st.chat_recent.map(r =>
+    h('div', { className: 'check' }, h('span', {}, `[${r.intent}] ${r.message}`), h('small', { className: 'hint' }, (r.created_at || '').slice(0, 16)))) : [h('p', { className: 'empty' }, 'Tiada log chatbot.')]));
+}
+
+async function reviewAct(id, action) { await api('/api/admin/review', { id, action }); msg(`Ulasan #${id} ${action === 'approve' ? 'diluluskan' : 'ditolak'}.`); loadAll(); }
+async function enqAct(id) { await api('/api/admin/enquiry', { id, status: 'dihubungi' }); msg(`Pertanyaan #${id} ditandakan dihubungi.`); }
+async function delRow(table, id) { await api('/api/admin/delete', { table, id }); msg('Rekod dipadam.'); loadAll(); }
+
+document.querySelectorAll('form[data-endpoint]').forEach(f => f.addEventListener('submit', async e => {
+  e.preventDefault();
+  const body = Object.fromEntries(new FormData(f).entries());
+  if (f.querySelector('[name=pinned]')) body.pinned = !!f.querySelector('[name=pinned]').checked;
+  try { await api(f.dataset.endpoint, body); f.reset(); msg('Rekod berjaya disimpan.'); loadAll(); }
+  catch (err) { msg('Gagal: ' + err.message); }
+}));
+const gasBtn = async (id, path, label) => $(id).addEventListener('click', async () => {
+  try { const r = await api(path, {}); msg(`${label}: ${JSON.stringify(r)}`); loadAll(); }
+  catch (err) { msg(`${label}: ${err.message}`); }
+});
+gasBtn('#gas-pull-qa', '/api/admin/gas-pull', 'Segerak soalan');
+gasBtn('#gas-pull-data', '/api/admin/gas-pull-data', 'Segerak dashboard');
+
+if (token) { showDash(); loadAll().catch(() => { sessionStorage.removeItem(KEY); token = ''; showLogin('Sesi tamat — masukkan password semula.'); }); }
+else showLogin();

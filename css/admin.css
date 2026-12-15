@@ -1,0 +1,16 @@
+/* Panel Pantau & Debug */
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--sp-3);margin-bottom:var(--sp-4)}
+.metric{background:#fff;border:3px solid var(--c-pale);border-radius:var(--r-card);padding:var(--sp-3);box-shadow:var(--shadow-card)}
+.metric b{display:block;font:800 var(--fs-3) var(--f-display);color:var(--c-ink)}
+.metric small{color:var(--c-muted);font-weight:700}
+.grade-big{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap}
+.grade-letter{font:800 4.5rem/1 var(--f-display);color:var(--c-pink-dark);background:#fff;border:4px solid var(--c-pink-soft);
+  border-radius:50%;width:120px;height:120px;display:grid;place-items:center;box-shadow:var(--shadow-card)}
+.check{display:flex;justify-content:space-between;gap:var(--sp-2);padding:.55rem 0;border-bottom:2px solid var(--c-pale);font-weight:700}
+.check .ok{color:#1b6b1b;font-weight:800}.check .no{color:var(--c-pink-dark);font-weight:800}
+.admin-table{width:100%;border-collapse:collapse;font-size:.92rem}
+.admin-table th,.admin-table td{border-bottom:2px solid var(--c-pale);padding:.5rem .6rem;text-align:left;vertical-align:top}
+.admin-form{background:#fff;border:3px solid var(--c-pale);border-radius:var(--r-card);padding:var(--sp-3);margin-bottom:var(--sp-3)}
+.panel-sec{margin-bottom:var(--sp-5)}
+.row-actions{display:flex;gap:.4rem;flex-wrap:wrap}
+.btn.mini{padding:.35rem .9rem;font-size:.85rem;box-shadow:none}

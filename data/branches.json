@@ -1,0 +1,14 @@
+{"branches":[
+{"id":"pahlawan","name":"Taska Islam Bestari, Taman Pahlawan","types":["taska"],"address":"No. 2, Jalan Pahlawan 3, Taman Pahlawan, Telok Panglima Garang, 42500 Kuala Langat","reg":"JKM B/TI 154/2021","since":2021,"phone":""},
+{"id":"kms","name":"Taska Islam Bestari, Kolej Matrikulasi Selangor","types":["taska"],"address":"Aras Bawah, Blok Kediaman Staf Bukan Akademik, Kolej Matrikulasi Selangor, Banting","reg":"JKM B/TTK 006/2026","since":2026,"phone":""},
+{"id":"murni","name":"Tadika Islam Bestari (Cawangan 3), Taman Langat Murni","types":["tadika"],"address":"No. 72, Jalan Murni 6/8, Taman Langat Murni, 42700 Banting","reg":"KPM B5A1100","since":2016,"phone":""},
+{"id":"cempaka","name":"Tadika Islam Bestari, Taman Cempaka","types":["tadika"],"address":"Taman Cempaka, Banting, Kuala Langat","reg":"KPM B5A1011","since":2007,"phone":""},
+{"id":"sriputra","name":"Tadika dan Taska Islam Bestari, Taman Sri Putra","types":["tadika","taska"],"address":"Taman Sri Putra, Kuala Langat, Selangor","reg":"","since":1998,"phone":""}
+],
+"programs":[
+{"id":"taska","title":"Taska","age":"3 bulan – 4 tahun","color":"pink","points":["Asuhan penuh kasih sayang","Doa harian dan pengenalan adab","Bermain sambil belajar"]},
+{"id":"tadika","title":"Tadika","age":"4 – 6 tahun","color":"blue","points":["Bahasa Inggeris dan Bahasa Malaysia","Pendidikan Islam dan amalan harian","Persediaan ke sekolah rendah"]},
+{"id":"pratahfiz","title":"Pratahfiz","age":"Tadika","color":"green","points":["Hafazan surah pilihan Juz Amma","Azan, nasyid, qasidah dan pidato","Pembentukan akhlak mulia"]}
+],
+"quotes":["Senyum itu sedekah. Hari ini, senyum pada seorang kawan.","Ucap bismillah sebelum makan dan sebelum belajar.","Ibu dan ayah gembira bila kita berkata benar.","Berkongsi mainan itu berbudi. Siapa mahu berkongsi hari ini?","Tolong kawan yang jatuh, itu akhlak yang mulia."],
+"activities":["Hafal satu doa makan dan ajar adik.","Sebut 5 benda di rumah dalam Bahasa Inggeris.","Lukis daun hijau dan namakan dalam dua bahasa.","Kemas mainan sendiri sebelum tidur.","Cuba hafal tiga ayat Surah Al-Ikhlas bersama ibu bapa."]}

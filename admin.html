@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ms"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel Pantau &amp; Debug | Bestari</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/admin.css">
+<link rel="icon" href="assets/logo-round.png">
+</head><body>
+<header class="top"><div class="wrap">
+  <a href="index.html"><img src="assets/logo-banner.jpg" alt="Bestari" style="height:44px"></a>
+  <nav class="nav" aria-label="Admin"><a href="index.html">Ke laman utama</a><a href="#" id="logout-link" hidden>Log keluar</a></nav>
+</div></header>
+<main id="kandungan" style="padding:var(--sp-4) 0 var(--sp-5)"><div class="wrap">
+
+  <section id="login-card" class="card" style="max-width:440px;margin:var(--sp-4) auto">
+    <h2 style="margin-bottom:var(--sp-2)">🔒 Panel Pantau &amp; Debug</h2>
+    <p style="margin-bottom:var(--sp-3)">Halaman ini hanya boleh diakses melalui <b>/admin.html</b> dan memerlukan password admin.</p>
+    <form id="login-form">
+      <label>Password admin<input type="password" id="admin-pass" autocomplete="current-password" required placeholder="Password dalam .env"></label>
+      <button class="btn" type="submit">Log masuk</button>
+      <p class="msg" id="login-msg" role="status"></p>
+      <p class="hint">Password ditetapkan oleh admin sendiri dalam fail <b>.env</b> (<i>BESTARI_ADMIN_PASSWORD</i>), kemudian restart pelayan.</p>
+    </form>
+  </section>
+
+  <div id="dashboard" hidden>
+    <div class="head"><h2>Panel Pantau &amp; Debug</h2>
+      <p id="admin-msg" role="status" class="msg"></p>
+      <div class="row-actions" style="margin-top:.6rem">
+        <button class="btn sm" id="refresh-btn" type="button">Muat semula data</button>
+        <button class="btn sm alt" id="gas-pull-qa" type="button">Segerak Soalan dari Sheets</button>
+        <button class="btn sm alt" id="gas-pull-data" type="button">Segerak Event/Buletin/Jawatan dari Sheets</button>
+      </div>
+      <p class="hint">GAS/Sheets: <b id="gas-state">–</b> · Uptime: <b id="uptime">–</b></p>
+    </div>
+
+    <section class="panel-sec"><div class="admin-grid" id="metrics">
+      <div class="metric"><b id="m-visitors-today">–</b><small>Pengunjung hari ini</small></div>
+      <div class="metric"><b id="m-visitors-total">–</b><small>Jumlah pengunjung</small></div>
+      <div class="metric"><b id="m-enquiries">–</b><small>Pertanyaan pendaftaran</small></div>
+      <div class="metric"><b id="m-reviews">–</b><small>Ulasan menunggu kelulusan</small></div>
+      <div class="metric"><b id="m-chat">–</b><small>Soalan chatbot</small></div>
+      <div class="metric"><b id="m-errors">–</b><small>Ralat pelayar (debug)</small></div>
+      <div class="metric"><b id="m-content">–</b><small>Event / Buletin / Jawatan</small></div>
+      <div class="metric"><b id="m-db">–</b><small>Saiz database (KB)</small></div>
+    </div></section>
+
+    <section class="panel-sec"><h2 style="margin-bottom:var(--sp-3)">Gred website</h2>
+      <div class="grade-big"><div class="grade-letter" id="grade-letter">–</div>
+        <div><b id="grade-score" style="font-size:var(--fs-2)">–</b><br><small class="hint">Skor automatik: SEO, keselamatan, aksesibiliti, prestasi &amp; fungsi</small></div></div>
+      <div id="grade-checks" style="margin-top:var(--sp-3)"></div>
+    </section>
+
+    <section class="panel-sec"><h2 style="margin-bottom:var(--sp-3)">Tambah kandungan (selain Sheets)</h2>
+      <form class="admin-form" data-endpoint="/api/admin/event">
+        <h3>Event semasa</h3>
+        <label>Tajuk<input name="title" required></label>
+        <label>Tarikh (YYYY-MM-DD)<input name="date" type="date"></label>
+        <label>Masa<input name="time" placeholder="Contoh: 9:00 pagi – 12:00 tengah hari"></label>
+        <label>Cawangan<input name="branch" placeholder="Kosong = semua cawangan"></label>
+        <label>Audien<select name="audience"><option value="umum">Umum</option><option value="ibu_bapa">Ibu bapa</option><option value="guru">Guru</option></select></label>
+        <label>Keterangan<textarea name="description" rows="2"></textarea></label>
+        <button class="btn sm" type="submit">Tambah event</button>
+      </form>
+      <form class="admin-form" data-endpoint="/api/admin/bulletin">
+        <h3>Buletin / Hebahan</h3>
+        <label>Tajuk<input name="title" required></label>
+        <label>Audien<select name="audience"><option value="umum">Umum</option><option value="ibu_bapa">Ibu bapa</option><option value="guru">Guru</option></select></label>
+        <label><span style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" name="pinned" style="width:auto"> Tandai PENTING (pinned)</span></label>
+        <label>Isi hebahan<textarea name="body" rows="3" required></textarea></label>
+        <button class="btn sm" type="submit">Terbitkan buletin</button>
+      </form>
+      <form class="admin-form" data-endpoint="/api/admin/job">
+        <h3>Jawatan kosong</h3>
+        <label>Jawatan<input name="title" required placeholder="Contoh: Guru Tadika"></label>
+        <label>Cawangan<input name="branch"></label>
+        <label>Jenis<input name="type" placeholder="Contoh: Sepenuh masa"></label>
+        <label>Tarikh tutup<input name="closing_date" type="date"></label>
+        <label>Keterangan<textarea name="description" rows="3"></textarea></label>
+        <button class="btn sm" type="submit">Tambah jawatan</button>
+      </form>
+      <form class="admin-form" data-endpoint="/api/admin/qa">
+        <h3>Soalan dynamic chatbot</h3>
+        <label>Soalan<input name="question" required></label>
+        <label>Kata kunci (asingkan dengan koma)<input name="keywords" placeholder="contoh: makan, menu, larat"></label>
+        <label>Jawapan<textarea name="answer" rows="3" required></textarea></label>
+        <button class="btn sm" type="submit">Simpan soalan</button>
+      </form>
+    </section>
+
+    <section class="panel-sec"><h2 style="margin-bottom:var(--sp-3)">Ulasan menunggu kelulusan</h2><div id="rev-list"></div></section>
+    <section class="panel-sec"><h2 style="margin-bottom:var(--sp-3)">Pertanyaan pendaftaran terkini</h2>
+      <div style="overflow-x:auto"><table class="admin-table"><thead><tr><th>Tarikh</th><th>Nama</th><th>Telefon</th><th>Cawangan</th><th>Status</th><th></th></tr></thead><tbody id="enq-body"></tbody></table></div></section>
+    <section class="panel-sec"><h2 style="margin-bottom:var(--sp-3)">Kandungan semasa</h2>
+      <h3>Event</h3><div id="ev-list"></div><h3 style="margin-top:var(--sp-3)">Buletin</h3><div id="bu-list"></div><h3 style="margin-top:var(--sp-3)">Jawatan</h3><div id="job-list"></div></section>
+    <section class="panel-sec"><h2 style="margin-bottom:var(--sp-3)">Debug &amp; log</h2>
+      <h3>Ralat pelayar terkini</h3><div id="err-list"></div>
+      <h3 style="margin-top:var(--sp-3)">Soalan chatbot terkini</h3><div id="chat-list"></div></section>
+  </div>
+</div></main>
+<script type="module" src="js/admin.js"></script>
+</body></html>
