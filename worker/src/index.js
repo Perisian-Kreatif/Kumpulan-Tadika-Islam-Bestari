@@ -10,18 +10,34 @@ const MODEL_FALLBACKS = ["qwen/qwen3-32b", "qwen/qwen2.5-vl-32b-instruct",
   "meta/llama-4-scout-17b-16e-instruct", "microsoft/phi-4-multimodal-instruct"];
 
 async function generateImage(env, prompt) {
-  const r = await fetch("https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux.1-dev", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Accept": "application/json", "Authorization": `Bearer ${env.NVIDIA_API_KEY}` },
-    body: JSON.stringify({ prompt, mode: "base", cfg_scale: 3.5, width: 1024, height: 1024, seed: 0, steps: 50 }),
-  });
-  if (!r.ok) {
-    console.error("FLUX gagal:", r.status, (await r.text()).slice(0, 300));
-    return null;
+  // flux.1-dev telah tamat hayat (410) — cuba pengganti semasa mengikut turutan.
+  const attempts = [
+    { url: "https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux.2-klein-4b",
+      body: { prompt, mode: "Image Generation", width: 1024, height: 1024, seed: 0, steps: 4 } },
+    { url: "https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux.1-schnell",
+      body: { prompt, mode: "base", cfg_scale: 0, width: 1024, height: 1024, seed: 0, steps: 4 } },
+    { url: "https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux.1-dev",
+      body: { prompt, mode: "base", cfg_scale: 3.5, width: 1024, height: 1024, seed: 0, steps: 50 } },
+  ];
+  for (const a of attempts) {
+    try {
+      const r = await fetch(a.url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json", "Authorization": `Bearer ${env.NVIDIA_API_KEY}` },
+        body: JSON.stringify(a.body),
+      });
+      if (!r.ok) {
+        console.error("FLUX gagal:", a.url.split("/").pop(), r.status, (await r.text()).slice(0, 200));
+        continue;
+      }
+      const d = await r.json().catch(() => null);
+      const b64 = d?.artifacts?.[0]?.base64 || d?.artifacts?.[0]?.image || d?.images?.[0]?.b64_json || d?.images?.[0]?.image || d?.data?.[0]?.b64_json || null;
+      if (b64) return { media_type: b64.startsWith("/9j/") ? "image/jpeg" : "image/png", data: b64 };
+    } catch (err) {
+      console.error("FLUX ralat:", String(err).slice(0, 160));
+    }
   }
-  const d = await r.json().catch(() => null);
-  const b64 = d?.artifacts?.[0]?.base64 || d?.artifacts?.[0]?.image || d?.images?.[0]?.b64_json || d?.images?.[0]?.image || null;
-  return b64 ? { media_type: "image/png", data: b64 } : null;
+  return null;
 }
 const PAGES_BASE = "https://perisian-kreatif.github.io/Kumpulan-Tadika-Islam-Bestari";
 
@@ -126,7 +142,8 @@ export default {
           body: JSON.stringify({
             model,
             messages: [{ role: "system", content: system }, ...history, { role: "user", content: userContent }],
-            max_tokens: 350, temperature: 0.3, stream: false,
+            max_tokens: 1024, temperature: 0.5, top_p: 1, stream: false,
+            ...(model.startsWith("qwen/") ? { chat_template_kwargs: { enable_thinking: true } } : {}),
           }),
         });
         if (!r.ok) {
