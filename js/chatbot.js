@@ -23,6 +23,7 @@ async function ask(text, image) {
 // Render Markdown ringkas AI (bold/italic/code/link/tajuk) dengan selamat — escape HTML dahulu.
 const formatChatText = text => text
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+  .replace(/^\|.*\|[ \t]*$/gm, line => /^\|[\s:|-]+\|$/.test(line) ? '' : line.replace(/^\||\|$/g, '').split('|').map(c => c.trim()).join(' · '))
   .replace(/`([^`]+)`/g, '<code>$1</code>')
   .replace(/^#{1,6}\s+(.*)$/gm, '<strong>$1</strong>')
   .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
