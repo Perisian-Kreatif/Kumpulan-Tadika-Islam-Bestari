@@ -10,7 +10,7 @@ const storedIsLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(stored
 export const CHAT_API_BASE = (storedChatBase && !(storedIsLocal && !['localhost', '127.0.0.1'].includes(location.hostname)))
   ? storedChatBase : DEFAULT_CHAT_BASE;
 // Google Sign-In: Client ID awam (bukan rahsia) — set localStorage 'googleClientId' atau isi lalai selepas daftar OAuth di Google Cloud Console.
-export const GOOGLE_CLIENT_ID = localStorage.getItem('googleClientId') || '393154880413-7rjp5jijafslmb16nplhpq1t5o0uqgts4.apps.googleusercontent.com';
+export const GOOGLE_CLIENT_ID = localStorage.getItem('googleClientId') || '393154880413-7rjp5jjafslmb16nplhpq1t5o0uqgts4.apps.googleusercontent.com';
 // AbortSignal.timeout tidak tersedia pada Safari lama — fallback AbortController
 export const timeoutSignal = ms => {
   try { return AbortSignal.timeout(ms); }
