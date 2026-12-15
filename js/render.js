@@ -51,11 +51,13 @@ export function events(el, list) {
 export function bulletins(el, list) {
   if (!el) return;
   if (!list.length) return el.replaceChildren(empty('Belum ada buletin untuk kategori ini.'));
-  el.replaceChildren(...list.map(b => h('article', { className: 'card bulletin' + (b.pinned ? ' pinned' : '') },
-    b.pinned ? h('span', { className: 'pin' }, 'PENTING') : null,
-    h('span', { className: 'tag aud' }, AUD[b.audience] || b.audience || 'Umum'),
+  el.replaceChildren(...list.map(b => {
+    const tpl = b.template || (b.pinned ? 'penting' : b.audience === 'guru' ? 'guru' : b.audience === 'ibu_bapa' ? 'ibu_bapa' : 'umum');
+    return h('article', { className: 'card bulletin tpl-' + tpl + (b.pinned ? ' pinned' : '') },
+    (b.pinned || tpl === 'penting') ? h('span', { className: 'pin' }, 'PENTING') : null,
+    h('span', { className: 'tag aud' }, tpl === 'event' ? 'Event' : AUD[b.audience] || b.audience || 'Umum'),
     h('h3', {}, b.title), h('p', {}, b.body),
-    h('small', {}, (b.created_at || '').slice(0, 10)))));
+    h('small', {}, (b.created_at || '').slice(0, 10)));}));
 }
 export function jobs(el, list) {
   if (!el) return;

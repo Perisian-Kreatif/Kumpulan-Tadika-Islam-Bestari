@@ -68,8 +68,25 @@
         <h3>Buletin / Hebahan</h3>
         <label>Tajuk<input name="title" required></label>
         <label>Audien<select name="audience"><option value="umum">Umum</option><option value="ibu_bapa">Ibu bapa</option><option value="guru">Guru</option></select></label>
+        <label>Template buletin<select name="template" id="bul-template">
+          <option value="">Auto — ikut audien / PENTING</option>
+          <option value="penting">Penting</option>
+          <option value="umum">Umum</option>
+          <option value="ibu_bapa">Ibu Bapa</option>
+          <option value="guru">Guru</option>
+          <option value="event">Event / Jemputan</option>
+        </select></label>
         <label><span style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" name="pinned" style="width:auto"> Tandai PENTING (pinned)</span></label>
         <label>Isi hebahan<textarea name="body" rows="3" required></textarea></label>
+        <div>
+          <span class="hint">Pratonton template:</span>
+          <article id="bulletin-preview" class="card bulletin tpl-umum" style="margin-top:.6rem">
+            <span class="pin" id="bp-pin" style="display:none">PENTING</span>
+            <span class="tag aud" id="bp-tag">Umum</span>
+            <h3 id="bp-title">Tajuk buletin anda</h3>
+            <p id="bp-body">Isi hebahan anda akan dipaparkan di sini…</p>
+          </article>
+        </div>
         <button class="btn sm" type="submit">Terbitkan buletin</button>
       </form>
       <form class="admin-form" data-endpoint="/api/admin/job">

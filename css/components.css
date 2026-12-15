@@ -104,6 +104,13 @@
 .event-card small{display:block;color:var(--c-muted)}
 .bulletin{border-left:4px solid var(--c-sky);margin-bottom:var(--sp-2)}
 .bulletin.pinned{border-left-color:var(--c-pink-dark)}
+.bulletin.tpl-umum{border-left-color:var(--c-sky-dark)}
+.bulletin.tpl-ibu_bapa{border-left-color:#2e7d32}
+.bulletin.tpl-guru{border-left-color:var(--c-ink)}
+.bulletin.tpl-event{border-left-color:#d4a017}
+.bulletin.tpl-penting{border-left-color:var(--c-pink-dark)}
+.bulletin.tpl-ibu_bapa .tag.aud{background:#2e7d32}
+.bulletin.tpl-event .tag.aud{background:#8a6d00}
 .pin{display:inline-block;background:var(--c-pink-dark);color:#fff;font-weight:800;font-size:.72rem;
   padding:.1rem .6rem;border-radius:var(--r-pill);margin-bottom:.4rem}
 .closing{color:var(--c-pink-dark)!important;font-weight:800}

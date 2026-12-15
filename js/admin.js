@@ -89,7 +89,7 @@ async function loadAll() {
   const rowLine = (table, r, label) => h('div', { className: 'check' },
     h('span', {}, label), delBtn(table, r.id));
   $('#ev-list').replaceChildren(...(st.events.length ? st.events.map(r => rowLine('events', r, `${r.event_date || '—'} · ${r.title}`)) : [h('p', { className: 'empty' }, 'Tiada event.')]));
-  $('#bu-list').replaceChildren(...(st.bulletins.length ? st.bulletins.map(r => rowLine('bulletins', r, `${r.pinned ? 'PENTING · ' : ''}${r.title}`)) : [h('p', { className: 'empty' }, 'Tiada buletin.')]));
+  $('#bu-list').replaceChildren(...(st.bulletins.length ? st.bulletins.map(r => rowLine('bulletins', r, `${r.pinned ? 'PENTING · ' : ''}${r.title}${r.template ? ' · [' + r.template + ']' : ''}`)) : [h('p', { className: 'empty' }, 'Tiada buletin.')]));
   $('#job-list').replaceChildren(...(st.jobs.length ? st.jobs.map(r => rowLine('jobs', r, r.title)) : [h('p', { className: 'empty' }, 'Tiada jawatan.')]));
   $('#prog-list').replaceChildren(...((st.programs || []).length ? st.programs.map(r => rowLine('programs', r, `${r.title} (${r.age || '—'})`)) : [h('p', { className: 'empty' }, 'Tiada program.')]));
   // debug
@@ -103,11 +103,33 @@ async function reviewAct(id, action) { await api('/api/admin/review', { id, acti
 async function enqAct(id) { await api('/api/admin/enquiry', { id, status: 'dihubungi' }); msg(`Pertanyaan #${id} ditandakan dihubungi.`); }
 async function delRow(table, id) { await api('/api/admin/delete', { table, id }); msg('Rekod dipadam.'); loadAll(); }
 
+// Pratonton langsung template buletin semasa admin menaip/memilih
+{
+  const bf = document.querySelector('form[data-endpoint="/api/admin/bulletin"]');
+  const AUD_LABEL = { umum: 'Umum', ibu_bapa: 'Ibu bapa', guru: 'Guru' };
+  const updatePreview = () => {
+    if (!bf) return;
+    const fd = new FormData(bf);
+    const pinned = !!bf.querySelector('[name=pinned]')?.checked;
+    let tpl = String(fd.get('template') || '');
+    if (!tpl) tpl = pinned ? 'penting' : fd.get('audience') === 'guru' ? 'guru' : fd.get('audience') === 'ibu_bapa' ? 'ibu_bapa' : 'umum';
+    const card = $('#bulletin-preview');
+    card.className = 'card bulletin tpl-' + tpl + (pinned ? ' pinned' : '');
+    $('#bp-pin').style.display = (pinned || tpl === 'penting') ? '' : 'none';
+    $('#bp-tag').textContent = tpl === 'event' ? 'Event' : AUD_LABEL[fd.get('audience')] || 'Umum';
+    $('#bp-title').textContent = String(fd.get('title') || 'Tajuk buletin anda');
+    $('#bp-body').textContent = String(fd.get('body') || 'Isi hebahan anda akan dipaparkan di sini…');
+  };
+  bf?.addEventListener('input', updatePreview);
+  bf?.addEventListener('change', updatePreview);
+  updatePreview();
+}
+
 document.querySelectorAll('form[data-endpoint]').forEach(f => f.addEventListener('submit', async e => {
   e.preventDefault();
   const body = Object.fromEntries(new FormData(f).entries());
   if (f.querySelector('[name=pinned]')) body.pinned = !!f.querySelector('[name=pinned]').checked;
-  try { await api(f.dataset.endpoint, body); f.reset(); msg('Rekod berjaya disimpan.'); loadAll(); }
+  try { await api(f.dataset.endpoint, body); f.reset(); f.dispatchEvent(new Event('input', { bubbles: true })); msg('Rekod berjaya disimpan.'); loadAll(); }
   catch (err) { msg('Gagal: ' + err.message); }
 }));
 const gasBtn = async (id, path, label) => $(id).addEventListener('click', async () => {

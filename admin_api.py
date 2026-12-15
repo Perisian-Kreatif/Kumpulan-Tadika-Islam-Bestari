@@ -81,11 +81,15 @@ def handle_admin(h, p, body):
     elif p == "/api/admin/bulletin":
         t = str(body.get("title", "")).strip()
         if not t: h._send(400, {"error": "tajuk diperlukan"}); return True
-        row = (t[:200], str(body.get("body", ""))[:2000], str(body.get("audience", "umum"))[:40],
-               1 if body.get("pinned") else 0)
+        pinned = 1 if body.get("pinned") else 0
+        audience = str(body.get("audience", "umum"))[:40]
+        template = str(body.get("template", "")).strip().lower()
+        if template not in ("penting", "umum", "ibu_bapa", "guru", "event"):
+            template = "penting" if pinned else ("guru" if audience == "guru" else "ibu_bapa" if audience == "ibu_bapa" else "umum")
+        row = (t[:200], str(body.get("body", ""))[:2000], audience, pinned, template)
         with db() as con:
-            cur = con.execute("INSERT INTO bulletins(title,body,audience,pinned) VALUES (?,?,?,?)", row)
-        gas_push("buletin", dict(zip(("tajuk", "isi", "audien", "penting"), row)))
+            cur = con.execute("INSERT INTO bulletins(title,body,audience,pinned,template) VALUES (?,?,?,?,?)", row)
+        gas_push("buletin", dict(zip(("tajuk", "isi", "audien", "penting", "template"), row)))
         h._send(201, {"ok": True, "id": cur.lastrowid})
     elif p == "/api/admin/job":
         t = str(body.get("title", "")).strip()

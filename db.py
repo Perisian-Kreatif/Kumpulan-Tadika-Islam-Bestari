@@ -38,12 +38,14 @@ def init_db():
             event_date TEXT, time_text TEXT, branch TEXT, audience TEXT, description TEXT,
             created_at TEXT DEFAULT CURRENT_TIMESTAMP);
         CREATE TABLE IF NOT EXISTS bulletins(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT,
-            body TEXT, audience TEXT DEFAULT 'umum', pinned INTEGER DEFAULT 0,
+            body TEXT, audience TEXT DEFAULT 'umum', pinned INTEGER DEFAULT 0, template TEXT DEFAULT '',
             created_at TEXT DEFAULT CURRENT_TIMESTAMP);
         CREATE TABLE IF NOT EXISTS jobs(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT,
             branch TEXT, employment_type TEXT, description TEXT, closing_date TEXT,
             active INTEGER DEFAULT 1, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
         """)
+        if "template" not in [r[1] for r in con.execute("PRAGMA table_info(bulletins)")]:
+            con.execute("ALTER TABLE bulletins ADD COLUMN template TEXT DEFAULT ''")  # migrasi DB sedia ada
         for b in seed["branches"]:
             con.execute("INSERT OR IGNORE INTO branches VALUES (?,?,?,?,?,?,?)",  # seed sekali sahaja; DB ialah sumber selepas itu
                         (b["id"], b["name"], json.dumps(b["types"]), b["address"],
