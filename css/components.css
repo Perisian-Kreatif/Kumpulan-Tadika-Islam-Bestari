@@ -130,7 +130,7 @@ footer nav{display:flex;gap:var(--sp-2);flex-wrap:wrap;margin-bottom:var(--sp-2)
   .brand-text strong{font-size:.88rem;white-space:nowrap}
   .brand-text small{display:none}
   .nav{min-width:0}
-  #today-date{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #today-date{min-width:0}
   .topbar .wrap{justify-content:flex-start}
   .nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .nav::-webkit-scrollbar{display:none}
