@@ -88,6 +88,8 @@ const panel = document.querySelector('#prayer-panel');
 const backdrop = document.querySelector('#prayer-backdrop');
 const closeBtn = document.querySelector('#prayer-close');
 const previewEl = document.querySelector('#prayer-preview');
+const tabName = document.querySelector('#prayer-tab-name');
+const tabCount = document.querySelector('#prayer-tab-count');
 const dateEl = document.querySelector('#prayer-date');
 const nextKicker = document.querySelector('#prayer-next-kicker');
 const nextName = document.querySelector('#prayer-next-name');
@@ -148,9 +150,12 @@ if (dock && fab && panel && closeBtn) {
     nextName.textContent = LABELS[next.key];
     nextTime.textContent = fmt12(next.day.times[next.key]);
     countEl.textContent = hms(next.at - Date.now());
+    const nowMs = Date.now();
+    let activeKey = 'isya';
+    for (const k of PRAYERS) if (stamp(today.date, today.times[k]) <= nowMs) activeKey = k;
     listEl.replaceChildren(...ORDER.map(key => {
       const item = document.createElement('div');
-      item.className = 'prayer-time' + (key === next.key && !next.tomorrow ? ' next' : '');
+      item.className = 'prayer-time' + (key === next.key && !next.tomorrow ? ' next' : '') + (key === activeKey ? ' active' : '');
       const label = document.createElement('span');
       label.textContent = LABELS[key];
       const value = document.createElement('b');
@@ -169,15 +174,17 @@ if (dock && fab && panel && closeBtn) {
     const left = hms(next.at - Date.now());
     countEl.textContent = left;
     if (previewEl) previewEl.textContent = `${LABELS[next.key]} · ${left}`;
-    if (fab) {
-      const idx = PRAYERS.indexOf(next.key);
-      let prev;
-      if (next.tomorrow) prev = stamp(today.date, today.times.isya);
-      else if (idx > 0) prev = stamp(today.date, today.times[PRAYERS[idx - 1]]);
-      else prev = stamp(today.date, today.times.imsak);
-      const span = Math.max(1, next.at - prev);
-      const frac = Math.min(1, Math.max(0, (next.at - Date.now()) / span));
-      fab.style.setProperty('--prayer-p', frac.toFixed(4));
+    const nowMs = Date.now();
+    let activeKey = 'isya';
+    let activeAt = stamp(today.date, today.times.isya) - 86400000;
+    for (const key of PRAYERS) {
+      const at = stamp(today.date, today.times[key]);
+      if (at <= nowMs) { activeKey = key; activeAt = at; }
+    }
+    if (tabName) tabName.textContent = LABELS[activeKey];
+    if (tabCount) {
+      const elapsed = Math.max(0, Math.floor((nowMs - activeAt) / 1000));
+      tabCount.textContent = `${pad(Math.floor(elapsed / 3600))}:${pad(Math.floor(elapsed / 60) % 60)}:${pad(elapsed % 60)}`;
     }
 
     const sig = `${next.key}|${next.tomorrow}|${next.day.date}`;
@@ -185,7 +192,7 @@ if (dock && fab && panel && closeBtn) {
       lastNext = sig;
       renderPanel(next);
       const when = next.tomorrow ? 'esok ' : '';
-      const label = `Waktu Solat — Seterusnya ${LABELS[next.key]} ${when}pada ${fmt12(next.day.times[next.key])}`;
+      const label = `Waktu Solat ${LABELS[activeKey]}. Seterusnya ${LABELS[next.key]} ${when}pada ${fmt12(next.day.times[next.key])}`;
       fab.setAttribute('aria-label', `${label}. Buka panel.`);
       fab.title = `${label}. Klik untuk lihat semua waktu.`;
     }

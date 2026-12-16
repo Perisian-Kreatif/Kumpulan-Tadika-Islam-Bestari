@@ -232,7 +232,10 @@ body[data-page="site"] .bulletin .tag.aud{font-size:.7rem;margin-bottom:.35rem}
 
 @media(max-width:980px){
   .p-hero-in{grid-template-columns:1fr;gap:1.2rem}
-  .p-hero-art{display:none}
+  .p-hero-art{display:block;margin-top:1.4rem}
+  .p-orbit{width:min(68vw,250px)}
+  .p-chip{font-size:.62rem;padding:.32rem .55rem}
+  .p-core{font-size:2.3rem}
   .p-title{max-width:18ch}
   .p-about,.p-board,.p-contact{grid-template-columns:1fr}
   body[data-page="site"] .grid{grid-template-columns:repeat(2,minmax(0,1fr))}

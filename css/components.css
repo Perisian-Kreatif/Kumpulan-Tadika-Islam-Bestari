@@ -180,28 +180,36 @@ footer{background:linear-gradient(180deg,#174a75,var(--c-ink));color:#dcebf7;bor
 .foot-nav a{color:#dcebf7;text-decoration:none;font-weight:600;width:max-content;line-height:1.5;transition:color var(--dur-fast) var(--ease-standard),transform var(--dur-fast) var(--ease-standard)}
 .foot-nav a:hover{color:var(--c-pencil);transform:translateX(3px)}
 .foot-info{flex:1 1 260px;display:grid;gap:1rem;align-content:start;color:#bcd3e6;line-height:1.7}
-/* Waktu solat: badge bulat sisi kanan + panel terapung tengah */
-@property --prayer-p{syntax:'<number>';inherits:true;initial-value:1}
-.prayer-dock{position:fixed;right:12px;top:50%;z-index:29;transform:translateY(-50%);pointer-events:none;
+/* Waktu solat: tab buku nota tepi kanan + panel terapung tengah */
+.prayer-dock{position:fixed;right:0;top:50%;z-index:29;transform:translateY(-50%);pointer-events:none;
   transition:opacity var(--dur-fast) var(--ease-standard),transform var(--dur-med) var(--ease-spring),visibility 0s}
 .prayer-dock > *{pointer-events:auto}
 body.prayer-open .prayer-dock{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-50%) translateX(18px);
   transition:opacity 140ms var(--ease-exit),transform 280ms var(--ease-spring),visibility 0s 280ms}
 /* Ring countdown pink tema Bestari di tepi bulatan badge, dengan bullet lembut di hujung arka. */
+/* Tab bookmark buku nota melekat tepi kanan — sama pada semua saiz skrin. */
 .prayer-fab{position:relative;display:grid;place-items:center;
-  width:72px;height:72px;padding:0;cursor:pointer;
-  border:0;border-radius:50%;
-  background:conic-gradient(var(--c-pink) calc(var(--prayer-p,1) * 1turn),rgba(18,58,92,.14) 0);
-  box-shadow:0 10px 26px rgba(233,30,99,.28);
-  transition:transform var(--dur-fast) var(--ease-spring),box-shadow var(--dur-fast) var(--ease-standard),--prayer-p 1s linear}
-.prayer-fab::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
-  background:radial-gradient(circle 5px at 50% 3px,#fff 0 3.2px,var(--c-pink-dark) 3.4px 5px,transparent 5.2px);
-  transform:rotate(calc(var(--prayer-p,1) * 1turn))}
+  width:44px;height:172px;padding:0;cursor:pointer;
+  border:1.5px solid rgba(194,24,91,.3);border-right:0;border-radius:16px 0 0 16px;
+  background:#fde7ef;transform:rotate(-1.2deg);
+  box-shadow:-6px 8px 20px rgba(194,24,91,.25);
+  animation:prayer-badge-glow 2.6s var(--ease-standard) infinite;
+  transition:transform var(--dur-fast) var(--ease-spring),box-shadow var(--dur-fast) var(--ease-standard)}
+@keyframes prayer-badge-glow{0%,100%{box-shadow:-6px 8px 20px rgba(194,24,91,.25),0 0 0 0 rgba(233,30,99,.28)}
+  50%{box-shadow:-8px 12px 28px rgba(194,24,91,.35),0 0 0 7px rgba(233,30,99,.12)}}
 .prayer-fab[hidden]{display:none}
-.prayer-fab:hover{transform:translateX(-3px);box-shadow:0 14px 30px rgba(233,30,99,.38)}
-.prayer-fab:active{transform:translateX(-1px) scale(.97)}
+.prayer-fab:hover{transform:translateX(-3px) rotate(-1.2deg);box-shadow:-8px 12px 26px rgba(194,24,91,.4);animation-play-state:paused}
+.prayer-fab:active{transform:translateX(-1px) rotate(-1.2deg) scale(.97)}
 .prayer-fab:focus-visible{outline:3px solid var(--c-ink);outline-offset:3px}
-.prayer-fab-ring{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:#fff}
+.prayer-tab-copy{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg);
+  display:flex;flex-direction:row;align-items:center;gap:7px;width:max-content;color:var(--c-ink);pointer-events:none}
+.prayer-tab-copy small{font:800 1rem/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;
+  background:linear-gradient(135deg,#ad1457,var(--c-pink) 48%,#ff6b9d);color:#fff;padding:.28em .65em;border-radius:999px;
+  box-shadow:0 0 14px rgba(233,30,99,.55),0 0 32px rgba(233,30,99,.35);
+  animation:prayer-name-glow 2.6s var(--ease-standard) infinite}
+@keyframes prayer-name-glow{0%,100%{box-shadow:0 0 12px rgba(233,30,99,.5),0 0 28px rgba(233,30,99,.3)}
+  50%{box-shadow:0 0 18px rgba(233,30,99,.75),0 0 40px rgba(233,30,99,.45)}}
+.prayer-tab-copy b{font:800 .82rem/1 var(--f-display);font-variant-numeric:tabular-nums;letter-spacing:.06em;white-space:nowrap}
 .prayer-preview{position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%) translateX(6px);
   padding:.4rem .75rem;border-radius:999px;background:#fff;border:1px solid rgba(18,58,92,.12);
   box-shadow:0 8px 20px rgba(18,58,92,.16);color:var(--c-ink);font:800 .78rem/1.2 var(--f-body);
@@ -210,8 +218,6 @@ body.prayer-open .prayer-dock{opacity:0;visibility:hidden;pointer-events:none;tr
 .prayer-fab:hover .prayer-preview,.prayer-fab:focus-visible .prayer-preview,.prayer-fab.hint-on .prayer-preview{
   opacity:1;visibility:visible;transform:translateY(-50%);
   transition:opacity var(--dur-fast) var(--ease-standard),transform var(--dur-med) var(--ease-spring)}
-.prayer-fab-orb{display:grid;place-items:center;color:var(--c-ink)}
-.prayer-fab-orb svg{width:30px;height:30px;transform:translateY(.6px)}
 
 body.prayer-open{overflow:hidden}
 .prayer-backdrop{position:fixed;inset:0;z-index:44;background:rgba(18,58,92,.34);opacity:0;visibility:hidden;pointer-events:none;
@@ -219,14 +225,16 @@ body.prayer-open{overflow:hidden}
 body.prayer-open .prayer-backdrop{opacity:1;visibility:visible;pointer-events:auto;transition:opacity 220ms var(--ease-standard)}
 
 .prayer-panel{position:fixed;left:50%;top:50%;z-index:45;width:min(420px,calc(100vw - 2rem));max-height:min(78dvh,600px);
-  overflow:auto;overscroll-behavior:contain;background:#fff;border:1px solid rgba(18,58,92,.1);border-radius:26px;
-  box-shadow:0 26px 70px rgba(18,58,92,.32),inset 0 1px 0 rgba(255,255,255,.6);
+  overflow:auto;overscroll-behavior:contain;background-color:#fffdf6;
+  background-image:repeating-linear-gradient(180deg,transparent 0 27px,rgba(43,143,208,.10) 27px 28px);
+  border:1.5px solid rgba(122,84,50,.35);border-radius:26px;
+  box-shadow:0 26px 70px rgba(92,64,40,.35),inset 0 1px 0 rgba(255,255,255,.7);
   opacity:0;visibility:hidden;pointer-events:none;transform:translate(150%,-50%) scale(.86);transform-origin:right center;
   transition:opacity 180ms var(--ease-standard),transform 380ms var(--ease-spring),visibility 0s 380ms}
 body.prayer-open .prayer-panel{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,-50%) scale(1);
   transition:opacity 220ms var(--ease-standard),transform 460ms var(--ease-spring),visibility 0s}
 .prayer-panel-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:.6rem;padding:.8rem 1rem;
-  background:linear-gradient(135deg,#174a75,var(--c-ink));color:#fff}
+  background:linear-gradient(135deg,#a97a4e,#8a5f3d);color:#fff}
 .prayer-close{width:38px;height:38px;flex:none;display:grid;place-items:center;cursor:pointer;
   border:1px solid rgba(255,255,255,.18);border-radius:50%;background:rgba(255,255,255,.12);color:#fff;
   transition:background-color var(--dur-fast) var(--ease-standard),transform var(--dur-fast) var(--ease-spring)}
@@ -236,11 +244,11 @@ body.prayer-open .prayer-panel{opacity:1;visibility:visible;pointer-events:auto;
   background:rgba(245,212,0,.16);color:var(--c-pencil);border:1px solid rgba(245,212,0,.22)}
 .prayer-panel-title{min-width:0;flex:1}
 .prayer-panel-title b{display:block;font-family:var(--f-display);font-size:1rem;line-height:1.2}
-.prayer-panel-title small{display:block;font-size:.71rem;font-weight:700;color:#a9c6de}
+.prayer-panel-title small{display:block;font-size:.71rem;font-weight:700;color:#ecd9bd}
 .prayer-panel-body{padding:1rem 1.05rem 1.05rem}
-.prayer-date{margin:0 0 .55rem;font:800 .65rem/1.2 var(--f-body);letter-spacing:.11em;text-transform:uppercase;color:var(--c-muted)}
+.prayer-date{margin:0 0 .55rem;font:800 .65rem/1.2 var(--f-body);letter-spacing:.11em;text-transform:uppercase;color:#8a6d4a}
 .prayer-next-card{position:relative;overflow:hidden;display:grid;gap:.12rem;margin:0 0 .9rem;padding:.8rem .9rem;
-  border-radius:18px;background:linear-gradient(140deg,#fff8d6,#fffdf3);border:1px solid rgba(212,160,0,.22)}
+  border-radius:18px;background:linear-gradient(140deg,#fdf0c2,#fff8dc);border:1px solid rgba(180,130,40,.35)}
 .prayer-next-card::after{content:"";position:absolute;right:-36px;top:-46px;width:96px;height:96px;border-radius:50%;background:rgba(245,212,0,.28)}
 .prayer-next-kicker{position:relative;z-index:1;font:800 .61rem/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:#8a6d00}
 .prayer-next-main{position:relative;z-index:1;display:flex;align-items:baseline;justify-content:space-between;gap:.6rem}
@@ -250,24 +258,33 @@ body.prayer-open .prayer-panel{opacity:1;visibility:visible;pointer-events:auto;
 .prayer-countdown b{font:800 .85rem/1 var(--f-display);letter-spacing:.05em;color:var(--c-ink)}
 .prayer-times{display:grid;grid-template-columns:1fr 1fr;gap:.42rem}
 .prayer-time{display:flex;align-items:center;justify-content:space-between;gap:.35rem;padding:.5rem .6rem;
-  border-radius:12px;background:var(--c-pale);border:1px solid transparent}
+  border-radius:12px;background:rgba(255,255,255,.78);border:1px solid rgba(122,84,50,.16)}
 .prayer-time:last-child{grid-column:1/-1}
-.prayer-time span{font-size:.66rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#4d6579}
+.prayer-time span{font-size:.66rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#6b4a2f}
 .prayer-time b{font-size:.8rem;color:var(--c-ink);white-space:nowrap;font-variant-numeric:tabular-nums}
 .prayer-time.next{background:var(--c-pencil);border-color:rgba(255,255,255,.55);box-shadow:0 6px 14px rgba(212,160,0,.2)}
 .prayer-time.next span{color:#6b5600}
-.prayer-source{margin:.7rem 0 0;font-size:.67rem;line-height:1.5;color:var(--c-muted)}
+/* Waktu sedang aktif: gradient pink bercahaya sama seperti pill nama pada badge. */
+.prayer-time.active{background:linear-gradient(135deg,#ad1457,var(--c-pink) 48%,#ff6b9d);
+  border-color:rgba(255,255,255,.35);box-shadow:0 4px 14px rgba(233,30,99,.35);
+  animation:prayer-name-glow 2.6s var(--ease-standard) infinite}
+.prayer-time.active span{color:#fff}
+.prayer-time.active b{color:#fff}
+.prayer-source{margin:.7rem 0 0;font-size:.67rem;line-height:1.5;color:#7a5c40}
 body.chat-open .prayer-dock{opacity:0;visibility:hidden;pointer-events:none;transition:opacity var(--dur-fast) var(--ease-exit),visibility 0s var(--dur-fast)}
 @media(max-width:560px){
-  .prayer-fab{width:58px;height:58px}
-  .prayer-fab-ring{width:48px;height:48px}
-  .prayer-fab-orb svg{width:24px;height:24px}
   .prayer-panel{width:calc(100vw - 1.5rem);max-height:82dvh;border-radius:22px}
   .prayer-panel-head{padding:.7rem .8rem}
   .prayer-panel-body{padding:.85rem .8rem .9rem}
 }
+/* Mobile: tab bookmark yang sama (desktop & mobile selari), saiz lebih kecil. */
+@media(max-width:760px){
+  .prayer-fab{width:38px;height:148px;border-radius:14px 0 0 14px}
+  .prayer-tab-copy small{font-size:.85rem}
+  .prayer-tab-copy b{font-size:.78rem}
+}
 @media(prefers-reduced-motion:reduce){
-  .prayer-fab,.prayer-panel,.prayer-dock,.prayer-backdrop,.prayer-fab-ring{transition:none!important}
+  .prayer-fab,.prayer-panel,.prayer-dock,.prayer-backdrop{transition:none!important}
 }
 @media print{.prayer-dock,.prayer-panel,.prayer-backdrop{display:none!important}}
 .foot-bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem 1.5rem;border-top:1px solid rgba(255,255,255,.16);padding:1.25rem var(--sp-2) calc(1.4rem + env(safe-area-inset-bottom,0px));font-size:.9rem;color:#bcd3e6}

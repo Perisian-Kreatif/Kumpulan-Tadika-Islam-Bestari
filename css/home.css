@@ -33,7 +33,9 @@
   content:"";position:absolute;inset:9% 4% 10% 6%;border-radius:46% 54% 48% 52%/52% 46% 54% 48%;
   background:linear-gradient(145deg,rgba(26,169,224,.14),rgba(233,30,99,.1));filter:blur(2px);
 }
-.home-visual img{position:relative;width:min(100%,540px);height:auto;filter:drop-shadow(0 22px 36px rgba(18,58,92,.12))}
+.home-visual img{position:relative;width:min(100%,540px);height:auto;filter:drop-shadow(0 22px 36px rgba(18,58,92,.12));
+  animation:home-float 7s ease-in-out infinite alternate}
+@keyframes home-float{from{transform:translateY(0)}to{transform:translateY(-5px)}}
 .home-age-chips{
   position:absolute;left:50%;bottom:1.1rem;transform:translateX(-50%);
   display:flex;align-items:center;justify-content:center;gap:.35rem;flex-wrap:wrap;
@@ -83,19 +85,25 @@
 .home-feature p{margin:0;font-size:.93rem;line-height:1.7;color:var(--c-muted)}
 
 .home-programs{background:linear-gradient(180deg,#f3f9fd 0%,#edf3f8 100%)}
+/* Warna & gaya chip lembut (gambar rujukan): tint pastel + teks biru tua. */
 .home-program{
   position:relative;display:flex;flex-direction:column;gap:.55rem;padding:1.4rem;border-radius:26px;
-  background:#fff;border:1px solid rgba(18,58,92,.08);border-top:5px solid var(--c-sky);
+  background:#fde7ef;border:1px solid rgba(194,24,91,.14);border-top:5px solid var(--c-pink);
   box-shadow:0 10px 26px rgba(18,58,92,.06);
+  transition:transform var(--dur-med) var(--ease-spring),box-shadow var(--dur-med) var(--ease-entrance);
 }
-.home-program:nth-child(2){border-top-color:var(--c-pink-dark)}
-.home-program:nth-child(3){border-top-color:var(--c-leaf)}
+.home-program:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(18,58,92,.13)}
+.home-program:nth-child(2){background:#e3f3fb;border-color:rgba(15,127,184,.16);border-top-color:var(--c-sky)}
+.home-program:nth-child(3){background:#fff5c2;border-color:rgba(180,140,0,.2);border-top-color:#e3b505}
 .home-program-age{
-  width:max-content;padding:.2rem .65rem;border-radius:999px;background:var(--c-pale);
-  font-size:.72rem;font-weight:800;color:var(--c-muted);
+  display:inline-flex;align-items:center;gap:.35rem;width:max-content;padding:.32rem .7rem;border-radius:999px;
+  background:rgba(255,255,255,.7);font-size:.74rem;font-weight:800;color:var(--c-ink);
 }
+.home-program-age::before{content:"🧸"}
+.home-program:nth-child(2) .home-program-age::before{content:"🎓"}
+.home-program:nth-child(3) .home-program-age::before{content:"⭐"}
 .home-program h3{margin:.1rem 0 0;font-size:1.2rem}
-.home-program p{flex:1;margin:0;font-size:.92rem;line-height:1.65;color:var(--c-muted)}
+.home-program p{flex:1;margin:0;font-size:.92rem;line-height:1.65;color:#47586a}
 .home-program a{margin-top:auto;font-size:.9rem;font-weight:800;color:var(--c-pink-dark);text-decoration:none}
 .home-program a:hover{text-decoration:underline;text-underline-offset:3px}
 
@@ -173,5 +181,5 @@
   .home-trust b{font-size:1.2rem}
 }
 @media(prefers-reduced-motion:reduce){
-  .home-feature:hover{transform:none}
+  .home-feature:hover,.home-program:hover{transform:none}
 }
