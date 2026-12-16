@@ -14,6 +14,7 @@
   /* token motion & elevation — selaras panduan Astryx (fast 175ms / medium 410ms), disesuaikan vanilla */
   --dur-fast:175ms; --dur-med:410ms;
   --ease-standard:cubic-bezier(.2,0,0,1); --ease-entrance:cubic-bezier(.05,.7,.1,1); --ease-exit:cubic-bezier(.4,0,1,1);
+  --ease-spring:cubic-bezier(.16,1,.3,1); --ease-snappy:cubic-bezier(.2,.8,.2,1);
   --shadow-card:0 1px 2px rgba(18,58,92,.05),0 12px 32px rgba(18,58,92,.07);
   --shadow-lift:0 2px 4px rgba(18,58,92,.06),0 20px 44px rgba(18,58,92,.13);
   --shadow-fab:0 12px 28px rgba(15,76,117,.35);

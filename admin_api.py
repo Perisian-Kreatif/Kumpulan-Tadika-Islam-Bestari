@@ -1,10 +1,39 @@
-"""Panel pantau/debug (admin) — status, kelulusan ulasan, CRUD kandungan, sync GAS."""
-import json, os, platform, re, subprocess, sys, time
-from db import DB_PATH, db, rows
-from gas import GAS_URL, gas_pull_dashboard, gas_pull_qa, gas_push
+"""Panel pantau/debug (admin) — status, kelulusan ulasan, CRUD kandungan, laporan."""
+import json, os, platform, re, sys, time
+from urllib.parse import parse_qs, urlparse
+from db import DB_PATH, ROOT, db, rows
+from gas import GAS_URL, gas_push
 
 STARTED = time.time()
 DELETABLE = {"events", "bulletins", "jobs", "reviews", "qa_dynamic", "programs"}
+
+# Eksport CSV — senarai putih jadual; tiada hash/password/token dikeluarkan.
+EXPORTS = {
+    "akaun": ("akaun-bestari.csv",
+              ["ID", "Emel", "Nama", "Peranan", "Status", "Sumber", "Aktif", "Dicipta", "Log masuk terakhir"],
+              "SELECT id,email,name,role,status,source,is_active,created_at,last_login_at FROM users ORDER BY id"),
+    "pertanyaan": ("pertanyaan-bestari.csv",
+                   ["ID", "Ibu bapa", "Telefon", "Umur anak", "Cawangan", "Mesej", "Status", "Tarikh"],
+                   "SELECT id,parent,phone,age,branch,note,status,created_at FROM enquiries ORDER BY id"),
+    "ulasan": ("ulasan-bestari.csv",
+               ["ID", "Nama", "Cawangan", "Rating", "Ulasan", "Status", "Tarikh"],
+               "SELECT id,name,branch,rating,text,status,created_at FROM reviews ORDER BY id"),
+    "chat": ("chat-bestari.csv",
+             ["ID", "Soalan", "Jawapan", "Intent", "Tarikh"],
+             "SELECT id,message,reply,intent,created_at FROM chat_logs ORDER BY id"),
+    "lawatan": ("lawatan-bestari.csv",
+                ["ID", "Path", "ID pelawat", "Negara", "Bandar", "Tarikh"],
+                "SELECT id,path,visitor_id,country,city,created_at FROM visits ORDER BY id"),
+    "audit": ("audit-bestari.csv",
+              ["ID", "Pelaku", "Tindakan", "Sasaran", "Butiran", "Tarikh"],
+              "SELECT id,actor_email,action,target_email,detail,created_at FROM audit_log ORDER BY id"),
+    "ralat": ("ralat-bestari.csv",
+              ["ID", "Mesej", "Sumber", "Tarikh"],
+              "SELECT id,message,source,created_at FROM error_logs ORDER BY id"),
+    "laporan-dev": ("laporan-dev-bestari.csv",
+                    ["ID", "Jenis", "Tajuk", "Butiran", "Keutamaan", "Status", "Pelapor", "Tarikh"],
+                    "SELECT id,category,title,body,priority,status,reporter,created_at FROM dev_reports ORDER BY id"),
+}
 
 def handle_admin(h, p, body):
     """Return True jika laluan admin telah dikendalikan."""
@@ -13,23 +42,41 @@ def handle_admin(h, p, body):
     if not h._admin_ok():
         h._send(401, {"error": "token admin tidak sah"})
         return True
+    if p == "/api/admin/export" and h.command == "GET":
+        table = parse_qs(urlparse(h.path).query).get("table", ["akaun"])[0]
+        spec = EXPORTS.get(table)
+        if not spec:
+            h._send(400, {"error": "jenis eksport tidak sah"})
+            return True
+        with db() as con:
+            data = [tuple(r) for r in con.execute(spec[2]).fetchall()]
+        h._send_csv(spec[0], spec[1], data)
+        return True
     if p == "/api/admin/status":
         with db() as con:
             cnt = lambda t: con.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
-            vt = con.execute("SELECT COUNT(*) FROM visits WHERE date(created_at)=date('now','localtime')").fetchone()[0]
+            one = lambda sql, args=(): (con.execute(sql, args).fetchone() or [0])[0]
+            vt = one("SELECT COUNT(*) FROM visits WHERE date(created_at)=date('now','+8 hours')")
             data = {"ok": True, "uptime_seconds": int(time.time()-STARTED), "gas_configured": bool(GAS_URL),
                     "db_size_kb": round(os.path.getsize(DB_PATH)/1024, 1) if os.path.exists(DB_PATH) else 0,
                     "counts": {"enquiries": cnt("enquiries"),
-                               "reviews_pending": con.execute("SELECT COUNT(*) FROM reviews WHERE status='pending'").fetchone()[0],
-                               "reviews_approved": con.execute("SELECT COUNT(*) FROM reviews WHERE status='approved'").fetchone()[0],
+                               "reviews_pending": one("SELECT COUNT(*) FROM reviews WHERE status='pending'"),
+                               "reviews_approved": one("SELECT COUNT(*) FROM reviews WHERE status='approved'"),
                                "chat": cnt("chat_logs"), "errors": cnt("error_logs"), "qa_dynamic": cnt("qa_dynamic"),
                                "visits_total": cnt("visits"), "visits_today": vt,
+                               "visits_unique_total": one("SELECT COUNT(DISTINCT COALESCE(NULLIF(visitor_id,''), ip_hash)) FROM visits"),
+                               "visits_unique_today": one("SELECT COUNT(DISTINCT COALESCE(NULLIF(visitor_id,''), ip_hash)) FROM visits WHERE date(created_at)=date('now','+8 hours')"),
                                "events": cnt("events"), "bulletins": cnt("bulletins"), "jobs": cnt("jobs"),
                                "programs": cnt("programs"),
-                               "enquiries_new": con.execute("SELECT COUNT(*) FROM enquiries WHERE status='baru'").fetchone()[0],
-                               "reviews_low": con.execute("SELECT COUNT(*) FROM reviews WHERE rating<=2").fetchone()[0],
-                               "chat_unanswered": con.execute("SELECT COUNT(*) FROM chat_logs WHERE intent='fallback'").fetchone()[0],
-                               "dev_reports_new": con.execute("SELECT COUNT(*) FROM dev_reports WHERE status='baru'").fetchone()[0]},
+                               "enquiries_new": one("SELECT COUNT(*) FROM enquiries WHERE status='baru'"),
+                               "reviews_low": one("SELECT COUNT(*) FROM reviews WHERE rating<=2"),
+                               "chat_unanswered": one("SELECT COUNT(*) FROM chat_logs WHERE intent='fallback'"),
+                               "dev_reports_new": one("SELECT COUNT(*) FROM dev_reports WHERE status='baru'"),
+                               "users_total": cnt("users"),
+                               "users_pending": one("SELECT COUNT(*) FROM users WHERE status='menunggu'"),
+                               "users_active": one("SELECT COUNT(*) FROM users WHERE status='aktif' AND is_active=1"),
+                               "users_rejected": one("SELECT COUNT(*) FROM users WHERE status='ditolak'"),
+                               "audit": cnt("audit_log")},
                     "enquiries": rows("SELECT * FROM enquiries ORDER BY id DESC LIMIT 10"),
                     "pending_reviews": rows("SELECT * FROM reviews WHERE status='pending' ORDER BY id DESC LIMIT 10"),
                     "reviews_low": rows("SELECT * FROM reviews WHERE rating<=2 ORDER BY id DESC LIMIT 10"),
@@ -40,7 +87,10 @@ def handle_admin(h, p, body):
                     "events": rows("SELECT * FROM events ORDER BY event_date DESC LIMIT 10"),
                     "bulletins": rows("SELECT * FROM bulletins ORDER BY id DESC LIMIT 10"),
                     "jobs": rows("SELECT * FROM jobs ORDER BY id DESC LIMIT 10"),
-                    "programs": rows("SELECT * FROM programs ORDER BY title")}
+                    "programs": rows("SELECT * FROM programs ORDER BY title"),
+                    "pending_users": rows("SELECT id,email,name,role,requested_role,source,status,created_at "
+                                          "FROM users WHERE status='menunggu' ORDER BY created_at, id LIMIT 50"),
+                    "audit_recent": rows("SELECT * FROM audit_log ORDER BY id DESC LIMIT 10")}
         h._send(200, data)
     elif p == "/api/admin/review":
         if body.get("action") not in ("approve", "reject") or not body.get("id"):
@@ -55,12 +105,6 @@ def handle_admin(h, p, body):
             con.execute("UPDATE enquiries SET status=? WHERE id=?",
                         (str(body.get("status", "dihubungi"))[:40], int(body["id"])))
         h._send(200, {"ok": True})
-    elif p == "/api/admin/gas-pull":
-        try: h._send(200, {"ok": True, "soalan": gas_pull_qa()})
-        except Exception as e: h._send(400, {"ok": False, "error": str(e)})
-    elif p == "/api/admin/gas-pull-data":
-        try: h._send(200, {"ok": True, "counts": gas_pull_dashboard()})
-        except Exception as e: h._send(400, {"ok": False, "error": str(e)})
     elif p == "/api/admin/qa":
         q, a = str(body.get("question", "")).strip(), str(body.get("answer", "")).strip()
         if not q or not a: h._send(400, {"error": "soalan & jawapan diperlukan"}); return True
@@ -114,28 +158,20 @@ def handle_admin(h, p, body):
         gas_push("program", {"id": pid, "tajuk": title, "umur": row[2], "warna": row[3], "points": points})
         h._send(201, {"ok": True, "id": pid})
     elif p == "/api/admin/devinfo":
-        def _git(*args):
-            try:
-                return subprocess.run(["git", *args], cwd=os.path.dirname(os.path.abspath(__file__)),
-                                      capture_output=True, text=True, timeout=5).stdout.strip()
-            except Exception:
-                return ""
-        env_keys = ["BESTARI_ADMIN_PASSWORD", "BESTARI_GAS_URL", "BESTARI_GAS_SECRET",
-                    "GITHUB_REPO_URL", "GITHUB_TOKEN", "NVIDIA_API_KEY"]
         with db() as con:
             tables = {r["name"]: con.execute(f"SELECT COUNT(*) FROM {r['name']}").fetchone()[0]
                       for r in con.execute("SELECT name FROM sqlite_master WHERE type='table' AND name!='sqlite_sequence' ORDER BY name")}
-        root = os.path.dirname(os.path.abspath(__file__))
-        size = lambda fn: round(os.path.getsize(os.path.join(root, fn)) / 1024, 1) if os.path.exists(os.path.join(root, fn)) else 0
+        size = lambda fn: round(os.path.getsize(os.path.join(ROOT, fn)) / 1024, 1) \
+            if os.path.exists(os.path.join(ROOT, fn)) else 0
         h._send(200, {
             "ok": True,
-            "system": {"platform": platform.system() + " " + platform.release(), "python": sys.version.split()[0],
-                       "pid": os.getpid(), "uptime_seconds": int(time.time() - STARTED), "root": root},
-            "env": {k: bool(os.environ.get(k)) for k in env_keys},
-            "database": {"tables": tables, "size_kb": size("bestari.db"), "log_kb": size("server.log")},
-            "git": {"branch": _git("branch", "--show-current"), "head": _git("log", "-1", "--oneline"),
-                    "remote": _git("remote", "get-url", "origin"),
-                    "dirty": len([l for l in _git("status", "--porcelain").splitlines() if l.strip()])},
+            "system": {"platform": platform.system(), "python": sys.version.split()[0],
+                       "uptime_seconds": int(time.time() - STARTED)},
+            "env": {"admin_password_set": bool(os.environ.get("BESTARI_ADMIN_PASSWORD")),
+                    "gas_configured": bool(GAS_URL),
+                    "google_configured": bool(os.environ.get("GOOGLE_CLIENT_ID_PUBLIC")
+                                              or os.environ.get("GOOGLE_CLIENT_ID"))},
+            "database": {"tables": tables, "size_kb": size("bestari.db")},
         })
     elif p == "/api/admin/dev-report":
         t = str(body.get("title", "")).strip()

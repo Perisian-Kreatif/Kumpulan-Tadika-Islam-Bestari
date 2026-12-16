@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ms" data-theme="light"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="../js/theme-init.js"></script>
+<title>Peta Sistem | Tadika &amp; Taska Islam Bestari</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/base.css"><link rel="stylesheet" href="../css/components.css"><link rel="stylesheet" href="../css/admin.css">
+<link rel="icon" href="../assets/logo-round.png">
+</head><body>
+<div class="dash-wrap">
+  <div class="dash-head">
+    <a class="dash-back" href="../index.html">← LAMAN UTAMA</a>
+    <h1>Peta Sistem Bestari</h1>
+  </div>
+  <p class="dash-sub">Ringkasan seni bina: satu kontrak API untuk lokal dan production, chat peraturan tanpa kos, dan Sheets hanya cermin laporan.</p>
+
+  <section class="dash-panel">
+    <h2>Gambar besar</h2>
+    <pre class="mono" style="overflow-x:auto;line-height:1.55">
+PELAWAT / PENGGUNA
+        |
+        +---- laman awam (HTML/CSS/JS modular)
+        +---- akaun (daftar / log masuk / profil)
+        +---- panel admin (Ringkasan / Akaun / Kandungan / Laporan)
+        |
+        v
+  satu kontrak API yang sama
+        |
+        +-------------------+-------------------+
+        |                                       |
+  LOKAL (membangun)                     PRODUCTION
+  server.py + SQLite                    Cloudflare Worker + D1
+  chat peraturan (chat.py)              chat peraturan (JS)
+        |                                       |
+        +-------------------+-------------------+
+                            |
+               GAS/Sheets (pilihan, SATU ARAH)
+               cermin laporan untuk pemilik sekolah</pre>
+  </section>
+
+  <div class="dash-grid2">
+    <section class="dash-panel">
+      <h2>Prinsip</h2>
+      <div class="check"><span>1. Satu kontrak API</span><span class="ok">LULUS</span></div>
+      <div class="check"><span>2. SQLite/D1 sumber kebenaran</span><span class="ok">LULUS</span></div>
+      <div class="check"><span>3. Chat tanpa API AI berbayar</span><span class="ok">LULUS</span></div>
+      <div class="check"><span>4. Satu halaman, satu modul JS</span><span class="ok">LULUS</span></div>
+      <div class="check"><span>5. Tindakan sensitif diaudit</span><span class="ok">LULUS</span></div>
+    </section>
+
+    <section class="dash-panel">
+      <h2>Aliran akaun</h2>
+      <pre class="mono" style="overflow-x:auto;line-height:1.55">
+daftar  -> MENUNGGU -> admin lulus -> AKTIF -> log masuk
+                     -> admin tolak -> DITOLAK (disekat)
+
+admin cipta ------------------------> AKTIF
+
+jemputan (7 hari) -> terima -> AKTIF
+
+Google -> domain dipercayai -> AKTIF
+       -> selain itu       -> MENUNGGU</pre>
+    </section>
+  </div>
+
+  <section class="dash-panel">
+    <h2>Lokal vs production</h2>
+    <div style="overflow-x:auto"><table class="admin-table dash-table">
+      <thead><tr><th>Perkara</th><th>Lokal</th><th>Production</th></tr></thead>
+      <tbody>
+        <tr><td>Laman</td><td><code>server.py:6765</code></td><td>GitHub Pages</td></tr>
+        <tr><td>API</td><td>Python stdlib</td><td>Cloudflare Worker</td></tr>
+        <tr><td>DB</td><td>SQLite</td><td>Cloudflare D1</td></tr>
+        <tr><td>Akaun</td><td><code>auth_api.py</code></td><td><code>worker/src/index.js</code></td></tr>
+        <tr><td>Chat</td><td>Peraturan (<code>chat.py</code>)</td><td>Peraturan (JS)</td></tr>
+        <tr><td>GAS</td><td>Hantar sahaja</td><td>Hantar sahaja</td></tr>
+        <tr><td>MCP <code>/mcp</code></td><td>Ada (alat pembangun)</td><td>Tiada</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <div class="dash-grid2">
+    <section class="dash-panel">
+      <h2>Sumber kebenaran</h2>
+      <div class="check"><span>Akaun, sesi, audit</span><span>SQLite / D1</span></div>
+      <div class="check"><span>Kandungan & borang</span><span>SQLite / D1</span></div>
+      <div class="check"><span>Laporan</span><span>GAS (cermin)</span></div>
+      <div class="check"><span>Rahsia</span><span>.env / Worker secret</span></div>
+    </section>
+    <section class="dash-panel">
+      <h2>Dokumen</h2>
+      <p><a href="ARKITEKTUR-AKAUN.md">ARKITEKTUR-AKAUN.md</a> — akaun, sesi, keselamatan.</p>
+      <p><a href="PETA-WORKFLOW-ASCII.md">PETA-WORKFLOW-ASCII.md</a> — peta aliran penuh.</p>
+      <p><a href="../README.md">README.md</a> — mula di sini.</p>
+      <p><a href="../worker/README.md">worker/README.md</a> — deploy production.</p>
+    </section>
+  </div>
+
+  <p class="dash-foot">Peta Sistem Bestari · dikemas kini 2026-12-16</p>
+</div>
+</body></html>

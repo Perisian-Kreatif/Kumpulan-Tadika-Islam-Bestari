@@ -1,77 +1,11 @@
 <!doctype html>
 <html lang="ms"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dashboard Operasi | Bestari</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard Operasi telah berpindah | Bestari</title>
 <meta name="robots" content="noindex,nofollow">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/admin.css">
-<link rel="icon" href="assets/logo-round.png">
+<meta http-equiv="refresh" content="0;url=admin.html">
+<link rel="canonical" href="admin.html">
 </head><body>
-<header class="top"><div class="wrap">
-  <span style="font-family:var(--f-display);font-weight:800;color:var(--c-ink);font-size:var(--fs-1)">Bestari — Dashboard Operasi</span>
-  <span class="hint">URL langsung sahaja · tiada pautan awam</span>
-</div></header>
-<main id="kandungan" style="padding:var(--sp-4) 0 var(--sp-5)"><div class="wrap">
-
-  <section id="login-card" class="card" style="max-width:440px;margin:var(--sp-4) auto">
-    <h1 class="page-title" style="margin-bottom:var(--sp-2)">Dashboard Operasi</h1>
-    <p style="margin-bottom:var(--sp-3)">Pelawat, database penuh dan isu/aduan. Masukkan password admin (sama seperti panel pantau) untuk melihatnya.</p>
-    <form id="login-form">
-      <label>Password admin<input type="password" id="admin-pass" autocomplete="current-password" required placeholder="Password dalam .env"></label>
-      <button class="btn" type="submit">Teruskan</button>
-      <p class="msg" id="login-msg" role="status"></p>
-    </form>
-  </section>
-
-  <div id="dashboard" hidden>
-    <div class="head"><h1 class="page-title">Dashboard &amp; Aduan</h1>
-      <p class="msg" id="dev-msg" role="status"></p>
-      <p class="hint" id="dev-updated"></p>
-      <p class="hint">Trafik sebenar daripada Cloudflare Worker + D1 (pelawat tapisan bot). Database aplikasi daripada pelayan lokal.</p>
-    </div>
-
-    <section class="panel-sec"><div class="admin-grid">
-      <div class="metric"><b id="d-unique-today">–</b><small>Pelawat unik hari ini</small></div>
-      <div class="metric"><b id="d-unique-total">–</b><small>Jumlah pelawat unik</small></div>
-      <div class="metric"><b id="d-pageviews-today">–</b><small>Muat halaman hari ini</small></div>
-      <div class="metric"><b id="d-pageviews-total">–</b><small>Jumlah muat halaman</small></div>
-      <div class="metric"><b id="d-enq-new">–</b><small>Pendaftaran belum dihubungi</small></div>
-      <div class="metric"><b id="d-rev-pending">–</b><small>Ulasan menunggu kelulusan</small></div>
-      <div class="metric"><b id="d-chat-unanswered">–</b><small>Soalan chat tak dijawab (lokal)</small></div>
-      <div class="metric"><b id="d-errors">–</b><small>Ralat direkodkan</small></div>
-    </div>
-    <p class="hint" id="d-countries"></p>
-    </section>
-
-    <section class="panel-sec"><h2 style="margin-bottom:var(--sp-3)">Isu &amp; aduan semasa</h2>
-      <div class="board">
-        <div><h3 style="margin-bottom:var(--sp-2)">Pendaftaran belum dihubungi</h3><div id="d-enq-new-list"></div></div>
-        <div><h3 style="margin-bottom:var(--sp-2)">Ulasan perlu perhatian</h3><div id="d-review-issues"></div></div>
-        <div><h3 style="margin-bottom:var(--sp-2)">Soalan chat tak dijawab</h3><div id="d-chat-list"></div></div>
-        <div><h3 style="margin-bottom:var(--sp-2)">Ralat sistem terkini</h3><div id="d-errors-list"></div></div>
-      </div>
-    </section>
-
-    <section class="panel-sec"><h2 style="margin-bottom:var(--sp-3)">Keseluruhan database</h2>
-      <div class="board">
-        <div><h3 style="margin-bottom:var(--sp-2)">Bilangan rekod setiap jadual</h3><div id="d-db-tables"></div></div>
-        <div><h3 style="margin-bottom:var(--sp-2)">Rekod terkini</h3>
-          <h3 style="font-size:1rem">Pendaftaran</h3><div id="d-db-enq"></div>
-          <h3 style="font-size:1rem;margin-top:var(--sp-2)">Event</h3><div id="d-db-events"></div>
-          <h3 style="font-size:1rem;margin-top:var(--sp-2)">Buletin</h3><div id="d-db-bulletins"></div>
-          <h3 style="font-size:1rem;margin-top:var(--sp-2)">Jawatan</h3><div id="d-db-jobs"></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="panel-sec"><h2 style="margin-bottom:var(--sp-3)">Laporan Pengurus untuk Dev</h2>
-      <p class="hint" style="margin-bottom:10px">Masalah dan cadangan ciri yang dihantar pengurus melalui panel admin — ini senarai tindakan untuk pasukan pembangun.</p>
-      <div id="dev-reports-list"></div>
-    </section>
-
-    <section class="panel-sec"><h2 style="margin-bottom:var(--sp-3)">Kualiti laman (gred)</h2><div id="dev-grade"></div></section>
-  </div>
-</div></main>
-<script type="module" src="js/dev-system.js"></script>
+<p>Dashboard Operasi telah digabungkan ke dalam <a href="admin.html">Panel Admin</a>. Anda akan dibawa ke sana…</p>
 </body></html>

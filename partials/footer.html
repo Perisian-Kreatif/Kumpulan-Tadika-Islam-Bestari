@@ -2,10 +2,12 @@
   <div class="foot-brand">
     <a class="brand" href="index.html" aria-label="Bestari — laman utama"><img class="brand-icon" src="assets/logo-round.png" alt=""><span class="brand-text"><strong>Tadika &amp; Taska Islam Bestari</strong><small>Kuala Langat · Sejak 1998</small></span></a>
     <p class="foot-desc">Pendidikan awal kanak-kanak Islam dwibahasa di Kuala Langat — anak belajar, bermain dan membesar dengan akhlak yang baik.</p>
+    <p class="foot-status" role="status"><span class="sys-dot" id="sys-dot" aria-hidden="true">⚪</span><span id="sys-text">Menyemak status sistem…</span></p>
+    <p class="foot-updated">📅 <span id="deploy-time">Versi Kemaskini: —</span></p>
   </div>
   <nav class="foot-nav" aria-label="Pautan kaki">
     <h3>Terokai</h3>
-    <a href="tentang.html">Tentang</a><a href="cawangan.html">Cawangan</a><a href="program.html">Program</a><a href="kemasukan.html">Kemasukan</a><a href="papan.html">Papan Pengumuman</a><a href="soalan.html">Soalan Lazim</a><a href="kerjaya.html">Kerjaya</a><a href="ulasan.html">Ulasan</a>
+    <a href="tentang.html">Tentang</a><a href="cawangan.html">Cawangan</a><a href="program.html">Program</a><a href="kemasukan.html">Kemasukan</a><a href="papan.html">Papan Pengumuman</a><a href="soalan.html">Soalan Lazim</a><a href="kerjaya.html">Kerjaya</a><a href="ulasan.html">Ulasan</a><a href="daftar.html">Daftar akaun</a>
   </nav>
   <div class="foot-info">
     <h3>Hubungi</h3>
@@ -13,6 +15,34 @@
     <p>Sila sahkan alamat dan nombor pendaftaran terus dengan cawangan pilihan anda.</p>
   </div>
 </div>
-<div class="wrap foot-bar"><p>© <span id="year"></span> Tadika dan Taska Islam Bestari.</p><p>Pengunjung laman: <b id="visitor-total-2">–</b></p></div>
+<div class="wrap foot-bar"><p>© 1998 Tadika dan Taska Islam Bestari.</p><p>Pengunjung laman: <b id="visitor-total-2">–</b></p></div>
 </footer>
+
+<!-- Waktu solat: badge countdown bulat di sisi kanan; panel terapung di tengah -->
+<div class="prayer-backdrop" id="prayer-backdrop" aria-hidden="true"></div>
+<div class="prayer-dock" id="prayer-dock">
+  <button class="prayer-fab" id="prayer-fab" type="button" aria-expanded="false" aria-controls="prayer-panel" aria-label="Buka waktu solat hari ini" title="Waktu Solat" hidden>
+    <span class="prayer-fab-ring" id="prayer-fab-ring" aria-hidden="true"><span class="prayer-fab-orb"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v1.2"/><circle cx="12" cy="2.2" r=".85" fill="currentColor" stroke="none"/><path d="M7.6 9.6C7.6 6.7 9.5 5.2 12 4.3c2.5.9 4.4 2.4 4.4 5.3"/><path d="M7.6 9.6v2.9h8.8V9.6"/><path d="M5.8 12.5v7.5M18.2 12.5v7.5M3.6 20h16.8"/><path d="M4.6 12.5V7.4M3.6 7.4L4.6 5.6l1 1.8"/><path d="M19.4 12.5V7.4M18.4 7.4l1-1.8 1 1.8"/><path d="M10.3 20v-3.2a1.7 1.7 0 0 1 3.4 0V20"/></svg></span></span>
+    <span class="prayer-preview" id="prayer-preview" aria-hidden="true">Waktu Solat · --:--:--</span>
+  </button>
+</div>
+<section class="prayer-panel" id="prayer-panel" role="dialog" aria-modal="true" aria-label="Waktu solat hari ini" aria-hidden="true" inert>
+  <header class="prayer-panel-head">
+    <button class="prayer-close" id="prayer-close" type="button" aria-label="Sembunyi waktu solat ke sisi" title="Sembunyi ke sisi">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+    <span class="prayer-panel-orb" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v1.2"/><circle cx="12" cy="2.2" r=".85" fill="currentColor" stroke="none"/><path d="M7.6 9.6C7.6 6.7 9.5 5.2 12 4.3c2.5.9 4.4 2.4 4.4 5.3"/><path d="M7.6 9.6v2.9h8.8V9.6"/><path d="M5.8 12.5v7.5M18.2 12.5v7.5M3.6 20h16.8"/><path d="M4.6 12.5V7.4M3.6 7.4L4.6 5.6l1 1.8"/><path d="M19.4 12.5V7.4M18.4 7.4l1-1.8 1 1.8"/><path d="M10.3 20v-3.2a1.7 1.7 0 0 1 3.4 0V20"/></svg></span></span>
+    <div class="prayer-panel-title"><b>Waktu Solat</b><small>Kuala Langat · Zon 3</small></div>
+  </header>
+  <div class="prayer-panel-body">
+    <p class="prayer-date" id="prayer-date"></p>
+    <div class="prayer-next-card">
+      <span class="prayer-next-kicker" id="prayer-next-kicker">Seterusnya</span>
+      <div class="prayer-next-main"><b id="prayer-next-name">—</b><span id="prayer-next-time">—</span></div>
+      <span class="prayer-countdown">Dalam <b id="prayer-countdown">--:--:--</b></span>
+    </div>
+    <div class="prayer-times" id="prayer-times-list"></div>
+    <p class="prayer-source" id="prayer-source">Sumber: Takwim Waktu Solat Selangor (Zon 3) · 2026–2027</p>
+  </div>
+</section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

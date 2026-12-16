@@ -1,2 +1,9 @@
-# Salin ke .dev.vars (jangan commit .dev.vars) untuk pembangunan lokal wrangler dev
-NVIDIA_API_KEY=nvapi-xxxx-paste-kunci-build-nvidia-di-sini
+# Salin ke .dev.vars (jangan commit) untuk `npx wrangler dev`.
+# Tiada API AI berbayar — chat menggunakan peraturan + D1/JSON.
+ADMIN_PASSWORD=tukar-kunci-tempatan
+# MONITOR_GAS_URL=
+# MONITOR_GAS_SECRET=
+GOOGLE_CLIENT_ID_PUBLIC=393154880413-7rjp5jjafslmb16nplhpq1t5o0uqgts4.apps.googleusercontent.com
+GOOGLE_NEW_ROLE=ibu_bapa
+GOOGLE_TRUSTED_DOMAINS=
+ALLOWED_ORIGIN=http://localhost:6765

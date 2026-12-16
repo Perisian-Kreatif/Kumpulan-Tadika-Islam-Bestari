@@ -1,9 +1,15 @@
 *{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth}
-body{font:var(--fs-0)/1.65 var(--f-body);color:var(--c-text);background:var(--c-paper)}
-h1,h2,h3{font-family:var(--f-display);line-height:1.12;letter-spacing:-.02em;color:var(--c-ink)}
+html{scroll-behavior:smooth;accent-color:var(--c-pink-dark)}
+body{font:var(--fs-0)/1.65 var(--f-body);color:var(--c-text);background:var(--c-paper);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+/* Footer melekat di dasar viewport pada halaman pendek (awam & akaun).
+   Halaman admin/dev tiada data-page, jadi tidak terjejas. */
+body[data-page]{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+body[data-page] main{flex:1 0 auto;display:flex;flex-direction:column}
+body[data-page] main>section:last-of-type{flex:1 0 auto}
+body[data-page] footer{flex:none}
+h1,h2,h3{font-family:var(--f-display);line-height:1.12;letter-spacing:-.02em;color:var(--c-ink);text-wrap:balance}
 h2{font-size:var(--fs-3)} h3{font-size:var(--fs-1)}
-p{max-width:62ch}
+p{max-width:62ch;text-wrap:pretty}
 img{max-width:100%;display:block}
 a{color:var(--c-ink)}
 ::selection{background:var(--c-pale)}

@@ -6,21 +6,53 @@
 <meta name="theme-color" content="#0f4c75">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/chat.css">
+<link rel="stylesheet" href="css/tokens.css?v=20261216n"><link rel="stylesheet" href="css/base.css?v=20261216n"><link rel="stylesheet" href="css/components.css?v=20261216n"><link rel="stylesheet" href="css/chat.css?v=20261216n"><link rel="stylesheet" href="css/pages.css?v=20261216n">
 <link rel="icon" href="assets/logo-round.png"><link rel="manifest" href="manifest.webmanifest">
-</head><body>
+</head><body data-page="site">
 <!--HEADER-->
 <main id="kandungan">
-<section class="band" id="cawangan"><div class="wrap">
-  <div class="head reveal"><h1 class="page-title">Cawangan kami</h1><p>Ada cawangan Tadika sahaja, Taska sahaja, atau kedua-duanya. Tadika berdaftar dengan KPM dan Taska dengan JKM.</p></div>
-  <div class="chips" role="group" aria-label="Tapis jenis">
-    <button class="chip" data-f="semua" aria-pressed="true">Semua</button>
-    <button class="chip" data-f="tadika" aria-pressed="false">Tadika</button>
-    <button class="chip" data-f="taska" aria-pressed="false">Taska</button></div>
-  <div class="grid reveal" id="branches"></div>
+
+<section class="p-hero" id="cawangan"><div class="wrap p-hero-in">
+  <div class="reveal">
+    <p class="p-kicker">Cawangan kami</p>
+    <h1 class="p-title">Dekat dengan rumah. <span class="hl">Tenang di hati.</span></h1>
+    <p class="p-lead">Lima cawangan di sekitar Kuala Langat dan Banting — ada yang menawarkan Taska, Tadika, atau kedua-duanya. Pilih yang paling mudah untuk keluarga anda.</p>
+    <div class="p-actions">
+      <a class="btn" href="hubungi.html">Tanya cawangan</a>
+      <a class="btn alt" href="program.html">Lihat program</a>
+    </div>
+    <p class="p-mini-note">Tadika berdaftar KPM · Taska berdaftar JKM</p>
+  </div>
+  <div class="p-hero-art reveal" aria-hidden="true">
+    <div class="p-orbit">
+      <span class="p-ring"></span><span class="p-ring two"></span>
+      <span class="p-core">📍</span>
+      <span class="p-chip">5 lokasi</span>
+      <span class="p-chip">Klang</span>
+      <span class="p-chip">Kuala Langat</span>
+      <span class="p-chip">Banting</span>
+    </div>
+  </div>
 </div></section>
+
+<section class="p-section tint"><div class="wrap">
+  <div class="p-toolbar reveal">
+    <div class="chips" role="group" aria-label="Tapis jenis cawangan">
+      <button class="chip" data-f="semua" aria-pressed="true">Semua</button>
+      <button class="chip" data-f="tadika" aria-pressed="false">Tadika</button>
+      <button class="chip" data-f="taska" aria-pressed="false">Taska</button>
+    </div>
+    <span class="p-count">5 cawangan · KPM &amp; JKM</span>
+  </div>
+  <div class="grid reveal" id="branches"><p class="empty">Memuatkan cawangan…</p></div>
+  <div class="p-callout reveal">
+    <div><b>Tak pasti cawangan mana yang sesuai?</b><p>Beritahu kami kawasan rumah atau tempat kerja — kami bantu cadangkan cawangan yang paling dekat.</p></div>
+    <a class="btn" href="hubungi.html">Tanya kami</a>
+  </div>
+</div></section>
+
 </main>
 <!--FOOTER-->
 <!--CHAT-->
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/main.js?v=20261216n"></script>
 </body></html>

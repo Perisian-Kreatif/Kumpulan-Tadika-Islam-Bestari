@@ -1,39 +1,84 @@
-# Worker Chatbot Bestari (Cloudflare + NVIDIA)
+# Worker Bestari — API production (Cloudflare Workers + D1)
 
-Worker ini menggantikan/menyokong chatbot peraturan tempatan dengan model AI
-(build.nvidia.com, endpoint OpenAI-compatible). Kunci API disimpan sebagai
-**rahsia Cloudflare** — tidak pernah dalam kod, repo atau `.env` projek.
+Worker ini menggunakan **kontrak API yang sama** dengan `server.py` +
+`auth_api.py` + `admin_api.py` di lokal:
 
-## Deploy (sekali, dalam folder `worker/` ini)
+- `/api/auth/*` — daftar, terima jemputan, log masuk, Google, profil, tukar password
+- `/api/admin/*` — kelulusan akaun, kandungan, laporan, audit
+- `/api/*` — kandungan awam, chat peraturan, statistik, maklum balas
+
+**Tiada API AI berbayar.** Chat menggunakan peraturan + data D1/JSON.
+GAS/Sheets hanya cermin laporan (satu arah); tiada tarik data dari Sheets.
+
+## Deploy (sekali, dalam folder `worker/`)
 
 ```bash
 npx wrangler login
-npx wrangler secret put NVIDIA_API_KEY   # tampal kunci dari build.nvidia.com
+
+# Rahsia — jangan simpan dalam repo
+npx wrangler secret put ADMIN_PASSWORD          # password bootstrap admin
+npx wrangler secret put MONITOR_GAS_URL         # pilihan: cermin laporan
+npx wrangler secret put MONITOR_GAS_SECRET      # pilihan
+
 npx wrangler deploy
 ```
 
 Wrangler akan memaparkan URL `https://bestari-chatbot.<akaun>.workers.dev`.
+Tetapkan URL itu dalam `js/config.js` (atau `localStorage.setItem('bestariApiBase', ...)`).
 
-## Sambungkan ke laman
+Skema D1 dicipta secara automatik pada permintaan pertama (`ensureSchema`).
+Binding D1 dan pemboleh ubah awam disediakan dalam `wrangler.toml`:
 
-Selepas deploy, tetapkan URL itu pada frontend (pilih satu):
+| Vars | Fungsi |
+|---|---|
+| `ALLOWED_ORIGIN` | Origin frontend yang dibenarkan (CORS) |
+| `GOOGLE_CLIENT_ID_PUBLIC` | Client ID Google (awam, bukan rahsia) |
+| `GOOGLE_NEW_ROLE` | Peranan lalai akaun Google baharu (`guru`/`ibu_bapa`) |
+| `GOOGLE_TRUSTED_DOMAINS` | Domain emel yang terus aktif tanpa kelulusan |
+| `BESTARI_DATA_URL` | Sumber JSON cawangan/program |
+| `BESTARI_EVENTS_URL` | Fallback JSON event (jika D1 kosong) |
+| `BESTARI_BULLETINS_URL` | Fallback JSON buletin |
+| `BESTARI_JOBS_URL` | Fallback JSON jawatan |
 
-- **Pantauan pelayar:** `localStorage.setItem('chatApiBase','https://bestari-chatbot.<akaun>.workers.dev')`
-- **Kekal dalam kod:** beritahu saya URL tersebut — saya tetapkan sebagai lalai dalam `js/mcp-client.js` (`CHAT_API_BASE`)
+## Cipta pentadbir pertama
 
-Aliran chatbot kini: Worker Cloudflare (AI) → endpoint tempatan `server.py` (peraturan) → mesej ralat mesra. Konteks (cawangan/program/event/buletin/jawatan) diambil Worker daripada URL data dalam `wrangler.toml [vars]`.
+Selepas deploy, daftar akaun biasa melalui laman, kemudian luluskan dan tukar
+peranannya melalui D1 Console:
 
-## Ubah model / domain
+```sql
+UPDATE users SET role='admin', status='aktif', is_active=1 WHERE email='admin@example.com';
+```
 
-- Model: `NVIDIA_MODEL` dalam `wrangler.toml` (kemudian `wrangler deploy` semula), contohnya model lain di build.nvidia.com.
-- Asal dibenarkan (CORS): `ALLOWED_ORIGIN` — untuk production, tetapkan kepada domain laman sebenar anda sahaja.
-- Had laju: aktifkan peraturan *Rate limiting* pada laluan `/api/chat` dalam dashboard Cloudflare (Security → WAF) supaya endpoint awam ini tidak disalahgunakan / membakar kuota API.
+Atau gunakan `X-Admin-Token: <ADMIN_PASSWORD>` untuk membuka panel admin dan
+meluluskan akaun itu sebagai `admin`.
 
 ## Pembangunan lokal
 
-Salin `.dev.vars.example` ke `.dev.vars`, isi kunci ujian anda di dalamnya
-(fail itu diabaikan git), kemudian:
-
 ```bash
+cp .dev.vars.example .dev.vars   # jangan commit .dev.vars
 npx wrangler dev
 ```
+
+`.dev.vars` membolehkan ujian Worker tanpa deploy. Untuk pembangunan harian,
+`python3 server.py` lebih pantas dan menggunakan SQLite.
+
+## Ujian
+
+```bash
+cd ..
+python3 tools/test_e2e.py --target cloud
+python3 tools/test_e2e.py --target cloud --create-test-user
+```
+
+Ujian cloud memerlukan `E2E_ADMIN_PASSWORD` (secret Worker) atau akaun admin
+sebenar melalui `E2E_ADMIN_EMAIL` + `E2E_ADMIN_PASSWORD_USER`.
+
+## Keselamatan
+
+- Password: PBKDF2-SHA256 100,000 iterasi + salt rawak.
+- Sesi: token rawak 32 bait, disimpan sebagai hash SHA-256, tamat 7 hari.
+- Had laju log masuk dan chat disimpan dalam memori Worker (per-isolate).
+- Untuk perlindungan lebih kuat, aktifkan Rate Limiting pada laluan
+  `/api/auth/login` dan `/api/chat` dalam dashboard Cloudflare.
+- Semua respons API menetapkan `X-Content-Type-Options`, `X-Frame-Options`
+  dan `Referrer-Policy`. CORS hanya membenarkan `ALLOWED_ORIGIN`.

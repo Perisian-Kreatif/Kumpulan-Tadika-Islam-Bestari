@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="ms" data-theme="light"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="js/theme-init.js"></script>
+<script src="js/theme-init.js?v=20261216n"></script>
 <title>Panel Admin | Tadika &amp; Taska Islam Bestari</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/admin.css">
+<link rel="stylesheet" href="css/tokens.css?v=20261216n"><link rel="stylesheet" href="css/base.css?v=20261216n"><link rel="stylesheet" href="css/components.css?v=20261216n"><link rel="stylesheet" href="css/admin.css?v=20261216n">
 <link rel="icon" href="assets/logo-round.png">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head><body>
@@ -17,179 +17,235 @@
     <div class="dash-themes" role="group" aria-label="Tema">
       <button type="button" class="dash-theme-btn" data-theme-btn="dark" aria-checked="false">GELAP</button>
       <button type="button" class="dash-theme-btn on" data-theme-btn="light" aria-checked="true">CERAH</button>
-      <button type="button" class="dash-theme-btn" data-theme-btn="red" aria-checked="false">MERAH</button>
     </div>
   </div>
-  <p class="dash-sub">Selamat datang ke <strong>papan pemuka pengurus</strong> Tadika &amp; Taska Islam Bestari: lihat jumlah pelawat, pendaftaran baharu dan perkara yang memerlukan tindakan — semuanya dalam satu tempat, tanpa perlu memahami bahagian teknikal laman web.</p>
+  <p class="dash-sub">Papan pemuka pengurus Tadika &amp; Taska Islam Bestari: kelulusan akaun, pendaftaran murid, kandungan laman dan laporan — semuanya di satu tempat.</p>
 
-  <section id="login-card" class="dash-panel" style="max-width:460px;margin:20px auto">
-    <h2>🔒 Log Masuk Admin</h2>
+  <section id="login-card" class="dash-panel" style="max-width:470px;margin:20px auto">
+    <h2>🔒 Log masuk pentadbir</h2>
     <form id="login-form">
-      <label>Emel akaun <span class="hint">(pilihan — kosongkan untuk password admin)</span><input type="email" id="admin-email" autocomplete="username" placeholder="cth: guru@bestari.edu.my"></label>
-      <label>Password<input type="password" id="admin-pass" autocomplete="current-password" required placeholder="Password akaun / password admin dalam .env"></label>
+      <label>Emel akaun pentadbir <span class="hint">(kosongkan untuk password bootstrap)</span>
+        <input type="email" id="admin-email" autocomplete="username" placeholder="cth: admin@bestari.edu.my"></label>
+      <label>Password<input type="password" id="admin-pass" autocomplete="current-password" required></label>
       <button class="btn" type="submit" style="width:100%">Log masuk</button>
-      <button id="google-btn" type="button" class="google-btn"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.7 2.4 30.2 0 24 0 14.6 0 6.4 5.4 2.6 13.2l8 6.2C12.6 13.7 17.9 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.3c-.5 2.9-2.1 5.3-4.5 6.9l7 5.4c4.1-3.8 7.3-9.4 7.3-16.3z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-8-6.2C1.2 16 0 19.9 0 24c0 4.1 1.2 8 3.4 11l7.2-6.4z"/><path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.2-5.6l-7-5.4c-1.9 1.3-4.4 2-8.2 2-6.2 0-11.4-4.3-13.4-10.1l-8 6.2C6.4 42.6 14.6 48 24 48z"/></svg><span>Log masuk dengan Google</span></button>
-      <div id="google-signin" style="display:flex;justify-content:center;margin-top:10px"></div>
-      <p class="msg" id="login-msg" role="status"></p>
-      <p class="hint">Akaun pengguna dicipta dalam panel ini (bahagian Akaun Pengguna selepas log masuk). Password admin tunggal kekal berfungsi sebagai sandaran.</p>
     </form>
+    <div style="display:flex;align-items:center;gap:.8rem;margin:1rem 0;color:var(--amut);font-size:.78rem;font-weight:700">
+      <span style="flex:1;border-top:1px solid var(--aline)"></span>atau<span style="flex:1;border-top:1px solid var(--aline)"></span>
+    </div>
+    <button id="google-btn" type="button" class="google-btn"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.7 2.4 30.2 0 24 0 14.6 0 6.4 5.4 2.6 13.2l8 6.2C12.6 13.7 17.9 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.3c-.5 2.9-2.1 5.3-4.5 6.9l7 5.4c4.1-3.8 7.3-9.4 7.3-16.3z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-8-6.2C1.2 16 0 19.9 0 24c0 4.1 1.2 8 3.4 11l7.2-6.4z"/><path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.2-5.6l-7-5.4c-1.9 1.3-4.4 2-8.2 2-6.2 0-11.4-4.3-13.4-10.1l-8 6.2C6.4 42.6 14.6 48 24 48z"/></svg><span>Log masuk dengan Google</span></button>
+    <div id="google-signin" style="display:flex;justify-content:center;margin-top:10px"></div>
+    <p class="msg" id="login-msg" role="status"></p>
+    <details style="margin-top:1rem">
+      <summary class="hint" style="cursor:pointer">Panduan akaun pentadbir</summary>
+      <p class="hint" style="margin-top:.5rem">Akaun pentadbir pertama dicipta di pelayan:
+        <code>python3 tools/create_admin.py --email admin@example.com --name "Pentadbir"</code>.
+        Selepas itu, semua akaun baharu boleh diluluskan atau dijemput dari tab <b>Akaun</b>.</p>
+    </details>
   </section>
 
   <div id="dashboard" hidden>
     <div class="dash-meta mono">
       <span>🕐 <span id="admin-clock">—</span></span>
-      <span>⏱ Uptime pelayan <span id="uptime">–</span></span>
+      <span>⏱ Uptime <span id="uptime">–</span></span>
       <span>GAS/Sheets: <b id="gas-state">–</b></span>
       <span class="dash-actions-right">
         <label class="dash-auto"><input type="checkbox" id="admin-auto" style="width:auto"> auto 30s</label>
         <button type="button" class="dash-btn" id="refresh-btn">⟳ MUAT SEMULA</button>
-        <button type="button" class="dash-btn" id="logout-link" hidden>LOG KELUAR</button>
+        <button type="button" class="dash-btn" id="logout-link">LOG KELUAR</button>
       </span>
     </div>
+
+    <nav class="tabs" role="tablist" aria-label="Bahagian panel admin">
+      <button class="tab" type="button" role="tab" data-tab="ringkasan" aria-selected="true">Ringkasan</button>
+      <button class="tab" type="button" role="tab" data-tab="akaun" aria-selected="false">Akaun <span class="tab-count" id="count-pending" hidden>0</span></button>
+      <button class="tab" type="button" role="tab" data-tab="kandungan" aria-selected="false">Kandungan</button>
+      <button class="tab" type="button" role="tab" data-tab="laporan" aria-selected="false">Laporan</button>
+    </nav>
     <p id="admin-msg" role="status" class="msg" style="margin-bottom:10px"></p>
-    <div class="row-actions" style="margin-bottom:14px">
-      <button class="dash-btn" id="gas-pull-qa" type="button">Segerak Soalan dari Sheets</button>
-      <button class="dash-btn" id="gas-pull-data" type="button">Segerak Event/Buletin/Jawatan dari Sheets</button>
-    </div>
 
-    <details class="dash-panel" id="manager-guide"><summary style="cursor:pointer;font-weight:700">Panduan ringkas untuk pengurus — klik untuk baca</summary>
-      <div style="display:grid;gap:.45rem;margin-top:.7rem;line-height:1.65;font-size:.95rem">
-        <p><b>Perhatian &amp; Isu Semasa</b> — perkara yang perlu tindakan anda hari ini, contohnya pendaftaran ibu bapa yang belum dihubungi.</p>
-        <p><b>Kad angka besar</b> — jumlah pelawat laman web, pendaftaran dan ulasan yang menunggu kelulusan anda.</p>
-        <p><b>Tambah Kandungan</b> — siarkan event, buletin (dengan template menarik), jawatan kosong dan program baharu: isi borang, lihat pratonton, tekan butang hantar.</p>
-        <p><b>Kandungan Semasa</b> — senarai semua yang telah disiarkan; padam yang tidak lagi berkaitan.</p>
-        <p><b>Lapor Masalah / Cadang Ciri</b> — jumpa sesuatu yang pelik di laman web atau ada idea baharu? Tuliskan di situ dan pasukan pembangun akan menyemaknya.</p>
-      </div>
-    </details>
+    <section class="tab-panel" data-panel="ringkasan" role="tabpanel">
+      <section class="dash-panel"><h2>⚠ Perlu tindakan</h2><div id="admin-alerts"><p class="dash-alert">Memuatkan isu…</p></div></section>
 
-    <section class="dash-panel"><h2>⚠ Perhatian &amp; Isu Semasa</h2><div id="admin-alerts"><p class="dash-alert">Memuatkan isu…</p></div></section>
-
-    <section class="dash-cards" id="metrics" aria-label="Ringkasan utama">
-      <div class="dash-card metric"><div class="k">Pengunjung hari ini</div><div class="v" id="m-visitors-today">–</div><div class="s">pelawat unik (Worker/D1)</div></div>
-      <div class="dash-card metric"><div class="k">Jumlah pengunjung</div><div class="v" id="m-visitors-total">–</div><div class="s">pelawat unik semua masa</div></div>
-      <div class="dash-card metric"><div class="k">Pertanyaan pendaftaran</div><div class="v" id="m-enquiries">–</div><div class="s">termasuk yang belum dihubungi</div></div>
-      <div class="dash-card metric"><div class="k">Ulasan menunggu</div><div class="v" id="m-reviews">–</div><div class="s">kelulusan pengurusan</div></div>
-      <div class="dash-card metric"><div class="k">Soalan chatbot</div><div class="v" id="m-chat">–</div><div class="s">soal-jawab direkodkan</div></div>
-      <div class="dash-card metric"><div class="k">Ralat pelayar</div><div class="v" id="m-errors">–</div><div class="s">debug &amp; log masalah</div></div>
-      <div class="dash-card metric"><div class="k">Kandungan aktif</div><div class="v" id="m-content">–</div><div class="s">event · buletin · jawatan</div></div>
-      <div class="dash-card metric"><div class="k">Saiz database</div><div class="v" id="m-db">–</div><div class="s">KB (SQLite lokal)</div></div>
-    </section>
-
-    <div class="dash-grid2">
-      <section class="dash-panel"><h2>Ulasan Menunggu Kelulusan</h2><div id="rev-list"></div></section>
-      <section class="dash-panel"><h2>Pertanyaan Pendaftaran Terkini</h2>
-        <div style="overflow-x:auto"><table class="admin-table dash-table"><thead><tr><th>Tarikh</th><th>Nama</th><th>Telefon</th><th>Cawangan</th><th>Status</th><th></th></tr></thead><tbody id="enq-body"></tbody></table></div>
+      <section class="dash-cards" id="metrics" aria-label="Ringkasan utama">
+        <div class="dash-card metric"><div class="k">Akaun menunggu</div><div class="v" id="m-users-pending">–</div><div class="s">perlu kelulusan admin</div></div>
+        <div class="dash-card metric"><div class="k">Pengunjung hari ini</div><div class="v" id="m-visitors-today">–</div><div class="s">pelawat unik</div></div>
+        <div class="dash-card metric"><div class="k">Jumlah pengunjung</div><div class="v" id="m-visitors-total">–</div><div class="s">pelawat unik semua masa</div></div>
+        <div class="dash-card metric"><div class="k">Pertanyaan pendaftaran</div><div class="v" id="m-enquiries">–</div><div class="s">termasuk yang belum dihubungi</div></div>
+        <div class="dash-card metric"><div class="k">Ulasan menunggu</div><div class="v" id="m-reviews">–</div><div class="s">kelulusan pengurusan</div></div>
+        <div class="dash-card metric"><div class="k">Soalan chatbot</div><div class="v" id="m-chat">–</div><div class="s">soal-jawab direkodkan</div></div>
+        <div class="dash-card metric"><div class="k">Ralat pelayar</div><div class="v" id="m-errors">–</div><div class="s">log debug</div></div>
+        <div class="dash-card metric"><div class="k">Kandungan aktif</div><div class="v" id="m-content">–</div><div class="s">event · buletin · jawatan</div></div>
       </section>
-    </div>
 
-    <section class="dash-panel"><h2>Gred Website</h2>
-      <div class="grade-big"><div class="grade-letter" id="grade-letter">–</div>
-        <div><b id="grade-score" style="font-size:1.4rem">–</b><br><small class="hint">Skor automatik: SEO, keselamatan, aksesibiliti, prestasi &amp; fungsi</small></div></div>
-      <div id="grade-checks" style="margin-top:10px"></div>
+      <div class="dash-grid2">
+        <section class="dash-panel"><h2>Ulasan menunggu kelulusan</h2><div id="rev-list"></div></section>
+        <section class="dash-panel"><h2>Pertanyaan pendaftaran terkini</h2>
+          <div style="overflow-x:auto"><table class="admin-table dash-table"><thead><tr><th>Tarikh</th><th>Nama</th><th>Telefon</th><th>Cawangan</th><th>Status</th><th></th></tr></thead><tbody id="enq-body"></tbody></table></div>
+        </section>
+      </div>
+
+      <section class="dash-panel"><h2>Gred laman web</h2>
+        <div class="grade-big"><div class="grade-letter" id="grade-letter">–</div>
+          <div><b id="grade-score" style="font-size:1.4rem">–</b><br><small class="hint">Skor automatik: SEO, keselamatan, aksesibiliti, prestasi &amp; fungsi</small></div></div>
+        <div id="grade-checks" style="margin-top:10px"></div>
+      </section>
     </section>
 
-    <section class="dash-panel"><h2>Tambah Kandungan Baharu</h2>
-      <form class="admin-form" data-endpoint="/api/admin/event">
-        <h3>Event semasa</h3>
-        <label>Tajuk<input name="title" required></label>
-        <label>Tarikh (YYYY-MM-DD)<input name="date" type="date"></label>
-        <label>Masa<input name="time" placeholder="Contoh: 9:00 pagi – 12:00 tengah hari"></label>
-        <label>Cawangan<input name="branch" placeholder="Kosong = semua cawangan"></label>
-        <label>Audien<select name="audience"><option value="umum">Umum</option><option value="ibu_bapa">Ibu bapa</option><option value="guru">Guru</option></select></label>
-        <label>Keterangan<textarea name="description" rows="2"></textarea></label>
-        <button class="btn sm" type="submit">Tambah event</button>
-      </form>
-      <form class="admin-form" data-endpoint="/api/admin/bulletin">
-        <h3>Buletin / Hebahan</h3>
-        <label>Tajuk<input name="title" required></label>
-        <label>Audien<select name="audience"><option value="umum">Umum</option><option value="ibu_bapa">Ibu bapa</option><option value="guru">Guru</option></select></label>
-        <label>Template buletin<select name="template" id="bul-template">
-          <option value="">Auto — ikut audien / PENTING</option>
-          <option value="penting">Penting</option>
-          <option value="umum">Umum</option>
-          <option value="ibu_bapa">Ibu Bapa</option>
-          <option value="guru">Guru</option>
-          <option value="event">Event / Jemputan</option>
-        </select></label>
-        <label><span style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" name="pinned" style="width:auto"> Tandai PENTING (pinned)</span></label>
-        <label>Isi hebahan<textarea name="body" rows="3" required></textarea></label>
-        <div>
-          <span class="hint">Pratonton template:</span>
-          <article id="bulletin-preview" class="card bulletin tpl-umum" style="margin-top:.6rem">
-            <span class="pin" id="bp-pin" style="display:none">PENTING</span>
-            <span class="tag aud" id="bp-tag">Umum</span>
-            <h3 id="bp-title">Tajuk buletin anda</h3>
-            <p id="bp-body">Isi hebahan anda akan dipaparkan di sini…</p>
-          </article>
+    <section class="tab-panel" data-panel="akaun" role="tabpanel" hidden>
+      <section class="dash-panel"><h2>Menunggu kelulusan</h2>
+        <p class="hint" style="margin-bottom:10px">Semak nama dan peranan diminta, kemudian luluskan atau tolak. Pengguna hanya boleh log masuk selepas diluluskan.</p>
+        <div id="pending-users"></div>
+      </section>
+
+      <div class="dash-grid2">
+        <section class="dash-panel"><h2>Jemput akaun baharu</h2>
+          <form id="invite-form" class="admin-form">
+            <label>Nama penuh<input name="name" required maxlength="120"></label>
+            <label>Emel<input name="email" type="email" required placeholder="cth: guru@bestari.edu.my"></label>
+            <label>Peranan<select name="role"><option value="guru">Guru</option><option value="ibu_bapa">Ibu bapa</option></select></label>
+            <button class="btn sm" type="submit">Jana pautan jemputan (7 hari)</button>
+            <p class="hint">Pautan dijana sekali. Salin dan hantar kepada pengguna melalui WhatsApp/emel. Tiada kos penghantaran.</p>
+          </form>
+          <div id="invite-result" hidden class="invite-box">
+            <p><b>Pautan jemputan:</b></p>
+            <input id="invite-link" readonly>
+            <button class="btn mini" type="button" id="copy-invite">Salin pautan</button>
+          </div>
+        </section>
+
+        <section class="dash-panel"><h2>Cipta akaun terus</h2>
+          <form id="user-form" class="admin-form">
+            <label>Nama penuh<input name="name" required maxlength="120"></label>
+            <label>Emel<input name="email" type="email" required></label>
+            <label>Peranan<select name="role"><option value="guru">Guru</option><option value="ibu_bapa">Ibu bapa</option><option value="admin">Admin</option></select></label>
+            <label>Password sementara (min. 8 aksara)<input name="password" type="password" required minlength="8" autocomplete="new-password"></label>
+            <button class="btn sm" type="submit">Cipta akaun aktif</button>
+            <p class="hint">Akaun terus aktif. Minta pengguna tukar password selepas log masuk pertama.</p>
+          </form>
+          <p class="msg" id="user-msg" role="status"></p>
+        </section>
+      </div>
+
+      <section class="dash-panel"><h2>Semua akaun</h2><div id="users-list"></div></section>
+
+      <section class="dash-panel"><h2>Jejak audit terkini</h2>
+        <p class="hint" style="margin-bottom:8px">Setiap kelulusan, penolakan dan tindakan admin direkodkan.</p>
+        <div id="audit-list"></div>
+      </section>
+    </section>
+
+    <section class="tab-panel" data-panel="kandungan" role="tabpanel" hidden>
+      <section class="dash-panel"><h2>Tambah kandungan baharu</h2>
+        <div class="dash-grid2">
+          <form class="admin-form" data-endpoint="/api/admin/event">
+            <h3>Event semasa</h3>
+            <label>Tajuk<input name="title" required></label>
+            <label>Tarikh<input name="date" type="date"></label>
+            <label>Masa<input name="time" placeholder="Contoh: 9:00 pagi – 12:00 tengah hari"></label>
+            <label>Cawangan<input name="branch" placeholder="Kosong = semua cawangan"></label>
+            <label>Audien<select name="audience"><option value="umum">Umum</option><option value="ibu_bapa">Ibu bapa</option><option value="guru">Guru</option></select></label>
+            <label>Keterangan<textarea name="description" rows="2"></textarea></label>
+            <button class="btn sm" type="submit">Tambah event</button>
+          </form>
+
+          <form class="admin-form" data-endpoint="/api/admin/job">
+            <h3>Jawatan kosong</h3>
+            <label>Jawatan<input name="title" required placeholder="Contoh: Guru Tadika"></label>
+            <label>Cawangan<input name="branch"></label>
+            <label>Jenis<input name="type" placeholder="Contoh: Sepenuh masa"></label>
+            <label>Tarikh tutup<input name="closing_date" type="date"></label>
+            <label>Keterangan<textarea name="description" rows="3"></textarea></label>
+            <button class="btn sm" type="submit">Tambah jawatan</button>
+          </form>
         </div>
-        <button class="btn sm" type="submit">Terbitkan buletin</button>
-      </form>
-      <form class="admin-form" data-endpoint="/api/admin/job">
-        <h3>Jawatan kosong</h3>
-        <label>Jawatan<input name="title" required placeholder="Contoh: Guru Tadika"></label>
-        <label>Cawangan<input name="branch"></label>
-        <label>Jenis<input name="type" placeholder="Contoh: Sepenuh masa"></label>
-        <label>Tarikh tutup<input name="closing_date" type="date"></label>
-        <label>Keterangan<textarea name="description" rows="3"></textarea></label>
-        <button class="btn sm" type="submit">Tambah jawatan</button>
-      </form>
-      <form class="admin-form" data-endpoint="/api/admin/qa">
-        <h3>Soalan dynamic chatbot</h3>
-        <label>Soalan<input name="question" required></label>
-        <label>Kata kunci (asingkan dengan koma)<input name="keywords" placeholder="contoh: makan, menu, larat"></label>
-        <label>Jawapan<textarea name="answer" rows="3" required></textarea></label>
-        <button class="btn sm" type="submit">Simpan soalan</button>
-      </form>
-      <form class="admin-form" data-endpoint="/api/admin/program">
-        <h3>Program baharu / kemas kini program</h3>
-        <label>ID program (kosongkan untuk auto dari tajuk)<input name="id" placeholder="contoh: tadika"></label>
-        <label>Tajuk<input name="title" required placeholder="Contoh: Tadika"></label>
-        <label>Umur<input name="age" placeholder="Contoh: 4 – 6 tahun"></label>
-        <label>Warna kad<select name="color"><option value="blue">Biru</option><option value="pink">Pink</option><option value="green">Hijau</option></select></label>
-        <label>Poin utama — satu baris untuk satu poin<textarea name="points" rows="4" required placeholder="Bahasa Inggeris dan Bahasa Malaysia&#10;Pendidikan Islam dan amalan harian"></textarea></label>
-        <button class="btn sm" type="submit">Simpan program</button>
-        <p class="hint">Menggunakan ID yang sama akan mengemas kini program sedia ada. Perubahan terus terpapar di laman selepas simpan.</p>
-      </form>
+
+        <form class="admin-form" data-endpoint="/api/admin/bulletin">
+          <h3>Buletin / hebahan</h3>
+          <label>Tajuk<input name="title" required></label>
+          <label>Audien<select name="audience"><option value="umum">Umum</option><option value="ibu_bapa">Ibu bapa</option><option value="guru">Guru</option></select></label>
+          <label>Template<select name="template" id="bul-template">
+            <option value="">Auto — ikut audien / PENTING</option>
+            <option value="penting">Penting</option><option value="umum">Umum</option>
+            <option value="ibu_bapa">Ibu Bapa</option><option value="guru">Guru</option><option value="event">Event / Jemputan</option>
+          </select></label>
+          <label><span style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" name="pinned" style="width:auto"> Tandai PENTING (pinned)</span></label>
+          <label>Isi hebahan<textarea name="body" rows="3" required></textarea></label>
+          <div>
+            <span class="hint">Pratonton template:</span>
+            <article id="bulletin-preview" class="card bulletin tpl-umum" style="margin-top:.6rem">
+              <span class="pin" id="bp-pin" style="display:none">PENTING</span>
+              <span class="tag aud" id="bp-tag">Umum</span>
+              <h3 id="bp-title">Tajuk buletin anda</h3>
+              <p id="bp-body">Isi hebahan anda akan dipaparkan di sini…</p>
+            </article>
+          </div>
+          <button class="btn sm" type="submit">Terbitkan buletin</button>
+        </form>
+
+        <div class="dash-grid2">
+          <form class="admin-form" data-endpoint="/api/admin/qa">
+            <h3>Soalan chatbot</h3>
+            <label>Soalan<input name="question" required></label>
+            <label>Kata kunci (asingkan dengan koma)<input name="keywords" placeholder="contoh: makan, menu, larat"></label>
+            <label>Jawapan<textarea name="answer" rows="3" required></textarea></label>
+            <button class="btn sm" type="submit">Simpan soalan</button>
+          </form>
+
+          <form class="admin-form" data-endpoint="/api/admin/program">
+            <h3>Program</h3>
+            <label>ID program (kosongkan untuk auto)<input name="id" placeholder="contoh: tadika"></label>
+            <label>Tajuk<input name="title" required placeholder="Contoh: Tadika"></label>
+            <label>Umur<input name="age" placeholder="Contoh: 4 – 6 tahun"></label>
+            <label>Warna kad<select name="color"><option value="blue">Biru</option><option value="pink">Pink</option><option value="green">Hijau</option></select></label>
+            <label>Poin utama — satu baris satu poin<textarea name="points" rows="4" required></textarea></label>
+            <button class="btn sm" type="submit">Simpan program</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="dash-panel"><h2>Kandungan semasa</h2>
+        <h3>Program</h3><div id="prog-list"></div>
+        <h3 style="margin-top:14px">Event</h3><div id="ev-list"></div>
+        <h3 style="margin-top:14px">Buletin</h3><div id="bu-list"></div>
+        <h3 style="margin-top:14px">Jawatan</h3><div id="job-list"></div>
+      </section>
     </section>
 
-    <section class="dash-panel" id="users-section"><h2>Akaun Pengguna</h2>
-      <form id="user-form" class="admin-form" style="margin-bottom:12px">
-        <h3>Cipta akaun baharu</h3>
-        <label>Nama penuh<input name="name" required></label>
-        <label>Emel<input name="email" type="email" required placeholder="cth: guru@bestari.edu.my"></label>
-        <label>Peranan<select name="role"><option value="guru">Guru</option><option value="ibu_bapa">Ibu Bapa</option><option value="admin">Admin</option></select></label>
-        <label>Password sementara (min. 8 aksara)<input name="password" type="password" required minlength="8" autocomplete="new-password"></label>
-        <button class="btn sm" type="submit">Cipta akaun</button>
-        <p class="msg" id="user-msg" role="status"></p>
-      </form>
-      <div id="users-list"></div>
+    <section class="tab-panel" data-panel="laporan" role="tabpanel" hidden>
+      <section class="dash-panel"><h2>Eksport &amp; cetak</h2>
+        <p class="hint" style="margin-bottom:10px">Muat turun data sebagai CSV (buka dalam Excel/Sheets), simpan backup JSON, atau cetak laporan ringkasan sebagai PDF melalui dialog cetak pelayar.</p>
+        <div class="row-actions">
+          <button class="btn mini" type="button" data-export="akaun">Akaun (CSV)</button>
+          <button class="btn mini" type="button" data-export="pertanyaan">Pertanyaan (CSV)</button>
+          <button class="btn mini" type="button" data-export="ulasan">Ulasan (CSV)</button>
+          <button class="btn mini" type="button" data-export="chat">Chat (CSV)</button>
+          <button class="btn mini" type="button" data-export="audit">Audit (CSV)</button>
+          <button class="btn mini alt" type="button" id="export-json">Backup data (JSON)</button>
+          <button class="btn mini alt" type="button" id="print-laporan">Cetak laporan (PDF)</button>
+        </div>
+        <p class="hint" id="export-msg" role="status" style="margin-top:8px"></p>
+      </section>
+
+      <section class="dash-panel"><h2>Lapor masalah / cadang ciri</h2>
+        <form id="dev-report-form" class="admin-form" data-endpoint="/api/admin/dev-report">
+          <label>Jenis laporan<select name="category"><option>Masalah pada laman web</option><option>Ciri baharu dicadangkan</option><option>Pembetulan maklumat</option><option>Lain-lain</option></select></label>
+          <label>Tajuk ringkas<input name="title" required placeholder="cth: Butang daftar di telefon berkelip"></label>
+          <label>Ceritakan masalah / cadangan<textarea name="body" rows="4" required></textarea></label>
+          <label>Tahap keutamaan<select name="priority"><option>Rendah</option><option selected>Sederhana</option><option>Tinggi</option></select></label>
+          <button class="btn sm alt" type="submit">Hantar laporan</button>
+        </form>
+        <h3 style="margin:12px 0 6px">Laporan terkini</h3><div id="dev-reports-list"></div>
+      </section>
+
+      <section class="dash-panel"><h2>Masalah pelayar &amp; soalan ibu bapa</h2>
+        <h3 style="margin-bottom:6px">Ralat pelayar terkini</h3><div id="err-list"></div>
+        <h3 style="margin-top:14px;margin-bottom:6px">Soalan chatbot terkini</h3><div id="chat-list"></div>
+      </section>
     </section>
 
-    <section class="dash-panel"><h2>Lapor Masalah / Cadang Ciri untuk Pembangun</h2>
-      <p class="hint" style="margin-bottom:10px">Jumpa sesuatu yang tidak berfungsi, paparan yang pelik, maklumat yang salah, atau ada idea ciri baharu? Ceritakan di sini — laporan anda akan sampai kepada pasukan pembangun dan dipaparkan dalam dashboard sistem untuk tindakan lanjut.</p>
-      <form id="dev-report-form" class="admin-form" data-endpoint="/api/admin/dev-report" style="margin-bottom:12px">
-        <label>Jenis laporan<select name="category"><option>Masalah pada laman web</option><option>Ciri baharu dicadangkan</option><option>Pembetulan maklumat</option><option>Lain-lain</option></select></label>
-        <label>Tajuk ringkas<input name="title" required placeholder="cth: Butang daftar di telefon berkelip"></label>
-        <label>Ceritakan masalah / cadangan anda<textarea name="body" rows="4" required placeholder="Terangkan apa yang berlaku, di halaman mana, dan apa yang sepatutnya berlaku…"></textarea></label>
-        <label>Tahap keutamaan<select name="priority"><option>Rendah</option><option selected>Sederhana</option><option>Tinggi</option></select></label>
-        <button class="btn sm alt" type="submit">Hantar laporan</button>
-      </form>
-      <h3 style="margin:12px 0 6px">Laporan saya terkini</h3><div id="dev-reports-list"></div>
-    </section>
-
-    <section class="dash-panel"><h2>Kandungan Semasa</h2>
-      <h3>Program</h3><div id="prog-list"></div>
-      <h3 style="margin-top:14px">Event</h3><div id="ev-list"></div>
-      <h3 style="margin-top:14px">Buletin</h3><div id="bu-list"></div>
-      <h3 style="margin-top:14px">Jawatan</h3><div id="job-list"></div>
-    </section>
-
-    <section class="dash-panel"><h2>Masalah Pelayar &amp; Soalan Ibu Bapa</h2>
-      <h3 style="margin-bottom:6px">Ralat pelayar terkini</h3><div id="err-list"></div>
-      <h3 style="margin-top:14px;margin-bottom:6px">Soalan chatbot terkini</h3><div id="chat-list"></div>
-    </section>
     <p class="dash-foot" id="admin-generated"></p>
   </div>
 </div>
-<script type="module" src="js/admin.js"></script>
+<div id="print-report" aria-hidden="true"></div>
+<script type="module" src="js/admin.js?v=20261216n"></script>
 </body></html>

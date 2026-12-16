@@ -1,6 +1,6 @@
 /* Chatbot Bestari — kelas boleh guna semula (widget sebenar + harness semakan).
    Skala konsisten: FAB 54px, panel radius 20px, bubble 16px, chips 34px, input/send 44px. */
-.chat-fab{position:fixed;right:var(--sp-3);bottom:calc(var(--sp-3) + env(safe-area-inset-bottom,0px));z-index:30;height:54px;padding:0 1.2rem;
+.chat-fab{position:fixed;left:50%;right:auto;bottom:calc(var(--sp-3) + env(safe-area-inset-bottom,0px));z-index:30;height:54px;padding:0 1.2rem;transform:translateX(-50%);
   display:flex;align-items:center;justify-content:center;gap:.55rem;border:0;cursor:pointer;
   background:linear-gradient(135deg,#ad1457 0%,var(--c-pink) 48%,#ff6b9d 100%);color:#fff;font:800 .95rem var(--f-body);border-radius:var(--r-pill);
   box-shadow:0 10px 26px rgba(233,30,99,.42),0 0 0 0 rgba(233,30,99,.28),inset 0 1px 0 rgba(255,255,255,.35);
@@ -8,23 +8,25 @@
   transition:transform var(--dur-fast) var(--ease-standard),opacity var(--dur-fast) var(--ease-exit),visibility 0s}
 @keyframes fab-glow{0%,100%{box-shadow:0 10px 26px rgba(233,30,99,.42),0 0 0 0 rgba(233,30,99,.28),inset 0 1px 0 rgba(255,255,255,.35)}
   50%{box-shadow:0 12px 34px rgba(233,30,99,.58),0 0 0 7px rgba(233,30,99,.10),inset 0 1px 0 rgba(255,255,255,.35)}}
-.chat-fab:hover{transform:translateY(-3px) scale(1.03);animation-play-state:paused}
-.chat-fab:active{transform:scale(.95)}
+.chat-fab:hover{transform:translate(-50%,-3px) scale(1.03);animation-play-state:paused}
+.chat-fab:active{transform:translate(-50%,0) scale(.95)}
 .chat-fab .dot{position:absolute;top:0;right:0;width:13px;height:13px;border-radius:50%;
   background:var(--c-pencil);border:2px solid #fff;animation:pulse 1.6s var(--ease-standard) infinite}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
 .chat-fab svg{flex:none}
-body.chat-open .chat-fab{opacity:0;transform:scale(.8);pointer-events:none;visibility:hidden;transition:transform var(--dur-fast) var(--ease-exit),opacity var(--dur-fast) var(--ease-exit),visibility 0s var(--dur-fast)}
-.chat-panel{position:fixed;right:var(--sp-3);bottom:calc(var(--sp-3) + env(safe-area-inset-bottom,0px));z-index:31;padding:0;width:min(380px,calc(100vw - 2rem));
+body.chat-open .chat-fab{opacity:0;transform:translateX(-50%) scale(.8);pointer-events:none;visibility:hidden;transition:transform var(--dur-fast) var(--ease-exit),opacity var(--dur-fast) var(--ease-exit),visibility 0s var(--dur-fast)}
+.chat-panel{position:fixed;left:50%;right:auto;bottom:calc(var(--sp-3) + env(safe-area-inset-bottom,0px));z-index:31;padding:0;width:min(380px,calc(100vw - 2rem));
   height:min(560px,calc(100dvh - 7rem));display:flex;flex-direction:column;background:#fff;
   border:2px solid var(--c-pale);border-radius:var(--r-panel);box-shadow:var(--shadow-lift);overflow:hidden;
-  transform-origin:bottom right;animation:chat-in var(--dur-med) var(--ease-entrance)}
+  transform:translateX(-50%);transform-origin:bottom center;animation:chat-in var(--dur-med) var(--ease-entrance)}
 .chat-panel[hidden]{display:none}
 .chat-panel.closing{animation:chat-out var(--dur-fast) var(--ease-exit) forwards}
-@keyframes chat-in{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:none}}
-@keyframes chat-out{to{opacity:0;transform:scale(.96) translateY(6px)}}
-.chat-panel.is-static{position:relative;right:auto;bottom:auto;animation:none;height:500px;width:100%}
-.chat-fab.is-static{position:relative;right:auto;bottom:auto}
+@keyframes chat-in{from{opacity:0;transform:translateX(-50%) scale(.95) translateY(10px)}to{opacity:1;transform:translateX(-50%)}}
+@keyframes chat-out{to{opacity:0;transform:translateX(-50%) scale(.96) translateY(6px)}}
+.chat-panel.is-static{position:relative;left:auto;right:auto;bottom:auto;transform:none;animation:none;height:500px;width:100%}
+.chat-fab.is-static{position:relative;left:auto;right:auto;bottom:auto;transform:none}
+/* Toast di tengah bawah — naikkan sedikit supaya tidak bertindih dengan FAB chat. */
+.toast{bottom:calc(var(--sp-3) + 62px + env(safe-area-inset-bottom,0px))}
 .chat-head{background:var(--c-ink);color:#fff;padding:.7rem var(--sp-3);min-height:64px;
   display:flex;justify-content:space-between;align-items:center;gap:var(--sp-2)}
 .chat-title{min-width:0}
@@ -75,7 +77,13 @@ body.chat-open .chat-fab{opacity:0;transform:scale(.8);pointer-events:none;visib
 .chat-send:disabled,.chat-input:disabled{opacity:.55;cursor:wait}
 
 @media(max-width:560px){
-  .chat-panel{left:var(--sp-2);right:var(--sp-2);bottom:calc(var(--sp-2) + env(safe-area-inset-bottom,0px));width:auto;height:min(600px,calc(100dvh - 2rem))}
-  .chat-fab{right:var(--sp-2);bottom:calc(var(--sp-2) + env(safe-area-inset-bottom,0px))}
-  .toast{bottom:calc(var(--sp-3) + 64px)}
+  .chat-panel{bottom:calc(var(--sp-2) + env(safe-area-inset-bottom,0px));width:min(380px,calc(100vw - 1.5rem));height:min(600px,calc(100dvh - 2rem))}
+  .chat-fab{bottom:calc(var(--sp-2) + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(var(--sp-3) + 62px + env(safe-area-inset-bottom,0px))}
+}
+/* Skrin sangat kecil: butang chat tengah bawah jadi bulat yang ringkas.
+   Label masih ada pada aria-label. */
+@media(max-width:350px){
+  .chat-fab{width:54px;padding:0}
+  .chat-fab .fab-label{display:none}
 }

@@ -22,7 +22,8 @@ def grade_report():
     phones = sum(1 for b in br if b.get("phone"))
     pairs = [("#ffffff", "#17679c"), ("#ffffff", "#c2185b"), ("#ffffff", "#0f4c75"), ("#14324a", "#fbfdff")]
     files = ["index.html", "css/tokens.css", "css/base.css", "css/components.css", "css/chat.css",
-             "js/app.js", "js/db.js", "js/render.js", "js/mcp-client.js", "js/chatbot.js"]
+             "js/config.js", "js/api.js", "js/auth.js", "js/ui.js", "js/main.js", "js/site.js",
+             "js/home.js", "js/chat.js", "js/profile.js", "js/render.js"]
     total = sum(os.path.getsize(os.path.join(ROOT, p)) for p in files if os.path.exists(os.path.join(ROOT, p)))
     checks = [
         ("Ketersediaan", "Pangkalan data sedia", True, f"{len(br)} cawangan dalam DB", 15),
@@ -38,7 +39,7 @@ def grade_report():
         ("Keselamatan", "Fail sumber disekat", True, "Kod pelayan/DB tidak boleh dimuat turun", 10),
         ("Aksesibiliti", "Kontras teks AA (>=4.5:1)", all(_cr(a, b) >= 4.5 for a, b in pairs), "Pasangan warna utama laman", 10),
         ("Prestasi", "Saiz frontend ringan", total < 300_000, f"{total/1024:.0f} KB (HTML/CSS/JS)", 5),
-        ("Fungsi", "Chatbot tempatan", True, "POST /api/chat tanpa API luar", 5),
+        ("Fungsi", "Chatbot peraturan", True, "POST /api/chat — tanpa API berbayar", 5),
         ("Fungsi", "Pengunjung & kandungan dinamik", True, "Visits/Events/Buletin/Jawatan dalam DB + GAS Sheets", 5),
     ]
     score = round(100 * sum(w for _, _, ok, _, w in checks if ok) / sum(c[4] for c in checks))

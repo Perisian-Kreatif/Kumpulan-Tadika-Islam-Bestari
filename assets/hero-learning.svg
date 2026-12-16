@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 470" role="img" aria-labelledby="heroTitle heroDesc">
+  <title id="heroTitle">Anak belajar dengan gembira</title>
+  <desc id="heroDesc">Ilustrasi buku terbuka, blok ABC, pensel dan bintang kecil dalam suasana ceria.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#eaf6fd"/>
+      <stop offset="1" stop-color="#fdf3f7"/>
+    </linearGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#bfe9c1"/>
+      <stop offset="1" stop-color="#8fd694"/>
+    </linearGradient>
+    <linearGradient id="page" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#f4f8fb"/>
+    </linearGradient>
+    <linearGradient id="star" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe45c"/>
+      <stop offset="1" stop-color="#f5d400"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#123a5c" flood-opacity=".16"/>
+    </filter>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#123a5c" flood-opacity=".12"/>
+    </filter>
+  </defs>
+
+  <rect x="18" y="16" width="524" height="438" rx="52" fill="url(#sky)"/>
+  <circle cx="448" cy="106" r="42" fill="#ffe45c" opacity=".9"/>
+  <g stroke="#f5c400" stroke-width="7" stroke-linecap="round" opacity=".8">
+    <path d="M448 42v-12"/><path d="M448 170v12"/><path d="M384 106h-12"/><path d="M512 106h12"/>
+    <path d="M403 61l-8-8"/><path d="M493 151l8 8"/><path d="M493 61l8-8"/><path d="M403 151l-8 8"/>
+  </g>
+  <g fill="#ffffff" opacity=".9">
+    <ellipse cx="158" cy="92" rx="44" ry="17"/><ellipse cx="192" cy="84" rx="28" ry="15"/><ellipse cx="128" cy="84" rx="24" ry="13"/>
+    <ellipse cx="360" cy="58" rx="28" ry="11" opacity=".7"/>
+  </g>
+
+  <path d="M18 358c68-38 128-30 190 2 48 25 92 33 154 13 54-17 102-14 180 12v69H18z" fill="#d8f0d9"/>
+  <path d="M18 386c74-24 132-16 194 10 52 22 96 24 158 4 54-18 100-16 172 6v48H18z" fill="url(#hill)" opacity=".92"/>
+
+  <g filter="url(#shadow)">
+    <path d="M120 300c34-26 80-39 156-40v108c-58 0-104 10-156 36z" fill="url(#page)" stroke="#d8e6f0" stroke-width="3"/>
+    <path d="M436 300c-34-26-80-39-156-40v108c58 0 104 10 156 36z" fill="url(#page)" stroke="#d8e6f0" stroke-width="3"/>
+    <path d="M276 260v108" stroke="#c9dbe8" stroke-width="4" stroke-linecap="round"/>
+    <g stroke="#c7d9e6" stroke-width="5" stroke-linecap="round" opacity=".85">
+      <path d="M152 302c30-12 62-18 96-18"/><path d="M152 326c30-12 62-18 96-18"/><path d="M152 350c24-9 50-14 76-15"/>
+      <path d="M400 302c-30-12-62-18-96-18"/><path d="M400 326c-30-12-62-18-96-18"/><path d="M400 350c-24-9-50-14-76-15"/>
+    </g>
+  </g>
+
+  <g transform="translate(144 332) rotate(-7)" filter="url(#soft)">
+    <rect width="62" height="62" rx="14" fill="#ffffff" stroke="#e6eef5" stroke-width="2"/>
+    <text x="31" y="44" text-anchor="middle" font-family="'Plus Jakarta Sans',system-ui,sans-serif" font-size="32" font-weight="800" fill="#2b8fd0">A</text>
+  </g>
+  <g transform="translate(210 362) rotate(6)" filter="url(#soft)">
+    <rect width="56" height="56" rx="13" fill="#e91e63"/>
+    <text x="28" y="40" text-anchor="middle" font-family="'Plus Jakarta Sans',system-ui,sans-serif" font-size="30" font-weight="800" fill="#ffffff">B</text>
+  </g>
+  <g transform="translate(330 356) rotate(8)" filter="url(#soft)">
+    <rect width="58" height="58" rx="13" fill="#4caf50"/>
+    <text x="29" y="41" text-anchor="middle" font-family="'Plus Jakarta Sans',system-ui,sans-serif" font-size="30" font-weight="800" fill="#ffffff">C</text>
+  </g>
+
+  <g transform="translate(390 300) rotate(34)" filter="url(#soft)">
+    <rect x="0" y="0" width="24" height="106" rx="8" fill="#f5d400"/>
+    <path d="M0 0h24l-12 -22z" fill="#123a5c"/>
+    <path d="M8 0h8v18H8z" fill="#ff8a65"/>
+    <rect x="0" y="84" width="24" height="22" rx="6" fill="#ffb3c8"/>
+  </g>
+
+  <g transform="translate(300 196)" filter="url(#soft)">
+    <path d="M0 42 L14 14 L32 14 L46 42 L62 42 L48 70 L58 98 L30 84 L2 98 L12 70 L-2 42 Z" fill="url(#star)" transform="translate(-32 -36) scale(1.08)"/>
+    <circle cx="18" cy="26" r="4.4" fill="#123a5c"/>
+    <circle cx="40" cy="26" r="4.4" fill="#123a5c"/>
+    <path d="M21 38c5 6 11 6 16 0" fill="none" stroke="#123a5c" stroke-width="4.2" stroke-linecap="round"/>
+    <circle cx="11" cy="34" r="5" fill="#ff8fa8" opacity=".7"/>
+    <circle cx="47" cy="34" r="5" fill="#ff8fa8" opacity=".7"/>
+  </g>
+
+  <g fill="#123a5c" opacity=".18">
+    <circle cx="88" cy="206" r="5"/><circle cx="472" cy="228" r="4"/><circle cx="96" cy="268" r="3"/>
+  </g>
+  <g fill="#e91e63" opacity=".55">
+    <path d="M96 160l3.5 8 8 3.5-8 3.5-3.5 8-3.5-8-8-3.5 8-3.5z"/>
+    <path d="M484 268l3 6.5 6.5 3-6.5 3-3 6.5-3-6.5-6.5-3 6.5-3z"/>
+  </g>
+  <g fill="#1aa9e0" opacity=".45">
+    <path d="M438 186l2.5 5.5 5.5 2.5-5.5 2.5-2.5 5.5-2.5-5.5-5.5-2.5 5.5-2.5z"/>
+  </g>
+</svg>

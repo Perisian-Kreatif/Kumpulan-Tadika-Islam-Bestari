@@ -1,122 +1,186 @@
-# Cadangan Arkitektur Akaun & Modulariti — Bestari
+# Arkitektur Akaun & Keselamatan — Bestari (dilaksanakan)
 
-Status: cadangan untuk persetujuan. Sistem semasa: akaun D1 (PBKDF2 + sesi token),
-peranan `admin` / `guru` / `ibu_bapa`, log masuk emel+password dan Google Sign-In;
-admin mencipta akaun secara langsung (terus aktif). Sheets/GAS kekal cermin laporan.
+Status: **sudah dilaksanakan** dalam `auth_api.py` (lokal) dan
+`worker/src/index.js` (production). Kedua-dua backend menggunakan kontrak API
+dan bentuk data yang sama. GAS/Sheets hanya cermin laporan.
 
-## 1. Jenis akaun yang akan wujud
+## 1. Peranan
 
 | Peranan | Siapa | Akses |
 |---|---|---|
-| `admin` | Pentadbir / pemilik sistem | Panel admin penuh: kelulusan akaun, kandungan, ulasan, dashboard |
-| `guru` | Guru tadika/task | Halaman akaun: profil, hebahan guru; (masa depan) kehadiran/laporan kelas |
-| `ibu_bapa` | Ibu bapa/penjaga | Halaman akaun: profil, hebahan ibu bapa, status pendaftaran anak |
-| Tetamu (tiada akaun) | Pelawat awam | Laman awam, borang pertanyaan, chat AI |
+| `admin` | Pentadbir / pemilik sistem | Panel admin penuh: kelulusan akaun, kandungan, ulasan, laporan, audit |
+| `guru` | Guru tadika/taska | Halaman akaun: profil, hebahan guru |
+| `ibu_bapa` | Ibu bapa/penjaga | Halaman akaun: profil, hebahan ibu bapa |
+| Tetamu | Pelawat awam | Laman awam, borang pertanyaan, chat, ulasan |
 
-Jangan tambah peranan lain (cth. kerani) selagi keperluan sebenar tidak muncul —
-tiga peranan + tetamu mencukupi untuk sekarang.
+Tiga peranan + tetamu mencukupi. Jangan tambah peranan baharu selagi keperluan
+sebenar belum muncul.
 
-## 2. HTML modular — satu halaman setiap fungsi (sudah bermula)
-
-```
-index.html          awam: hero + ringkasan dashboard
-tentang.html        awam: sejarah & falsafah
-cawangan.html       awam: senarai + tapis cawangan
-program.html        awam: program dari DB
-kemasukan.html      awam: 4 langkah pendaftaran
-papan.html          awam: event + buletin (rotator di bar atas)
-kerjaya.html        awam: jawatan kosong
-ulasan.html         awam: ulasan + borang
-soalan.html         awam: FAQ
-hubungi.html        awam: borang pertanyaan (→ D1)
-log-masuk.html      semua: log masuk emel/Google + daftar baharu
-akaun.html          BAHARU: profil, gambar, password, bahagian ikut peranan
-admin.html          admin sahaja: dashboard, kelulusan, CRUD kandungan
-dev-system.html     admin sahaja: diagnostik operasi & aduan
-partials/           shell dikongsi: header.html footer.html chat.html
-```
-
-Satu halaman akaun (`akaun.html`) dengan bahagian ikut peranan lebih mudah
-daripada halaman berasingan setiap peranan — peranan baharu hanya menambah
-satu bahagian paparan, bukan satu halaman baharu.
-
-## 3. JS modular — satu fail setiap fungsi
-
-Sedia ada: `main.js` (pintu masuk berurutan), `layout.js` (partials),
-`app.js` (awam), `chatbot.js`, `admin.js`, `dev-system.js`, `log-masuk.js`,
-`mcp-client.js` (API asas), `render.js`, `db.js` (IndexedDB cermin).
-
-Cadangan penambahbaikan (bila dilaksanakan):
-
-| Fail baharu | Fungsi | Menggantikan |
-|---|---|---|
-| `js/config.js` | URL API/Worker, Client ID Google, timeout | Tetapan tersebar dalam `mcp-client.js` |
-| `js/api.js` | fetch + header auth (sesi/password), `apiGet/apiPost` | Logik berulang dalam `mcp-client.js` + `admin.js` |
-| `js/auth.js` | Keadaan sesi: login emel, Google, `me`, logout, label nav | Logik login yang kini diduplikasi dalam `admin.js`, `dev-system.js`, `log-masuk.js` |
-| `js/profile.js` | Borang profil, gambar (kecilkan di pelayar), tukar password | Bahagian `log-masuk.js` |
-| `js/akaun.js` | Halaman akaun: profil + bahagian guru/ibu bapa | Baharu |
-| `js/admin-users.js` | Senarai pengguna, cipta, kelulusan, aktif/nyahaktif, reset | Bahagian pengguna dalam `admin.js` |
-
-Peraturan penyebab: pecahkan fail hanya apabila ia melebihi ~250 baris
-atau apabila fungsi yang sama diperlukan oleh dua halaman (contohnya `auth.js`
-untuk admin + dev-system + log masuk). `app.js` juga boleh dipecahkan kepada
-`home.js` (kutipan/rotator) dan `board.js` (tapis papan) apabila ia tumbuh.
-
-## 4. Proses kelulusan akaun oleh admin
+## 2. Status akaun
 
 ```text
-1. PENDAFTARAN
-   a. Admin cipta terus (sedia ada)          → status AKTIF serta-merta
-   b. Jemputan: admin isi nama/emel/peranan  → status JEMPUTAN (token 7 hari)
-   c. Daftar sendiri (halaman log masuk):
-      nama + emel + password + peranan diminta (guru/ibu_bapa sahaja —
-      TIDAK BOLEH pilih admin)               → status MENUNGGU
-   d. Google Sign-In pertama kali:
-      emel telah wujud (pra-cipta admin)     → log masuk terus (AKTIF)
-      emel baharu + pendaftaran terbuka ON   → status MENUNGGU (peranan lalai ibu_bapa)
-      emel baharu + pendaftaran terbuka OFF  → ditolak: "hubungi admin"
-
-2. SEMAKAN ADMIN (panel admin — bahagian "Kelulusan Akaun")
-   - Senarai MENUNGGU dengan nama, emel, peranan diminta, sumber
-     (daftar sendiri / Google / jemputan), tarikh
-   - Luluskan (peranan boleh diselaraskan admin semasa meluluskan) → AKTIF
-   - Tolak (nyatakan sebab pilihan)          → DITOLAK (tidak boleh log masuk)
-   - Akaun sedia ada: nyahaktif / aktif semula / reset password (sedia ada)
-
-3. NOTIFIKASI (fasa kemudian): emel automatik melalui perkhidmatan emel
-   (Cloudflare Email / Resend) — buat masa ini admin maklumkan sendiri
-   melalui WhatsApp/e-mel pejabat.
-
-4. LOG AUDIT: setiap tindakan kelulusan direkodkan
-   (siapa meluluskan siapa, bila, peranan akhir) dalam jadual berasingan.
+menunggu  -> aktif      (admin luluskan; peranan boleh diselaraskan)
+menunggu  -> ditolak    (admin tolak + sebab pilihan)
+jemputan  -> aktif      (pengguna terima jemputan, tetapkan password)
+aktif     -> aktif      (is_active=0 untuk nyahaktif sementara)
+ditolak   -> aktif      (admin boleh luluskan semula)
 ```
 
-Perubahan data diperlukan: kolum `status` (`menunggu|aktif|ditolak|jemputan`),
-`peranan_diminta`, `sumber` (`admin|daftar|google|jemputan`), `approved_by`,
-`approved_at` pada jadual `users`; jadual `invite_tokens` untuk jemputan;
-jadual `admin_audit` untuk jejak kelulusan. Kata laluan kekal hash PBKDF2 —
-tiada password dihantar ke Sheets (cermin `Pengguna` hanya nama/emel/peranan/status).
+Log masuk hanya dibenarkan apabila `status='aktif'` **dan** `is_active=1`.
+Sesi lama dipadam apabila akaun ditolak atau dinyahaktifkan.
 
-## 5. Fasa pelaksanaan yang dicadangkan
+## 3. Sumber akaun & peraturan
 
-1. **Fasa 1 — Asas kelulusan:** kolum status/sumber, pendaftaran sendiri
-   (status MENUNGGU), bahagian Kelulusan Akaun dalam panel admin,
-   `js/auth.js` dikongsi, halaman `akaun.html` + `js/profile.js`.
-2. **Fasa 2 — Bahagian peranan:** guru melihat hebahan guru + senarai kelas
-   (bila sistem kelas wujud); ibu bapa melihat status pendaftaran anak
-   (padanan emel/telefon dengan rekod `enquiries`).
-3. **Fasa 3 — Automasi:** emel jemputan/reset, gambar profil ke Cloudflare R2
-   apabila bilangan pengguna besar, audit log penuh.
+| Sumber | Cara | Status awal | Boleh pilih admin? |
+|---|---|---|---|
+| `daftar` | Borang `daftar.html` | `menunggu` | Tidak |
+| `google` | Google Sign-In | `menunggu`, kecuali domain dipercayai | Tidak |
+| `admin` | Admin cipta di tab Akaun | `aktif` | Ya |
+| `jemputan` | Admin jana pautan 7 hari | `jemputan` | Tidak (guru/ibu_bapa) |
 
-## Lampiran: Mengaktifkan Google Sign-In
+Peraturan penting:
+
+- Daftar sendiri hanya menerima `guru` atau `ibu_bapa`; nilai lain jatuh ke
+  `ibu_bapa`.
+- Emel unik (case-insensitive). Akaun Google dipautkan melalui `google_sub`
+  atau padanan emel.
+- Emel dalam `GOOGLE_TRUSTED_DOMAINS` (asingkan dengan koma) terus aktif.
+- Jemputan: token rawak 32 bait, disimpan sebagai hash SHA-256, sah 7 hari,
+  hanya boleh digunakan sekali.
+- Admin boleh menetapkan semula password; password sementara dipaparkan sekali
+  dan `must_change=1` ditetapkan.
+
+## 4. Kata laluan & sesi
+
+| Item | Pelaksanaan |
+|---|---|
+| Hash password | PBKDF2-HMAC-SHA256, 100,000 iterasi, salt rawak 16 bait |
+| Perbandingan | Masa tetap (`hmac.compare_digest` / XOR constant-time) |
+| Token sesi | 32 bait rawak; pelayan simpan hash SHA-256 sahaja |
+| Hayat sesi | 7 hari |
+| Log masuk | Had 5 percubaan gagal / 5 minit / IP |
+| Chat | Had 10 mesej / minit / IP |
+| Audit | `audit_log`: pelaku, sasaran, tindakan, butiran, negara, masa |
+
+`public_user()` hanya memulangkan: `id, email, name, role, status, is_active,
+must_change, phone, avatar, google_linked, created_at, last_login_at`
+(+ medan admin-view). Hash, salt, `google_sub` dan token **tidak pernah**
+dihantar ke pelayar.
+
+## 5. Aliran kerja
+
+### 5.1 Daftar sendiri
+
+```text
+Pelawat isi daftar.html
+  -> POST /api/auth/register
+  -> users(status=menunggu, source=daftar, requested_role=guru|ibu_bapa)
+  -> audit register + cermin GAS (tanpa rahsia)
+  -> respons: "Pendaftaran diterima, tunggu kelulusan"
+
+Admin buka admin.html > tab Akaun
+  -> nampak senarai menunggu (nama, emel, peranan diminta, sumber)
+  -> Luluskan (pilih peranan akhir) -> POST /api/admin/users/approve
+  -> atau Tolak + sebab               -> POST /api/admin/users/reject
+
+Pengguna log masuk -> POST /api/auth/login
+  -> status=aktif & is_active=1 -> token sesi + user
+```
+
+### 5.2 Jemputan
+
+```text
+Admin tab Akaun > Jemput akaun
+  -> POST /api/admin/users/invite {name,email,role}
+  -> users(status=jemputan) + invite_tokens(hash, tamat 7 hari)
+  -> respons: /daftar.html?invite=<token>  (disalin, dihantar manual)
+
+Pengguna buka pautan
+  -> POST /api/auth/accept-invite {token, password, name?}
+  -> token sah -> users(status=aktif), token dimakan
+  -> respons: token sesi + user (terus log masuk)
+```
+
+### 5.3 Google Sign-In
+
+```text
+Butang Google -> credential
+  -> POST /api/auth/google
+  -> sahkan aud, email_verified, iss melalui tokeninfo
+  -> cari google_sub, kemudian emel
+  -> jika tiada: cipta users(source=google, status=menunggu|aktif)
+  -> jika menunggu: mesej "menunggu kelulusan admin"
+  -> jika aktif: token sesi + user
+```
+
+### 5.4 Profil & password
+
+```text
+akaun.html
+  -> GET  /api/auth/me
+  -> POST /api/auth/profile {name, phone, avatar?}
+       avatar: data:image/(png|jpeg|webp);base64, maks 400KB
+  -> POST /api/auth/change-password {current_password, new_password}
+       password semasa disemak; sesi lain dipadam; sesi semasa kekal
+```
+
+### 5.5 Admin mengurus akaun
+
+| Tindakan | Endpoint | Kesan |
+|---|---|---|
+| Cipta akaun | `POST /api/admin/users` | Terus `aktif`, source `admin` |
+| Jemput | `POST /api/admin/users/invite` | `jemputan` + token 7 hari |
+| Luluskan | `POST /api/admin/users/approve` | `aktif`, rekod `approved_by/at` |
+| Tolak | `POST /api/admin/users/reject` | `ditolak`, sesi dipadam |
+| Aktif/nyahaktif | `POST /api/admin/users/status` | `is_active` 0/1 |
+| Reset password | `POST /api/admin/users/reset` | Password sementara + `must_change=1` |
+
+Semua tindakan menulis ke `audit_log` dan (jika GAS dikonfigurasi) menghantar
+cermin laporan tanpa rahsia.
+
+## 6. Skema pangkalan data
+
+Jadual akaun (sama di SQLite dan D1):
+
+```text
+users(id, email UNIQUE, name, role, requested_role, status, source,
+      password_hash, salt, iterations, google_sub, phone, avatar,
+      is_active, must_change, approved_by, approved_at, reject_reason,
+      last_login_at, created_at, updated_at)
+
+sessions(token_hash PK, user_id, expires_at, created_at)
+
+invite_tokens(token_hash PK, user_id, expires_at, consumed_at, created_at)
+
+audit_log(id, actor_id, actor_email, target_id, target_email,
+          action, detail, country, created_at)
+```
+
+Migrasi ringan (`db.py` / `ensureSchema`) menambah kolum baharu pada DB lama
+tanpa memadam data.
+
+## 7. Google Sign-In (lokal)
 
 1. Google Cloud Console → APIs & Services → Credentials → Create OAuth client ID
    (Web application).
 2. Authorized JavaScript origins:
    `https://perisian-kreatif.github.io` dan `http://localhost:6765`.
-3. Tetapkan Client ID (pengecam awam, bukan rahsia) sebagai pemboleh ubah Worker:
-   `wrangler secret put GOOGLE_CLIENT_ID` (atau nilai lalai dalam
-   `js/mcp-client.js` — `GOOGLE_CLIENT_ID`), kemudian redeploy.
-4. Pilihan pendaftaran terbuka Google: `GOOGLE_OPEN_ROLE=ibu_bapa`
-   (atau `guru`) pada Worker — jika tidak ditetapkan, hanya emel yang telah
-   dicipta admin sahaja boleh log masuk via Google.
+3. Isi dalam `.env`:
+
+   ```env
+   GOOGLE_CLIENT_ID_PUBLIC=xxxxx.apps.googleusercontent.com
+   GOOGLE_TRUSTED_DOMAINS=bestari.edu.my
+   GOOGLE_NEW_ROLE=ibu_bapa
+   ```
+
+4. Untuk production, tetapkan pemboleh ubah yang sama dalam `worker/wrangler.toml`
+   (`GOOGLE_CLIENT_ID_PUBLIC`, `GOOGLE_TRUSTED_DOMAINS`, `GOOGLE_NEW_ROLE`).
+
+Client ID ialah pengecam awam, bukan rahsia. Client secret tidak diperlukan
+untuk aliran ID token ini.
+
+## 8. Kos
+
+Semua komponen menggunakan pelan percuma: GitHub Pages, Cloudflare Workers,
+Cloudflare D1, SQLite, Google Sheets (cermin pilihan) dan chat peraturan.
+Tiada API AI berbayar dan tiada penghantaran e-mel automatik.

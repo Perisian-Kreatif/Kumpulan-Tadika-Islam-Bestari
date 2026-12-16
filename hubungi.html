@@ -6,26 +6,78 @@
 <meta name="theme-color" content="#0f4c75">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/chat.css">
+<link rel="stylesheet" href="css/tokens.css?v=20261216n"><link rel="stylesheet" href="css/base.css?v=20261216n"><link rel="stylesheet" href="css/components.css?v=20261216n"><link rel="stylesheet" href="css/chat.css?v=20261216n"><link rel="stylesheet" href="css/pages.css?v=20261216n">
 <link rel="icon" href="assets/logo-round.png"><link rel="manifest" href="manifest.webmanifest">
-</head><body>
+</head><body data-page="site">
 <!--HEADER-->
 <main id="kandungan">
-<section class="band" id="hubungi"><div class="wrap">
-  <div class="head reveal"><h1 class="page-title">Tanya pendaftaran</h1><p>Isi borang ini — pertanyaan dihantar terus ke pangkalan data Bestari dan pihak cawangan akan menghubungi anda.</p></div>
-  <form id="enquiry" class="reveal">
-    <label>Nama ibu atau bapa<input name="parent" autocomplete="name" required></label>
-    <label>No. telefon<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required></label>
-    <label>Umur anak<select name="age"><option>3 bulan – 4 tahun (Taska)</option><option>4 – 6 tahun (Tadika)</option></select></label>
-    <label>Cawangan pilihan<input name="branch" id="enq-branch" placeholder="Contoh: Taman Langat Murni"></label>
-    <label>Mesej<textarea name="note" rows="3"></textarea></label>
-    <p class="hint">Maklumat anda hanya digunakan untuk menguruskan pertanyaan pendaftaran ini.</p>
-    <button class="btn" type="submit" id="enq-btn">Hantar pertanyaan</button><p class="msg" id="enq-msg" role="status"></p>
-  </form>
-  <p class="reveal" style="margin-top:var(--sp-3)"><a href="kemasukan.html">Lihat langkah kemasukan</a> · <a href="soalan.html">Soalan lazim</a> · <a href="cawangan.html">Senarai cawangan</a></p>
+
+<section class="p-hero" id="hubungi"><div class="wrap p-hero-in">
+  <div class="reveal">
+    <p class="p-kicker">Hubungi kami</p>
+    <h1 class="p-title">Tanya apa sahaja. <span class="hl">Kami bantu.</span></h1>
+    <p class="p-lead">Isi borang ringkas ini — pihak cawangan akan hubungi anda semula. Sesuai untuk pertanyaan pendaftaran, lawatan atau jawatan kosong.</p>
+    <div class="p-actions">
+      <a class="btn" href="#borang">Isi borang</a>
+      <a class="btn alt" href="cawangan.html">Lihat cawangan</a>
+    </div>
+    <p class="p-mini-note">Tiada bayaran untuk bertanya</p>
+  </div>
+  <div class="p-hero-art reveal" aria-hidden="true">
+    <div class="p-orbit">
+      <span class="p-ring"></span><span class="p-ring two"></span>
+      <span class="p-core">💬</span>
+      <span class="p-chip">Pendaftaran</span>
+      <span class="p-chip">Lawatan</span>
+      <span class="p-chip">Kerjaya</span>
+      <span class="p-chip">Kami balas</span>
+    </div>
+  </div>
 </div></section>
+
+<section class="p-section tint"><div class="wrap">
+  <div class="p-contact" id="borang">
+    <div class="p-form-card reveal">
+      <h2>Borang pertanyaan</h2>
+      <p class="hint">Maklumat anda hanya digunakan untuk menguruskan pertanyaan ini.</p>
+      <form id="enquiry">
+        <label>Nama ibu atau bapa<input name="parent" autocomplete="name" required placeholder="Contoh: Nur Aisyah"></label>
+        <label>No. telefon<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="Contoh: 012-345 6789"></label>
+        <label>Umur anak<select name="age"><option>3 bulan – 4 tahun (Taska)</option><option>4 – 6 tahun (Tadika)</option><option>Belum pasti</option></select></label>
+        <label>Cawangan pilihan<input name="branch" id="enq-branch" placeholder="Contoh: Taman Langat Murni"></label>
+        <label>Mesej<textarea name="note" rows="3" placeholder="Ceritakan keperluan anda — kami sedia bantu."></textarea></label>
+        <button class="btn" type="submit" id="enq-btn">Hantar pertanyaan</button>
+        <p class="msg" id="enq-msg" role="status"></p>
+      </form>
+    </div>
+    <aside class="p-aside reveal" aria-label="Maklumat tambahan">
+      <div class="p-aside-card accent">
+        <h3>🤝 Kami hubungi anda semula</h3>
+        <p>Gunakan nombor telefon yang aktif. Pihak cawangan akan menghubungi anda untuk berbincang.</p>
+      </div>
+      <div class="p-aside-card">
+        <h3>Yang boleh anda tanya</h3>
+        <ul>
+          <li>Yuran dan jadual terkini</li>
+          <li>Lawatan cawangan</li>
+          <li>Kesediaan tempat</li>
+          <li>Jawatan kosong</li>
+        </ul>
+      </div>
+      <div class="p-aside-card">
+        <h3>Privasi anda</h3>
+        <p>Tiada IC atau dokumen kanak-kanak diminta melalui borang ini. Maklumat tidak dikongsi untuk pengiklanan.</p>
+      </div>
+      <div class="p-aside-card">
+        <h3>Sudah menjadi ahli?</h3>
+        <p><a href="log-masuk.html">Log masuk akaun</a> · <a href="daftar.html">Daftar akaun baharu</a></p>
+      </div>
+    </aside>
+  </div>
+</div></section>
+
 </main>
 <!--FOOTER-->
 <!--CHAT-->
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/main.js?v=20261216n"></script>
 </body></html>

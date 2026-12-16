@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ms"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Akaun Saya | Tadika dan Taska Islam Bestari</title>
+<meta name="description" content="Urus profil dan kata laluan akaun Bestari anda.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0f4c75">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css?v=20261216n"><link rel="stylesheet" href="css/base.css?v=20261216n"><link rel="stylesheet" href="css/components.css?v=20261216n">
+<link rel="icon" href="assets/logo-round.png"><link rel="manifest" href="manifest.webmanifest">
+</head><body data-page="akaun">
+<!--HEADER-->
+<main id="kandungan">
+<section class="band" id="akaun"><div class="wrap">
+  <div class="head reveal" style="text-align:center;max-width:560px;margin-inline:auto">
+    <h1 class="page-title">Akaun saya</h1>
+    <p>Kemas kini profil dan kata laluan anda.</p>
+  </div>
+
+  <div id="akaun-loading" class="card reveal" style="max-width:520px;margin:auto"><p class="empty">Menyemak sesi…</p></div>
+
+  <div id="account-panel" class="card reveal" style="max-width:520px;margin:auto" hidden>
+    <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1rem">
+      <img id="acc-avatar" class="avatar-lg" alt="" hidden>
+      <div><h2 id="acc-name">—</h2><p class="hint" id="acc-meta">—</p></div>
+    </div>
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.2rem">
+      <a class="btn sm" href="papan.html">Papan Pengumuman</a>
+      <a class="btn sm alt" id="acc-admin-link" href="admin.html" hidden>Panel Admin</a>
+      <button class="btn sm" id="acc-logout" type="button" style="background:var(--c-pale);color:var(--c-ink)">Log keluar</button>
+    </div>
+    <p class="hint" id="must-change-note" hidden style="margin-bottom:1rem;padding:.6rem .8rem;background:var(--c-pale);border-radius:var(--radius-1)">
+      Ini kali pertama anda log masuk dengan password sementara — sila tukar password di bawah.
+    </p>
+    <form id="profile-form" style="display:grid;gap:var(--sp-2)">
+      <h3 style="font-size:1rem">Tetapan profil</h3>
+      <label>Nama penuh<input id="prof-name" name="name" autocomplete="name" required></label>
+      <label>No. telefon<input id="prof-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="cth: 012-3456789"></label>
+      <label>Gambar profil<input id="prof-file" type="file" accept="image/*"></label>
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:center">
+        <button class="btn sm" type="submit">Simpan profil</button>
+        <button class="btn sm" id="prof-remove-avatar" type="button" style="background:var(--c-pale);color:var(--c-ink)" hidden>Buang gambar</button>
+      </div>
+    </form>
+    <form id="password-form" style="display:grid;gap:var(--sp-2);margin-top:1.4rem">
+      <h3 style="font-size:1rem">Tukar password</h3>
+      <label>Password semasa<input id="pw-current" type="password" autocomplete="current-password" required></label>
+      <label>Password baharu (min. 8 aksara)<input id="pw-new" type="password" autocomplete="new-password" required minlength="8"></label>
+      <label>Sahkan password baharu<input id="pw-confirm" type="password" autocomplete="new-password" required minlength="8"></label>
+      <div><button class="btn sm alt" type="submit">Kemas kini password</button></div>
+    </form>
+    <p class="msg" id="profile-msg" role="status" style="margin-top:.8rem"></p>
+  </div>
+</div></section>
+</main>
+<!--FOOTER-->
+<script type="module" src="js/main.js?v=20261216n"></script>
+</body></html>

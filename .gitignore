@@ -10,6 +10,8 @@ bestari.db-wal
 bestari.db-shm
 *.sqlite
 *.sqlite3
+# Backup DB (jangan commit — mungkin mengandungi data peribadi)
+backups/
 
 # Runtime pelayan & log
 server.log

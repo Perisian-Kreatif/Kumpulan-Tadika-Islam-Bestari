@@ -1,6 +1,8 @@
-# Cloudflare Worker — chatbot Bestari (model NVIDIA)
-# Kunci API TIDAK disimpan di sini. Tetapkan sebagai secret:
-#   npx wrangler secret put NVIDIA_API_KEY
+# Cloudflare Worker — API Bestari (auth + kandungan + chat peraturan).
+# Tiada API AI berbayar. Rahsia disimpan sebagai secret Worker:
+#   npx wrangler secret put ADMIN_PASSWORD
+#   npx wrangler secret put MONITOR_GAS_URL      (pilihan)
+#   npx wrangler secret put MONITOR_GAS_SECRET   (pilihan)
 name = "bestari-chatbot"
 main = "src/index.js"
 compatibility_date = "2025-01-01"
@@ -8,13 +10,14 @@ workers_dev = true
 preview_urls = false
 
 [vars]
-NVIDIA_MODEL = "qwen/qwen4-35b-a3b"
 BESTARI_DATA_URL = "https://perisian-kreatif.github.io/Kumpulan-Tadika-Islam-Bestari/data/branches.json"
 BESTARI_EVENTS_URL = "https://perisian-kreatif.github.io/Kumpulan-Tadika-Islam-Bestari/static-api/events.json"
 BESTARI_BULLETINS_URL = "https://perisian-kreatif.github.io/Kumpulan-Tadika-Islam-Bestari/static-api/bulletins.json"
 BESTARI_JOBS_URL = "https://perisian-kreatif.github.io/Kumpulan-Tadika-Islam-Bestari/static-api/jobs.json"
-ALLOWED_ORIGIN = "*"
+ALLOWED_ORIGIN = "https://perisian-kreatif.github.io"
 GOOGLE_CLIENT_ID_PUBLIC = "393154880413-7rjp5jjafslmb16nplhpq1t5o0uqgts4.apps.googleusercontent.com"
+GOOGLE_NEW_ROLE = "ibu_bapa"
+GOOGLE_TRUSTED_DOMAINS = ""
 
 [observability]
 enabled = true

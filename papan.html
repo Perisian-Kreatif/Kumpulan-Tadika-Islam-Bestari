@@ -6,26 +6,56 @@
 <meta name="theme-color" content="#0f4c75">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/chat.css">
+<link rel="stylesheet" href="css/tokens.css?v=20261216n"><link rel="stylesheet" href="css/base.css?v=20261216n"><link rel="stylesheet" href="css/components.css?v=20261216n"><link rel="stylesheet" href="css/chat.css?v=20261216n"><link rel="stylesheet" href="css/pages.css?v=20261216n">
 <link rel="icon" href="assets/logo-round.png"><link rel="manifest" href="manifest.webmanifest">
-</head><body>
+</head><body data-page="site">
 <!--HEADER-->
 <main id="kandungan">
-<section id="papan"><div class="wrap">
-  <div class="head reveal"><h1 class="page-title">Papan pengumuman</h1><p>Event semasa serta hebahan terkini untuk ibu bapa dan guru — dikemas kini oleh pihak pengurusan.</p></div>
-  <div class="board">
-    <div class="reveal"><h2>📅 Event semasa</h2><div id="events-list"><p class="empty">Memuatkan event…</p></div></div>
-    <div class="reveal"><h2>📌 Buletin &amp; Hebahan</h2>
+
+<section class="p-hero" id="papan"><div class="wrap p-hero-in">
+  <div class="reveal">
+    <p class="p-kicker">Papan pengumuman</p>
+    <h1 class="p-title">Hebahan terkini, <span class="hl">senang dibaca.</span></h1>
+    <p class="p-lead">Event, buletin dan pengumuman untuk ibu bapa dan guru — dikemas kini oleh pihak pengurusan di satu tempat.</p>
+    <div class="p-actions">
+      <a class="btn" href="daftar.html">Daftar akaun</a>
+      <a class="btn alt" href="log-masuk.html">Log masuk</a>
+    </div>
+    <p class="p-mini-note">Akaun diluluskan oleh pihak sekolah</p>
+  </div>
+  <div class="p-hero-art reveal" aria-hidden="true">
+    <div class="p-orbit">
+      <span class="p-ring"></span><span class="p-ring two"></span>
+      <span class="p-core">📌</span>
+      <span class="p-chip">Event</span>
+      <span class="p-chip">Buletin</span>
+      <span class="p-chip">Ibu bapa</span>
+      <span class="p-chip">Guru</span>
+    </div>
+  </div>
+</div></section>
+
+<section class="p-section tint"><div class="wrap">
+  <div class="p-board">
+    <div class="p-panel reveal">
+      <h2>📅 Event semasa</h2>
+      <div id="events-list"><p class="empty">Memuatkan event…</p></div>
+    </div>
+    <div class="p-panel reveal">
+      <h2>📌 Buletin &amp; Hebahan</h2>
       <div class="chips" role="group" aria-label="Tapis audien buletin">
         <button class="chip aud-chip" data-aud="" aria-pressed="true">Semua</button>
         <button class="chip aud-chip" data-aud="ibu_bapa" aria-pressed="false">Ibu bapa</button>
         <button class="chip aud-chip" data-aud="guru" aria-pressed="false">Guru</button>
-        <button class="chip aud-chip" data-aud="umum" aria-pressed="false">Umum</button></div>
-      <div id="bulletins-list"><p class="empty">Memuatkan buletin…</p></div></div>
+        <button class="chip aud-chip" data-aud="umum" aria-pressed="false">Umum</button>
+      </div>
+      <div id="bulletins-list"><p class="empty">Memuatkan buletin…</p></div>
+    </div>
   </div>
 </div></section>
+
 </main>
 <!--FOOTER-->
 <!--CHAT-->
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/main.js?v=20261216n"></script>
 </body></html>

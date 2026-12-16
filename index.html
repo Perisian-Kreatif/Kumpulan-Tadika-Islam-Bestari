@@ -2,16 +2,17 @@
 <html lang="ms"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tadika dan Taska Islam Bestari | Kuala Langat</title>
-<meta name="description" content="Tadika dan Taska Islam Bestari di Kuala Langat: taska 3 bulan–4 tahun dan tadika 4–6 tahun dwibahasa dengan asas Islam. 5 cawangan berdaftar KPM/JKM sejak 1998.">
+<meta name="description" content="Tadika dan Taska Islam Bestari di Kuala Langat: anak belajar dengan gembira dalam Bahasa Inggeris dan Bahasa Malaysia, dengan asas Islam. 5 cawangan berdaftar KPM/JKM sejak 1998.">
 <meta name="theme-color" content="#0f4c75">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ms_MY">
 <meta property="og:title" content="Tadika dan Taska Islam Bestari | Kuala Langat">
-<meta property="og:description" content="Bahasa Inggeris dan Pendidikan Islam untuk anak 3 bulan hingga 6 tahun. Taska & Tadika berdaftar KPM/JKM.">
+<meta property="og:description" content="Anak belajar dengan gembira. Ibu bapa tenang. Taska & Tadika Islam dwibahasa untuk anak 3 bulan–6 tahun.">
 <meta property="og:image" content="/assets/logo-banner.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/chat.css">
+<link rel="preload" href="assets/hero-learning.svg" as="image" type="image/svg+xml">
+<link rel="stylesheet" href="css/tokens.css?v=20261216n"><link rel="stylesheet" href="css/base.css?v=20261216n"><link rel="stylesheet" href="css/components.css?v=20261216n"><link rel="stylesheet" href="css/chat.css?v=20261216n"><link rel="stylesheet" href="css/home.css?v=20261216n">
 <link rel="icon" href="assets/logo-round.png">
 <link rel="manifest" href="manifest.webmanifest">
 <script type="application/ld+json">
@@ -22,53 +23,163 @@
 {"@type":"ChildCare","name":"Tadika Islam Bestari, Taman Cempaka","address":"Taman Cempaka, Banting, Kuala Langat"},
 {"@type":"ChildCare","name":"Tadika dan Taska Islam Bestari, Taman Sri Putra","address":"Taman Sri Putra, Kuala Langat, Selangor"}]}
 </script>
-</head><body>
+</head><body data-page="home">
 <!--HEADER-->
 <main id="kandungan">
 
-<section class="home-hero"><div class="wrap hero reveal">
-  <div><h1>Bahasa Inggeris dan Pendidikan Islam</h1>
-  <p>Pusat pendidikan awal kanak-kanak Islam di Kuala Langat — anak belajar, bermain dan membesar dengan akhlak yang baik.</p>
-  <a class="btn" href="cawangan.html">Cari cawangan</a> <a class="btn alt" href="hubungi.html">Tanya pendaftaran</a>
-  <p class="hint" style="margin-top:var(--sp-2)">Berdaftar dengan KPM (Tadika) &amp; JKM (Taska) · Kuala Langat, Selangor</p></div>
-  <div class="quad" role="img" aria-label="Empat tunjang: Tadika, Taska, Dwibahasa, Pratahfiz">
-    <div class="q1">Tadika</div><div class="q2">Dwibahasa</div><div class="q3">Taska</div><div class="q4">Pratahfiz</div></div>
-</div>
-<div class="wrap"><div class="stats reveal">
-  <div class="stat"><b>1998</b>Sejak ditubuhkan</div>
-  <div class="stat"><b><span data-count id="stat-branches">5</span></b>Cawangan</div>
-  <div class="stat"><b><span data-count="3">0</span></b>Program utama</div>
-</div></div></section>
+<section class="home-hero">
+  <div class="wrap home-hero-grid">
+    <div class="home-hero-copy reveal">
+      <p class="home-kicker">Tadika &amp; Taska Islam · Kuala Langat</p>
+      <h1 class="home-title">Anak belajar <span class="home-highlight">gembira</span>. Ibu bapa tenang.</h1>
+      <p class="home-lead">Pendidikan awal Islam dwibahasa untuk anak 3 bulan–6 tahun. Lima cawangan berdaftar KPM &amp; JKM, sejak 1998.</p>
+      <div class="home-actions">
+        <a class="btn" href="hubungi.html">Tanya pendaftaran</a>
+        <a class="btn alt" href="cawangan.html">Lihat cawangan</a>
+      </div>
+      <p class="home-note">Borang ringkas — pihak cawangan akan hubungi anda.</p>
+    </div>
 
-<section class="band"><div class="wrap">
-  <div class="head reveal"><h2>Ringkasan hari ini</h2><p>Perkara penting sahaja — butiran penuh ada pada halaman setiap menu di atas.</p></div>
-  <div class="dash-grid">
-    <div class="dash-card reveal">
-      <h3>Terkini di Bestari</h3>
-      <div id="dash-event"><p class="empty">Memuatkan event terkini…</p></div>
-      <div id="dash-bulletins"><p class="empty">Memuatkan buletin terkini…</p></div>
-      <p><a href="papan.html"><b>Semua pengumuman →</b></a></p>
-    </div>
-    <div class="dash-card reveal">
-      <h3>Hari ini di rumah</h3>
-      <h4>Kata semangat</h4>
-      <output id="quote" aria-live="polite"></output>
-      <button class="btn sm" id="more-quote">Kata lain</button>
-      <h4 style="margin-top:var(--sp-3)">Aktiviti bersama anak</h4>
-      <output id="activity" aria-live="polite"></output>
-      <button class="btn sm alt" id="more-activity">Aktiviti lain</button>
+    <div class="home-visual reveal">
+      <img src="assets/hero-learning.svg" width="560" height="470" alt="Ilustrasi buku, blok ABC dan bintang kecil — suasana belajar yang ceria">
+      <div class="home-age-chips" aria-label="Program mengikut umur anak">
+        <span>🧸 Taska 3 bln–4 thn</span>
+        <span>🎓 Tadika 4–6 thn</span>
+        <span>⭐ Pratahfiz</span>
+      </div>
     </div>
   </div>
-  <div class="grid quick-grid reveal" style="margin-top:var(--sp-3)">
-    <a class="card tile" href="cawangan.html"><h3>Cawangan</h3><p>5 lokasi di sekitar Kuala Langat &amp; Banting</p></a>
-    <a class="card tile" href="program.html"><h3>Program</h3><p>Taska · Tadika · Pratahfiz</p></a>
-    <a class="card tile" href="kemasukan.html"><h3>Kemasukan</h3><p>4 langkah mendaftar anak anda</p></a>
-    <a class="card tile" href="kerjaya.html"><h3>Kerjaya</h3><p>Jawatan kosong terkini di Bestari</p></a>
+
+  <div class="wrap home-trust reveal" aria-label="Fakta ringkas Bestari">
+    <div><b>1998</b><span>Sejak ditubuhkan</span></div>
+    <div><b><span data-count id="stat-branches">5</span></b><span>Cawangan di Kuala Langat</span></div>
+    <div><b>3</b><span>Program utama</span></div>
+    <div><b>KPM · JKM</b><span>Berdaftar &amp; dipercayai</span></div>
   </div>
-</div></section>
+</section>
+
+<section class="home-section">
+  <div class="wrap">
+    <div class="home-head reveal">
+      <p class="home-kicker">Kenapa Bestari</p>
+      <h2>Bukan sekadar jagaan. Tempat anak membesar.</h2>
+      <p>Yang penting bukan bangunan besar — tetapi rasa selamat, kasih sayang dan asas yang kuat untuk anak.</p>
+    </div>
+    <div class="home-grid-3">
+      <article class="home-feature reveal">
+        <span class="home-feature-icon" aria-hidden="true">🌱</span>
+        <h3>Akhlak &amp; asas Islam</h3>
+        <p>Doa, adab dan hafazan pilihan, diasuh dengan kasih sayang dan teladan.</p>
+      </article>
+      <article class="home-feature reveal">
+        <span class="home-feature-icon" aria-hidden="true">🗣️</span>
+        <h3>Dwibahasa setiap hari</h3>
+        <p>Anak belajar dalam Bahasa Inggeris dan Bahasa Malaysia melalui aktiviti yang menyeronokkan.</p>
+      </article>
+      <article class="home-feature reveal">
+        <span class="home-feature-icon" aria-hidden="true">📍</span>
+        <h3>Dekat &amp; dipercayai</h3>
+        <p>Lima cawangan di sekitar Kuala Langat dan Banting, berdaftar KPM dan JKM.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="home-section home-programs">
+  <div class="wrap">
+    <div class="home-head reveal">
+      <p class="home-kicker">Ikut umur anak</p>
+      <h2>Satu tempat, tiga perjalanan kecil.</h2>
+      <p>Pilih program yang paling sesuai dengan umur dan kesediaan anak anda.</p>
+    </div>
+    <div class="home-grid-3">
+      <article class="home-program reveal">
+        <span class="home-program-age">3 bulan – 4 tahun</span>
+        <h3>Taska</h3>
+        <p>Asuhan penuh kasih sayang, doa harian dan bermain sambil belajar.</p>
+        <a href="program.html">Lihat program Taska →</a>
+      </article>
+      <article class="home-program reveal">
+        <span class="home-program-age">4 – 6 tahun</span>
+        <h3>Tadika</h3>
+        <p>Bahasa Inggeris &amp; Bahasa Malaysia, asas Islam dan persediaan sekolah rendah.</p>
+        <a href="program.html">Lihat program Tadika →</a>
+      </article>
+      <article class="home-program reveal">
+        <span class="home-program-age">Program pilihan</span>
+        <h3>Pratahfiz</h3>
+        <p>Hafazan surah pilihan, azan, nasyid dan pidato untuk anak yang berminat.</p>
+        <a href="program.html">Lihat program Pratahfiz →</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="home-section">
+  <div class="wrap">
+    <div class="home-head reveal">
+      <p class="home-kicker">Macam mana nak mula</p>
+      <h2>Tiga langkah. Tak perlu keliru.</h2>
+      <p>Kami bantu ibu bapa dari soalan pertama sampai anak mula masuk kelas.</p>
+    </div>
+    <div class="home-grid-3 home-steps">
+      <article class="home-step reveal">
+        <span class="home-step-num">1</span>
+        <h3>Pilih cawangan</h3>
+        <p>Lihat lokasi dan program yang paling dekat dengan rumah atau tempat kerja.</p>
+      </article>
+      <article class="home-step reveal">
+        <span class="home-step-num">2</span>
+        <h3>Isi borang ringkas</h3>
+        <p>Nama dan nombor telefon sahaja. Pihak cawangan akan hubungi anda semula.</p>
+      </article>
+      <article class="home-step reveal">
+        <span class="home-step-num">3</span>
+        <h3>Bincang &amp; lawat</h3>
+        <p>Kami terangkan yuran, jadual dan suasana kelas. Anda boleh datang tengok sendiri.</p>
+      </article>
+    </div>
+    <div class="home-steps-cta reveal">
+      <a class="btn" href="hubungi.html">Mula sekarang — tanya pendaftaran</a>
+      <small>Tiada bayaran untuk bertanya.</small>
+    </div>
+
+    <div class="home-parent">
+      <article class="home-parent-card reveal">
+        <span class="home-parent-label">Kata semangat untuk ibu bapa</span>
+        <output id="quote" aria-live="polite">Memuatkan…</output>
+        <button class="btn sm" id="more-quote" type="button">Kata lain</button>
+      </article>
+      <article class="home-parent-card reveal">
+        <span class="home-parent-label">Aktiviti hari ini bersama anak</span>
+        <output id="activity" aria-live="polite">Memuatkan…</output>
+        <button class="btn sm alt" id="more-activity" type="button">Aktiviti lain</button>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="home-final">
+  <div class="wrap">
+    <div class="home-final-card reveal">
+      <div>
+        <h2>Jom kenal Bestari.</h2>
+        <p>Datang lawat cawangan atau tanya kami dahulu. Kami sedia bantu ibu bapa memilih yang terbaik untuk anak.</p>
+        <div class="home-final-actions">
+          <a class="btn" href="hubungi.html">Tanya pendaftaran</a>
+          <a class="btn alt" href="cawangan.html">Lihat cawangan</a>
+        </div>
+      </div>
+      <div class="home-final-art" aria-hidden="true">
+        <span class="orbit"></span>
+        <span class="star">★</span>
+      </div>
+    </div>
+  </div>
+</section>
 
 </main>
 <!--FOOTER-->
 <!--CHAT-->
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/main.js?v=20261216n"></script>
 </body></html>

@@ -1,6 +1,6 @@
 // Sandaran hos statik (cth. GitHub Pages): pelayan kita menyuntik partials di sisi
 // pelayan, tetapi hos statik tidak. Modul ini menggantikan komen <!--HEADER--> dsb.
-// dengan kandungan partials sebenar. Dimuat SEBELUM app.js/chatbot.js.
+// dengan kandungan partials sebenar. Dimuat SEBELUM modul halaman.
 const FILES = { HEADER: 'header', FOOTER: 'footer', CHAT: 'chat' };
 
 if (!document.querySelector('#topbar')) {
