@@ -199,6 +199,15 @@ body.prayer-open .prayer-dock{opacity:0;visibility:hidden;pointer-events:none;tr
   50%{box-shadow:-8px 12px 28px rgba(194,24,91,.35),0 0 0 7px rgba(233,30,99,.12)}}
 .prayer-fab[hidden]{display:none}
 .prayer-fab:hover{transform:translateX(-3px) rotate(-1.2deg);box-shadow:-8px 12px 26px rgba(194,24,91,.4);animation-play-state:paused}
+.prayer-fab{touch-action:none;-webkit-touch-callout:none;user-select:none}
+.prayer-fab.dragging{cursor:grabbing;animation-play-state:paused;
+  box-shadow:-10px 16px 34px rgba(194,24,91,.45)}
+.prayer-fab.dragging .prayer-preview{opacity:1;visibility:visible;transform:translateY(-50%);
+  transition:opacity var(--dur-fast) var(--ease-standard),transform var(--dur-med) var(--ease-spring)}
+.prayer-dock.edge-left .prayer-fab{border-left:1.5px solid rgba(194,24,91,.3);border-right:0;border-radius:0 16px 16px 0}
+.prayer-dock.edge-left .prayer-fab:hover{transform:translateX(3px) rotate(-1.2deg)}
+.prayer-dock.edge-left .prayer-preview{right:auto;left:calc(100% + 10px)}
+.prayer-dock.edge-top .prayer-fab,.prayer-dock.edge-bottom .prayer-fab{border-radius:16px 0 0 16px}
 .prayer-fab:active{transform:translateX(-1px) rotate(-1.2deg) scale(.97)}
 .prayer-fab:focus-visible{outline:3px solid var(--c-ink);outline-offset:3px}
 .prayer-tab-copy{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg);
@@ -233,16 +242,15 @@ body.prayer-open .prayer-backdrop{opacity:1;visibility:visible;pointer-events:au
   transition:opacity 180ms var(--ease-standard),transform 380ms var(--ease-spring),visibility 0s 380ms}
 body.prayer-open .prayer-panel{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,-50%) scale(1);
   transition:opacity 220ms var(--ease-standard),transform 460ms var(--ease-spring),visibility 0s}
-.prayer-panel-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:.6rem;padding:.8rem 1rem;
+.prayer-panel-head{position:sticky;top:0;z-index:1;display:grid;grid-template-columns:38px 1fr 38px;align-items:center;padding:.8rem 1rem;
   background:linear-gradient(135deg,#a97a4e,#8a5f3d);color:#fff}
 .prayer-close{width:38px;height:38px;flex:none;display:grid;place-items:center;cursor:pointer;
   border:1px solid rgba(255,255,255,.18);border-radius:50%;background:rgba(255,255,255,.12);color:#fff;
   transition:background-color var(--dur-fast) var(--ease-standard),transform var(--dur-fast) var(--ease-spring)}
 .prayer-close:hover{background:rgba(255,255,255,.24)}
 .prayer-close:active{transform:scale(.92)}
-.prayer-panel-orb{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;flex:none;
-  background:rgba(245,212,0,.16);color:var(--c-pencil);border:1px solid rgba(245,212,0,.22)}
-.prayer-panel-title{min-width:0;flex:1}
+.prayer-head-spacer{width:38px}
+.prayer-panel-title{min-width:0;text-align:center}
 .prayer-panel-title b{display:block;font-family:var(--f-display);font-size:1rem;line-height:1.2}
 .prayer-panel-title small{display:block;font-size:.71rem;font-weight:700;color:#ecd9bd}
 .prayer-panel-body{padding:1rem 1.05rem 1.05rem}

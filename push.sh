@@ -7,6 +7,9 @@ DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 cd "$DIR"
 MSG="${1:-Kemas kini laman Bestari $(date '+%Y-%m-%d %H:%M')}"
 
+# Cap masa deploy dijana semula pada setiap push supaya footer sentiasa tepat.
+printf '// Dijana automatik oleh push.sh pada setiap deploy — jangan edit manual.\nexport const DEPLOY_TIME = "%s";\n' "$(TZ=Asia/Kuala_Lumpur date '+%Y-%m-%dT%H:%M:%S+08:00')" > "$DIR/js/deploy-info.js"
+
 if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     echo "Ralat: folder ini bukan git repo. Jalankan: git init -b main" >&2
     exit 1

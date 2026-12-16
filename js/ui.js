@@ -1,5 +1,6 @@
 // UI kongsi: tema, nav, toast, jam/tarikh, reveal, status footer. Tiada logik perniagaan di sini.
 import { API_BASE, timeoutSignal } from './config.js';
+import { DEPLOY_TIME } from './deploy-info.js';
 
 export const $ = s => document.querySelector(s);
 export const $$ = s => [...document.querySelectorAll(s)];
@@ -135,7 +136,11 @@ export function initFootStatus() {
       hour: '2-digit', minute: '2-digit', hour12: true,
     }).format(d).replace(/\bPTG\b/g, 'PM').replace(/\bPG\b/g, 'AM');
   };
-  if (deploy && document.lastModified) {
+  // Keutamaan: cap masa deploy yang dijana push.sh (js/deploy-info.js).
+  const deployed = fmt(DEPLOY_TIME);
+  if (deploy && deployed) {
+    deploy.textContent = `Versi Kemaskini: ${deployed}`;
+  } else if (deploy && document.lastModified) {
     const t = fmt(document.lastModified);
     if (t) deploy.textContent = `Versi Kemaskini: ${t}`;
   }
@@ -156,7 +161,7 @@ export function initFootStatus() {
       if (!r.ok || !d.ok) throw new Error('health');
       setState(true);
       const t = fmt(d.started_at);
-      if (t && deploy) deploy.textContent = `Versi Kemaskini: ${t}`;
+      if (!deployed && t && deploy) deploy.textContent = `Versi Kemaskini: ${t}`;
     } catch {
       setState(false);
     }

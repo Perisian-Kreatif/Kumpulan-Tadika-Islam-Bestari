@@ -256,6 +256,73 @@ body[data-page="site"] .bulletin .tag.aud{font-size:.7rem;margin-bottom:.35rem}
   .p-program-note .btn{margin-top:.6rem;width:100%}
   .p-cta-row .btn{flex:1 1 100%}
 }
+/* Takwim bulanan — hari biasa tint merah jambu lembut, hari aktif merah jambu pekat. */
+.tk-toolbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.1rem}
+.tk-navbtn{width:44px;height:44px;flex:none;border-radius:50%;border:1.5px solid rgba(194,24,91,.35);
+  background:#fff;color:var(--c-pink-dark);font:800 1.3rem/1 var(--f-display);cursor:pointer;
+  transition:transform var(--dur-fast) var(--ease-spring),background-color var(--dur-fast) var(--ease-standard)}
+.tk-navbtn:hover:not(:disabled){background:#fde7ef}
+.tk-navbtn:active:not(:disabled){transform:scale(.94)}
+.tk-navbtn:disabled{opacity:.35;cursor:default}
+.tk-monthbox{text-align:center}
+.tk-monthbox h2{margin:0;font-size:1.45rem}
+.tk-monthbox p{margin:.15rem 0 0;font-size:.8rem;font-weight:700;color:var(--c-muted)}
+.tk-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.45rem}
+.tk-dow{padding:.4rem .2rem;text-align:center;font:800 .72rem/1.2 var(--f-body);letter-spacing:.08em;
+  text-transform:uppercase;color:var(--c-pink-dark)}
+.tk-day{position:relative;min-height:78px;padding:.5rem .55rem;border-radius:14px;text-align:left;cursor:pointer;
+  font-family:inherit;display:flex;flex-direction:column;gap:.25rem;color:var(--c-ink);
+  border:1.5px solid rgba(194,24,91,.16);background:#fde7ef;
+  transition:transform var(--dur-fast) var(--ease-spring),background-color var(--dur-fast) var(--ease-standard),box-shadow var(--dur-fast) var(--ease-standard)}
+.tk-day:hover:not(:disabled){background:#fbd3e0;transform:translateY(-2px)}
+.tk-day:active:not(:disabled){transform:scale(.97)}
+.tk-day:focus-visible{outline:3px solid var(--c-ink);outline-offset:2px}
+.tk-day .tk-date{font:800 1.05rem/1.2 var(--f-display)}
+.tk-day .tk-times{font-size:.66rem;font-weight:700;line-height:1.45;color:#7a3a56;font-variant-numeric:tabular-nums}
+.tk-day:disabled{opacity:.45;cursor:default}
+.tk-day.blank{background:transparent;border:0;cursor:default;pointer-events:none}
+/* Hari aktif (hari ini) sentiasa merah jambu pekat. */
+.tk-day.today{background:linear-gradient(135deg,#ad1457,var(--c-pink) 48%,#ff6b9d);
+  border-color:rgba(255,255,255,.35);color:#fff;box-shadow:0 8px 20px rgba(233,30,99,.35)}
+.tk-day.today .tk-times{color:rgba(255,255,255,.9)}
+.tk-day.today.active{box-shadow:inset 0 0 0 2px #fff,0 8px 20px rgba(233,30,99,.35)}
+.tk-today-pill{position:absolute;top:.4rem;right:.4rem;background:var(--c-pink-dark);color:#fff;
+  font-size:.58rem;font-weight:800;padding:.12rem .45rem;border-radius:999px}
+.tk-day.active{border:2.5px solid var(--c-pink-dark);box-shadow:0 0 0 3px rgba(233,30,99,.22)}
+.tk-day .tk-today-pill{background:var(--c-pink-dark);color:#fff}
+.tk-day.today .tk-today-pill{background:#fff;color:var(--c-pink-dark)}
+.tk-detail{margin-top:1.2rem}
+.tk-detail-head{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-bottom:.8rem;flex-wrap:wrap}
+.tk-detail-head h3{margin:0}
+.tk-badge{background:var(--c-pink-dark);color:#fff;font-size:.68rem;font-weight:800;padding:.25rem .65rem;border-radius:999px}
+.tk-note{margin:.8rem 0 0;font-size:.82rem;color:var(--c-muted);font-weight:600}
+.tk-day.off{background:#fbd3e0}
+.tk-day.weekend{background:rgba(255,255,255,.65);color:#8a6d7a}
+.tk-day.weekend .tk-times{color:#a07d8c}
+.tk-legend{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;margin-top:1rem;font-size:.8rem;font-weight:700;color:var(--c-muted)}
+.tk-legend span{display:inline-flex;align-items:center;gap:.4rem}
+.tk-sw{width:16px;height:16px;border-radius:5px;border:1.5px solid rgba(194,24,91,.25);flex:none}
+.tk-sw.school{background:#fde7ef}
+.tk-sw.off{background:#fbd3e0}
+.tk-sw.weekend{background:rgba(255,255,255,.65)}
+.tk-sw.active{background:linear-gradient(135deg,#ad1457,var(--c-pink) 48%,#ff6b9d)}
+.tk-badge.cuti{background:#8a5f3d}
+.tk-badge.weekend{background:#b48aa0}
+.tk-events{list-style:none;display:grid;gap:.45rem;padding:0}
+.tk-events li{padding:.55rem .75rem;border-radius:12px;background:#fde7ef;border:1px solid rgba(194,24,91,.16);
+  font-size:.88rem;font-weight:700;color:var(--c-ink)}
+/* Dashboard di atas kalendar + hari aktif kekal merah jambu pekat walaupun hari cuti. */
+.tk-stats{grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 .4rem}
+.tk-day.today{background:linear-gradient(135deg,#ad1457,var(--c-pink) 48%,#ff6b9d);
+  border-color:rgba(255,255,255,.35);color:#fff;box-shadow:0 8px 20px rgba(233,30,99,.35)}
+.tk-day.today .tk-times{color:rgba(255,255,255,.9)}
+@media(max-width:760px){
+  .tk-cal{gap:.3rem}
+  .tk-day{min-height:60px;padding:.4rem .35rem;border-radius:10px}
+  .tk-day .tk-date{font-size:.9rem}
+  .tk-day .tk-times{font-size:.56rem}
+  .tk-monthbox h2{font-size:1.2rem}
+}
 @media(prefers-reduced-motion:reduce){
   .p-ring{animation:none}
   .p-orbit .p-chip{animation:none;offset-distance:calc(var(--i,0) * 25%);scale:1;opacity:1}
